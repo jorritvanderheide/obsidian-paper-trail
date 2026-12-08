@@ -23,8 +23,9 @@ import {
 	type Task,
 } from './core/stages';
 import { pendingOf } from './core/pending';
+import { unwrittenPaper } from './core/links';
 import { place, sourceProblem } from './core/sources';
-import { storedKey } from './core/zotero';
+import { storedKey, type ItemRef } from './core/zotero';
 import { workflowOf } from './core/settings';
 import { contents, groups } from './library';
 import type { Context } from './context';
@@ -139,4 +140,23 @@ export function placedCount(context: Context): number {
 /** The next paper waiting to be assessed, skipping one you have just ruled on. */
 export function nextTriage(context: Context, decided: string | null): Row | null {
 	return nextAfter(queue(context).rows.get('triage') ?? [], decided);
+}
+
+/** Whether a link resolves to a file, so following it opens that file. */
+export function resolves(context: Context, linkpath: string, sourcePath: string): boolean {
+	return context.app.metadataCache.getFirstLinkpathDest(linkpath, sourcePath) !== null;
+}
+
+/**
+ * The paper a link names by its citation key, when it has no note yet, or null
+ * to let the link open as it always has.
+ *
+ * `linkpath` is the link without its heading, as `parseLinktext` gives it,
+ * and is resolved from `sourcePath` the way Obsidian resolves it. What the
+ * sources bring in is what was last read from Zotero.
+ */
+export function linkedPaper(context: Context, linkpath: string, sourcePath: string): ItemRef | null {
+	const placed = place(contents(), context.settings.sources, context.settings.subcollections);
+	const known = () => scan(context).flatMap((note) => (note.key === null ? [] : [note.key]));
+	return unwrittenPaper(linkpath, resolves(context, linkpath, sourcePath), placed, known);
 }

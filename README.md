@@ -184,6 +184,9 @@ If you want to work on the plugin, or build something on top of its notes:
 - **A citation is a link** - `[[citekey]]` links to the paper's note, and
   [Due Credit](#121-due-credit) exports it as a citation. Its **Insert
   citation** picks a paper from your bibliography and writes the link.
+- **A link to a paper with no note goes to Zotero** - Following a citation to
+  a paper you haven't decided on yet shows it in Zotero. Obsidian would make an
+  empty note for it, which gets in the way once the real note is written.
 - **Insert annotation** - Quote a passage you highlighted, with a citation to
   its page.
 - **See where you cited a paper** - Every citation is a link, so a paper's
@@ -468,6 +471,19 @@ character a note's name can't have, like the colon in `smith:2017`, gives the
 note a dash instead, `smith-2017`, and the key stays in its `citekey` property.
 Typing `[[` finds papers by key rather than by title.
 
+Most of the papers you cite don't have a note yet, because a note is only
+written when you decide what came of a paper. Obsidian makes an empty note in
+your new-note folder when you follow a link to a note that doesn't exist. Once
+Paper Trail writes the real note, the two have the same name, and a link can
+open the wrong one. So when the link's text is the citation key of a paper
+under **Papers from** that has no note yet, Paper Trail selects the paper in
+Zotero and nothing is created. That works for a click in reading view and live
+preview, a Ctrl/Cmd-click or middle-click in source mode, and **Follow link
+under cursor**. Every other link opens as it always has. When Zotero isn't
+answering and Paper Trail hasn't read your library yet since Obsidian started,
+it can't tell a citation from a new note: the link opens as it always has, and
+a notice says so, once until Zotero answers again.
+
 Paper Trail leaves inserting citations to [Due Credit](#121-due-credit). Its
 **Insert citation** lets you pick a paper from your bibliography (the `.bib`
 file Better BibTeX exports) and writes the link for you, to the paper's note if
@@ -690,7 +706,8 @@ doesn't send anything anywhere.
   collection, and picks out the collection's papers itself.
 - **When:** When the queue opens, when Obsidian comes back into focus (a single
   request asking what changed since last time), when you open a paper note or
-  Paper Trail's settings, and when a command needs it.
+  Paper Trail's settings, when you follow a link to a note that doesn't
+  exist, and when a command needs it.
 - **Storage:** What Zotero returns is kept in memory while Obsidian runs, and
   never written to disk.
 
@@ -703,8 +720,9 @@ doesn't send anything anywhere.
 ### 13.3 Zotero links
 
 - `zotero://` links open an item or a PDF in Zotero. Paper Trail only follows
-  them when you click a row or a link, or choose **Show in Zotero** on an
-  annotation.
+  them when you click a row or a link, choose **Show in Zotero** on an
+  annotation, or follow a citation to a paper that has no note yet
+  ([8.1](#81-citing-a-paper)).
 
 ### 13.4 Files it writes
 

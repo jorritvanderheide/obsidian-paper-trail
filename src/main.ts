@@ -15,6 +15,7 @@ import { explorerMenu } from './ui/paper-menu';
 import { annotationEditorMenu, annotationReadingMenu } from './ui/annotation-menu';
 import { questions } from './ui/ghost';
 import { notify } from './ui/notify';
+import { guardLinks } from './ui/link-guard';
 
 export default class PaperTrail extends Plugin {
 	settings!: Settings;
@@ -70,6 +71,9 @@ export default class PaperTrail extends Plugin {
 		this.registerMarkdownPostProcessor(annotationReadingMenu(this));
 		// What goes under an empty Claim or Assessment heading, on the line itself.
 		this.registerEditorExtension(questions(this));
+		// A [[citekey]] link to a paper with no note goes to Zotero, so that
+		// following it doesn't leave an empty note behind.
+		this.register(guardLinks(this));
 		this.registerMarkdownCodeBlockProcessor(WORKFLOW_BLOCK, (_source, el, ctx) => {
 			ctx.addChild(new WorkflowBlock(el, this));
 		});

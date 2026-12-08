@@ -3,6 +3,15 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- Following a `[[citekey]]` link to a paper that has no note yet selects the
+  paper in Zotero, and no note is made. Before, Obsidian made an empty note in
+  your new-note folder. Once Paper Trail wrote the real one, the two had the
+  same name, and a link to the paper could open the wrong one. When Zotero
+  isn't answering and your library hasn't been read yet, the link opens as
+  before, and a notice says Paper Trail couldn't check it.
+
 ## 2.1.5
 
 - If Zotero quits or crashes while it's answering, Paper Trail says it isn't

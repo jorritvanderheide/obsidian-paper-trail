@@ -220,6 +220,34 @@ Paper Trail doesn't export anything itself. Use
 [Due Credit](https://community.obsidian.md/plugins/due-credit), which turns your
 `[[citekey]]` links into real citations and a reference list.
 
+### "There's no note for … yet, so the link goes to the paper in Zotero. Its note is written when you decide what came of it."
+
+You followed a citation, like `[[smith2020]]`, to a paper under **Papers
+from** that you haven't decided on yet. Its note doesn't exist until you do,
+and Obsidian would have made an empty one in your new-note folder. That empty
+note gets in the way later: once Paper Trail writes the real note, both have
+the same name, and a link can open the wrong one. So Paper Trail selects the
+paper in Zotero, and nothing is written to your vault. Decide what came of it
+in the queue, and from then on the link opens its note.
+
+A few ways of following a link go around Paper Trail and still make the empty
+note: dragging the link onto a tab, a canvas card for a note that doesn't
+exist, and creating the note from the quick switcher.
+
+### "… Paper Trail couldn't check whether … is a paper, so the link opened the usual way."
+
+You followed a link to a note that doesn't exist yet while Zotero wasn't
+answering, and Paper Trail hadn't read your library from it yet since Obsidian
+started. The first part of the message says why Zotero didn't answer. Without
+your library, Paper Trail can't tell a citation from any other new note, so the
+link opened the way Obsidian always opens it. For an ordinary note that's what
+you wanted. For a citation like `[[smith2020]]` it made an empty note in your
+new-note folder: delete it, start Zotero, and follow the link again.
+
+The message appears once, and again only after Zotero has answered in between.
+Once Paper Trail has read your library, it checks links against what it read,
+even when Zotero is closed.
+
 ### My citation comes out with double parentheses
 
 Don't put your own parentheses around a citation, because the export adds

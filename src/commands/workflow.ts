@@ -121,7 +121,7 @@ async function attachmentUrl(ref: ItemRef, fallback: string | null): Promise<str
  * be asked: resolving the attachment has just been to Zotero and back, or
  * failed trying, and that is the answer.
  */
-async function toZotero(url: string | null): Promise<void> {
+export async function toZotero(url: string | null): Promise<void> {
 	if (url) window.open(url);
 
 	const contact = lastContact();
