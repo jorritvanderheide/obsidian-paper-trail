@@ -479,10 +479,12 @@ open the wrong one. So when the link's text is the citation key of a paper
 under **Papers from** that has no note yet, Paper Trail selects the paper in
 Zotero and nothing is created. That works for a click in reading view and live
 preview, a Ctrl/Cmd-click or middle-click in source mode, and **Follow link
-under cursor**. Every other link opens as it always has. When Zotero isn't
-answering and Paper Trail hasn't read your library yet since Obsidian started,
-it can't tell a citation from a new note: the link opens as it always has, and
-a notice says so, once until Zotero answers again.
+under cursor**, as well as **Create file** in a link's menu and Shift+Enter in
+the quick switcher. Every other link opens as it always has. Paper Trail checks
+the link against your library as it last read it from Zotero, which it does
+when Obsidian starts. When Zotero wasn't answering then either, Paper Trail
+can't tell a citation from a new note. The link opens as it always has, and a
+notice says so, once until Zotero answers again.
 
 Paper Trail leaves inserting citations to [Due Credit](#121-due-credit). Its
 **Insert citation** lets you pick a paper from your bibliography (the `.bib`
@@ -704,10 +706,11 @@ doesn't send anything anywhere.
   Zotero. It reads your own library, and only the group libraries you add under
   **Papers from**. It reads a whole library even when **Papers from** names a
   collection, and picks out the collection's papers itself.
-- **When:** When the queue opens, when Obsidian comes back into focus (a single
-  request asking what changed since last time), when you open a paper note or
-  Paper Trail's settings, when you follow a link to a note that doesn't
-  exist, and when a command needs it.
+- **When:** When Obsidian starts, when the queue opens, when Obsidian comes back
+  into focus (a single request asking what changed since last time), when you
+  open a paper note or Paper Trail's settings, when you follow a link to a note
+  that doesn't exist before your library could be read, and when a command
+  needs it.
 - **Storage:** What Zotero returns is kept in memory while Obsidian runs, and
   never written to disk.
 

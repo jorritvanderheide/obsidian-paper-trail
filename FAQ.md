@@ -228,21 +228,23 @@ and Obsidian would have made an empty one in your new-note folder. That empty
 note gets in the way later: once Paper Trail writes the real note, both have
 the same name, and a link can open the wrong one. So Paper Trail selects the
 paper in Zotero, and nothing is written to your vault. Decide what came of it
-in the queue, and from then on the link opens its note.
+in the queue, and once its note exists, the link opens it.
 
 A few ways of following a link go around Paper Trail and still make the empty
-note: dragging the link onto a tab, a canvas card for a note that doesn't
-exist, and creating the note from the quick switcher.
+note. Those are dragging the link onto a tab, a canvas card for a note that
+doesn't exist, and picking the note's name from the quick switcher's
+suggestions. **Create file** in a link's menu and Shift+Enter in the quick
+switcher go to Zotero, like a click.
 
-### "… Paper Trail couldn't check whether … is a paper, so the link opened the usual way."
+### "Paper Trail couldn't check whether … is a paper, so the link opened the usual way. …"
 
 You followed a link to a note that doesn't exist yet while Zotero wasn't
 answering, and Paper Trail hadn't read your library from it yet since Obsidian
-started. The first part of the message says why Zotero didn't answer. Without
+started. The end of the message says why Zotero didn't answer. Without
 your library, Paper Trail can't tell a citation from any other new note, so the
 link opened the way Obsidian always opens it. For an ordinary note that's what
 you wanted. For a citation like `[[smith2020]]` it made an empty note in your
-new-note folder: delete it, start Zotero, and follow the link again.
+new-note folder. Delete it, start Zotero, and follow the link again.
 
 The message appears once, and again only after Zotero has answered in between.
 Once Paper Trail has read your library, it checks links against what it read,

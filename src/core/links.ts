@@ -57,9 +57,11 @@ export function unwrittenPaper(target: string, resolves: boolean, placed: Placed
  * That is when Zotero didn't answer and nothing was read from it earlier this
  * session. With an earlier read the link was checked against that. Without
  * one the link opens as it always has, which for a paper's key makes the very
- * note this is meant to prevent, so it is said once rather than not at all.
+ * note this is meant to prevent, so it is said. Once, though: `reported` is
+ * true when it was said since Zotero last answered, because with Zotero shut
+ * every link to a new note would say the same.
  */
-export function uncheckedLink(target: string, contact: Contact, read: boolean): string | null {
-	if (read || contact === null || contact.reachable) return null;
-	return `${contact.reason} Paper Trail couldn't check whether ${target} is a paper, so the link opened the usual way.`;
+export function uncheckedLink(target: string, contact: Contact, read: boolean, reported: boolean): string | null {
+	if (reported || read || contact === null || contact.reachable) return null;
+	return `Paper Trail couldn't check whether ${target} is a paper, so the link opened the usual way. ${contact.reason}`;
 }

@@ -10,7 +10,9 @@ breaking is in [Compatibility](docs/compatibility.md).
   your new-note folder. Once Paper Trail wrote the real one, the two had the
   same name, and a link to the paper could open the wrong one. When Zotero
   isn't answering and your library hasn't been read yet, the link opens as
-  before, and a notice says Paper Trail couldn't check it.
+  before, and a notice says Paper Trail couldn't check it. To check links
+  without waiting for Zotero, Paper Trail now reads your library when Obsidian
+  starts.
 
 ## 2.1.5
 

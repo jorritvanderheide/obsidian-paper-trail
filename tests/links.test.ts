@@ -86,18 +86,23 @@ describe('uncheckedLink', () => {
 	const down = { reachable: false as const, reason: 'Zotero is not answering. Is it running?' };
 
 	it('says why when Zotero did not answer and nothing was read before', () => {
-		expect(uncheckedLink('smith2020', down, false)).toBe(
-			"Zotero is not answering. Is it running? Paper Trail couldn't check whether smith2020 is a paper, so the link opened the usual way.",
+		expect(uncheckedLink('smith2020', down, false, false)).toBe(
+			"Paper Trail couldn't check whether smith2020 is a paper, so the link opened the usual way. Zotero is not answering. Is it running?",
 		);
 	});
 
 	// An earlier read is what the link was checked against, so there is nothing to report.
 	it('says nothing when something was read earlier this session', () => {
-		expect(uncheckedLink('smith2020', down, true)).toBeNull();
+		expect(uncheckedLink('smith2020', down, true, false)).toBeNull();
 	});
 
 	it('says nothing when Zotero answered', () => {
-		expect(uncheckedLink('smith2020', { reachable: true }, false)).toBeNull();
-		expect(uncheckedLink('smith2020', null, false)).toBeNull();
+		expect(uncheckedLink('smith2020', { reachable: true }, false, false)).toBeNull();
+		expect(uncheckedLink('smith2020', null, false, false)).toBeNull();
+	});
+
+	// With Zotero shut, every link to a new note would say the same thing.
+	it('says nothing again until Zotero has answered in between', () => {
+		expect(uncheckedLink('smith2020', down, false, true)).toBeNull();
 	});
 });
