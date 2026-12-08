@@ -3,7 +3,7 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.2.0
 
 - Following a `[[citekey]]` link to a paper that has no note yet selects the
   paper in Zotero, and no note is made. Before, Obsidian made an empty note in
