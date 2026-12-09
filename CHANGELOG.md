@@ -3,6 +3,12 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- Titles in the sidebar run to the edge of the pane. The buttons at the end of
+  a row only take up room while you hover over the row. Before, they were
+  hidden but still kept their space, so every title stopped short.
+
 ## 2.2.0
 
 - Following a `[[citekey]]` link to a paper that has no note yet selects the

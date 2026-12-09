@@ -134,7 +134,7 @@
  * own margin edge instead and hangs low, and the row grows to fit it.
  */
 .paper-trail-workflow-actions {
-	display: flex;
+	display: none;
 	align-self: center;
 	flex-shrink: 0;
 	gap: var(--size-2-1);
@@ -154,29 +154,34 @@
  * vertical padding, where nothing else is, while the margin box the row
  * measures stays inside the line. Same four pixels, in and out, so a theme
  * that gives rows more air gives it to these too.
- *
- * Quiet until the row is under the cursor: the list is for reading titles.
- * Transparent rather than unrendered, so the title keeps the same width either
- * way. Collapsing the icons would reflow every row you moved the mouse over.
  */
 .paper-trail-workflow-actions .clickable-icon {
 	--icon-size: var(--icon-s);
 	padding-block: var(--size-4-1);
 	margin-block: calc(-1 * var(--size-4-1));
-	opacity: 0;
 }
 
-/* Focus too, never hover alone. A control a keyboard cannot reach is not one. */
-.paper-trail .nav-file-title:hover .clickable-icon,
-.paper-trail .nav-file-title:focus-within .clickable-icon,
-.paper-trail-workflow-actions .clickable-icon:focus-visible {
-	opacity: 1;
+/*
+ * Absent until the row is under the cursor: the list is for reading titles,
+ * and a title should reach the edge of the pane when nothing is hovered.
+ * Merely transparent, the buttons kept their width on every row and cut every
+ * title short of it.
+ *
+ * The cost is on the hovered row alone. Titles wrap, so one that filled its
+ * last line moves its last word down a line while the buttons are there.
+ *
+ * Focus too, never hover alone. A control a keyboard cannot reach is not one:
+ * the row takes focus, and focusing it brings the buttons back to tab to.
+ */
+.paper-trail .nav-file-title:hover .paper-trail-workflow-actions,
+.paper-trail .nav-file-title:focus-within .paper-trail-workflow-actions {
+	display: flex;
 }
 
 /* A touch screen has no hover, so nothing would ever appear. */
 @media (hover: none) {
-	.paper-trail-workflow-actions .clickable-icon {
-		opacity: 1;
+	.paper-trail-workflow-actions {
+		display: flex;
 	}
 }
 
@@ -187,7 +192,7 @@
  * the single button that ignores the theme.
  *
  * What is the plugin's to decide is above: where the icons sit, when they
- * appear, and that appearing does not move anything.
+ * appear, and that they take no room until then.
  */
 
 .paper-trail-more .tree-item-inner {
