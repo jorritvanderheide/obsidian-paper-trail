@@ -28,8 +28,9 @@ called:
   character a note's name can't have, like `smith:2017`, names the note
   `smith-2017` (`noteName`), and `citekey` keeps the colon.
 - **Without Better BibTeX** the note is named for its author, title and year,
-  and has no `citekey`, so its citations export as words, and Due Credit's
-  check before an export lists them.
+  and has no `citekey`, so its citations export as words. Due Credit's check
+  before an export doesn't list them, since nothing tells such a note from one
+  of your own.
 
 Not a page after `#`: Obsidian reads `[[a#p. 7]]` as a heading, and its hover
 preview reports the section missing.

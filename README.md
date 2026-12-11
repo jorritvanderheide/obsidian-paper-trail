@@ -3,8 +3,8 @@
 **Work through your Zotero library as a reading queue, and keep a record of what you decided.**
 
 Works well with [Due Credit](https://community.obsidian.md/plugins/due-credit),
-which exports a note to Word, PDF, Markdown or LaTeX with its links turned into
-real citations, and [Tag Along](https://community.obsidian.md/plugins/tag-along),
+which exports a note to Word, PDF or Markdown with its links turned into real
+citations, and [Tag Along](https://community.obsidian.md/plugins/tag-along),
 which lets you browse your papers by reading status. See
 [Works well with](#12-works-well-with).
 
@@ -489,8 +489,9 @@ notice says so, once until Zotero answers again.
 Paper Trail leaves inserting citations to [Due Credit](#121-due-credit). Its
 **Insert citation** lets you pick a paper from your bibliography (the `.bib`
 file Better BibTeX exports) and writes the link for you, to the paper's note if
-it has one. Its **Add page to citation** adds a page to a link you typed
-yourself. Both moved there from Paper Trail in 2.0.0.
+it has one, and typing `@` in a sentence does the same. Its **Add page to
+citation** adds a page to a link you typed yourself. Both commands moved there
+from Paper Trail in 2.0.0.
 
 ### 8.2 Quoting an annotation
 
@@ -515,8 +516,8 @@ rewritten every time the note is refreshed from Zotero.
 
 Paper Trail doesn't run pandoc itself. Exporting is what
 [Due Credit](https://community.obsidian.md/plugins/due-credit) does. It runs
-pandoc on a note and turns these links into real citations in Word, PDF,
-Markdown or LaTeX. See [Works well with](#121-due-credit).
+pandoc on a note and turns these links into real citations in Word, PDF or
+Markdown. See [Works well with](#121-due-credit).
 
 Don't put your own parentheses around a citation. The export adds them, so
 `([[a]])` would come out as "((A 2024))".
@@ -672,10 +673,10 @@ together nicely.
 ### 12.1 Due Credit
 
 [Due Credit](https://community.obsidian.md/plugins/due-credit) exports a note
-to Word, PDF, Markdown or LaTeX with pandoc, and turns your `[[citekey]]` links
+to Word, PDF or Markdown with pandoc, and turns your `[[citekey]]` links
 into real citations, with a reference list in the citation style you choose. It
-also inserts them. Its **Insert citation** picks a paper from your
-bibliography and links to the paper's note, so every place you cite a paper
+also inserts them: type `@` in a sentence, or run **Insert citation**, to pick a
+paper from your bibliography, and it links to the paper's note, so every place you cite a paper
 turns up in its backlinks. When it exports, a link to a paper's note cites the
 key in that note's `citekey` property, so the link still cites the right paper
 after Better BibTeX changes the key. Its README lists what exports as what.
