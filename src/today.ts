@@ -1,10 +1,10 @@
 // The date, as the vault writes it and as a deferral is compared against.
 //
-// Local, not UTC. This used to be `toISOString().slice(0, 10)`, which is the
-// date in Greenwich: anywhere east of it, a decision made just after midnight
-// was stamped with yesterday, and anywhere west, one made in the evening with
-// tomorrow. For `reading-date` that was a day off in a record; for a deferral
-// due on a date it would bring a paper back a day early or late.
+// Local, not UTC. `toISOString().slice(0, 10)` is the date in Greenwich:
+// anywhere east of it, a decision made just after midnight would be stamped
+// with yesterday, and anywhere west, one made in the evening with tomorrow. For
+// `reading-date` that is a day off in a record; for a deferral due on a date it
+// brings a paper back a day early or late.
 //
 // Its own file because it reads the clock, which `core/` may not, and both the
 // commands and the queue need the same answer.

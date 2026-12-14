@@ -157,10 +157,10 @@ async function syncPaper(context: Context, file: TFile): Promise<void> {
 	const annotations = await attachmentAnnotations(ref, attachment, context.settings.underlines);
 
 	// Everything above asks Zotero and writes nothing; everything below writes.
-	// So the flush belongs here rather than at the top, where it used to be: up
-	// there it was separated from its own writes by three round trips, and a
-	// note that went dirty during them got the write on top of unsaved edits and
-	// the "modified externally" notice that says so. The window is not
+	// So the flush belongs here rather than at the top. Up there it would be
+	// separated from its own writes by three round trips, and a note that went
+	// dirty during them would get the write on top of unsaved edits and the
+	// "modified externally" notice that says so. The window is not
 	// hypothetical, because this sync is started by opening a note and the thing
 	// that opens a paper's note is usually about to type in it: finishing a
 	// reading reveals the note, which fires this, and then writes the Claim

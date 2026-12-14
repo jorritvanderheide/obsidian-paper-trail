@@ -45,9 +45,9 @@ export function decorate(context: Context): void {
 		const view = leaf.view;
 		if (!(view instanceof MarkdownView)) continue;
 		// One note that goes wrong is one note, not the end of the loop. This runs
-		// from a debounce, so a throw here used to vanish without a word and take
-		// every leaf after it with it: the first symptom was a title bar with
-		// nothing in it and a console with nothing in it either.
+		// from a debounce, so a throw here would vanish without a word and take
+		// every leaf after it with it: a title bar with nothing in it and a
+		// console with nothing in it either.
 		try {
 			decorateOne(context, view);
 		} catch (error) {

@@ -63,10 +63,9 @@ export class TriageModal extends Modal {
 	/**
 	 * Point the open dialog at the next paper, without it ever having shut.
 	 *
-	 * Both halves, and that is the whole of it. This used to take the paper to
-	 * show and keep the handler it was built with, which was bound to the first
-	 * paper of the sitting: from the second decision on, the dialog displayed one
-	 * paper and wrote to another, and the queue never moved past the second.
+	 * Both halves, and that is the whole of it. Keeping the handler the dialog
+	 * was built with would bind every decision to the first paper of the
+	 * sitting, so the dialog would display one paper and write to another.
 	 * Whatever a sitting shows and whatever it writes are one thing.
 	 */
 	show(loaded: Triaged, decide: (choice: { reading: Reading; progress?: Progress }) => Promise<void>): void {
@@ -134,9 +133,9 @@ export class TriageModal extends Modal {
 	 *
 	 * Whether a decision owes an answer before it can be written, what to ask for
 	 * it, what to say afterwards and which paper comes next all belong to the
-	 * command. The dialog used to say what had happened itself, which put its
-	 * notice after the one announcing the end of the sitting: the conclusion
-	 * arrived before the thing it was concluding.
+	 * command. A notice from the dialog itself would come after the one
+	 * announcing the end of the sitting, so the conclusion would arrive before
+	 * the thing it was concluding.
 	 *
 	 * A drop asks why in a prompt of its own, which stacks on top of this one
 	 * rather than replacing it. That is why the reason dialog can be escaped

@@ -48,9 +48,10 @@ let pending: { asked: string; answer: Promise<boolean> } | null = null;
 /**
  * Everything that draws the library and wants to know when it changes.
  *
- * The sidebar and a block in a note both draw from what is held here, and only
- * the one that asked used to redraw. Remove a paper in Zotero with both on
- * screen and the sidebar dropped it while the block went on offering it.
+ * The sidebar and a block in a note both draw from what is held here, so all
+ * of them redraw, not only the one that asked. Otherwise, remove a paper in
+ * Zotero with both on screen and the sidebar drops it while the block goes on
+ * offering it.
  */
 const listeners = new Set<() => void>();
 

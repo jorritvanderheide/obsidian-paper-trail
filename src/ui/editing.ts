@@ -9,10 +9,10 @@
 // while you type. A redraw reads every note in the vault and rebuilds the pane
 // from nothing, which loses the scroll position and whatever you were hovering.
 //
-// Typing no longer moves any row, because a pass ends when you tick it rather
-// than when prose appears under a heading. So this is no longer about the
-// answer being wrong; it is about doing a vault's worth of work, and throwing
-// away where you were in the list, for a keystroke that changes nothing.
+// Typing moves no row, because a pass ends when you tick it rather than when
+// prose appears under a heading. So this is about doing a vault's worth of
+// work, and throwing away where you were in the list, for a keystroke that
+// changes nothing.
 import { MarkdownView, type App, type TFile } from 'obsidian';
 
 /**

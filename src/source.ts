@@ -1,10 +1,9 @@
 // Talking to Zotero, over the local API on port 23119 and nothing else.
 //
-// This used to read Zotero's storage folder from disk as well, to find the
-// text it extracts beside each attachment for the triage pane's first pass.
-// The pane is gone and so is that: no filesystem, no data-directory setting,
-// no hunting through prefs.js for a profile, and nothing that can fail because
-// Zotero keeps its library somewhere this did not guess.
+// Nothing reads Zotero's storage folder from disk: no filesystem, no
+// data-directory setting, no hunting through prefs.js for a profile, and
+// nothing that can fail because Zotero keeps its library somewhere this did not
+// guess.
 //
 // What is left is one shape of request. Everything goes through `answered`,
 // which is also what records whether Zotero is there at all.

@@ -53,12 +53,11 @@ export class WorkflowBlock extends MarkdownRenderChild {
 		// deferring to a pane that has gone, and the news nowhere.
 		this.registerEvent(this.context.app.workspace.on('layout-change', this.redraw));
 
-		// And when Zotero does. The block used to hear about the vault and nothing
-		// else: it never asked Zotero, and when the sidebar asked and found a paper
-		// gone, only the sidebar redrew. It asks now, on opening and whenever you
-		// come back to Obsidian, the same moments the sidebar does, and a look
-		// already under way is shared rather than repeated, so both on screen cost
-		// one request.
+		// And when Zotero does. Hearing only about the vault, the block would go on
+		// offering a paper the sidebar had found gone. It asks on opening and
+		// whenever you come back to Obsidian, the same moments the sidebar does,
+		// and a look already under way is shared rather than repeated, so both on
+		// screen cost one request.
 		this.register(onLibraryChange(this.redraw));
 		const ask = () => {
 			void refreshLibrary(this.context.settings.sources);

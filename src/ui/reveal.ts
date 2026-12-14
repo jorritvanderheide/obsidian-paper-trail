@@ -203,10 +203,10 @@ function writeHeading(editor: Editor, lines: readonly string[], heading: string,
  * Make sure there is a blank line under the heading and an empty one to type
  * on, and say which line that is.
  *
- * The cursor used to go on the line directly beneath the heading, so what you
- * typed came out pressed against it with no blank between. That is not how
- * anybody writes markdown, and the Linter puts the blank back afterwards, so
- * the note ends up edited twice to reach the shape it should have started in.
+ * Not the line directly beneath the heading, where what you type would come
+ * out pressed against it with no blank between. That is not how anybody writes
+ * markdown, and the Linter would put the blank back afterwards, so the note
+ * would be edited twice to reach the shape it should have started in.
  *
  * It inserts through the editor rather than through the vault, which is the
  * distinction that makes it allowable at all: an editor edit joins your undo

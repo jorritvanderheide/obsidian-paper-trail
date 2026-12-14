@@ -134,12 +134,11 @@ export async function act(context: Context, task: Task, row: Row): Promise<void>
 			return;
 		}
 
-		// Reading writes nothing. It used to make the note first, on the grounds
-		// that the annotations would want somewhere to land, but `createPaperNote`
-		// fetches the annotations when it runs, so a note written after the
-		// reading arrives with all of them in it and the early one bought nothing.
-		// What it cost was a file appearing in the vault because you clicked a row
-		// to look at a PDF.
+		// Reading writes nothing. Making the note first, so the annotations have
+		// somewhere to land, buys nothing: `createPaperNote` fetches the
+		// annotations when it runs, so a note written after the reading arrives
+		// with all of them in it. What it would cost is a file appearing in the
+		// vault because you clicked a row to look at a PDF.
 		//
 		// Which leaves the rule the rest of the plugin already follows: deciding is
 		// what writes a note. From a source that triages the deciding has happened
@@ -200,12 +199,11 @@ async function writeUnder(context: Context, file: TFile, task: 'claim' | 'assess
 /**
  * Say a pass is written, which is the only thing that ends one.
  *
- * The plugin used to decide this for you, by watching the heading and calling
- * the pass finished as soon as anything appeared under it. That read the state
- * straight off the prose, which is a lovely property and cost too much: one
- * character counted, so a paper left its section mid-sentence, and there was
- * nowhere to put a note to yourself under a heading without it being taken for
- * the work.
+ * Deciding this for you, by watching the heading and calling the pass finished
+ * as soon as anything appears under it, would read the state straight off the
+ * prose. That is a lovely property and costs too much: one character would
+ * count, so a paper would leave its section mid-sentence, and a note to
+ * yourself under a heading would be taken for the work.
  *
  * It writes a date and nothing else. What is under the heading is yours, and
  * this records only that you consider it done, so a claim can be redrafted for
@@ -231,12 +229,11 @@ async function finishPass(context: Context, pass: 'claim' | 'assessment', row: R
 		progress: PASS_PROGRESS[pass],
 	});
 
-	// Where it landed, like every other write. It used to be a fixed sentence per
-	// pass, saying the second pass was done and that you could now say what the
-	// paper argues. That congratulated you on a capability nothing checks, since
-	// the tick can be pressed over an empty heading, and it said the same thing
-	// whether the paper was finished with or had just acquired an assessment to
-	// write. `landing` knows the difference because it reads the pair.
+	// Where it landed, like every other write, and not a fixed sentence per
+	// pass. One saying you can now say what the paper argues would congratulate
+	// you on a capability nothing checks, since the tick can be pressed over an
+	// empty heading, and would say the same thing whether the paper was finished
+	// with or had just acquired an assessment to write. `landing` knows the difference because it reads the pair.
 	const workflow = workflowOf(context.settings);
 	const landed = `${rowTitle(row)}\n${landing(state, workflow)}`;
 

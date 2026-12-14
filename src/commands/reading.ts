@@ -52,9 +52,8 @@ import { today } from '../today';
  * paper that has just been read is the next thing that happens anyway, and for
  * one that has just been dropped is never, which is right.
  *
- * Returns the state as written, which every notice about the decision reads.
- * They used to work it out from the choice instead, and a choice is not the
- * state: a judgement leaves progress alone, so a summarised paper sent back to
+ * Returns the state as written, which every notice about the decision reads,
+ * because a choice is not the state: a judgement leaves progress alone, so a summarised paper sent back to
  * Triage and queued there lands in Filed, not in Reading, whatever the button
  * said.
  */
