@@ -196,6 +196,23 @@ async function syncPaper(context: Context, file: TFile): Promise<void> {
 }
 
 /**
+ * The paper's note a command acts on: `target`, or else the open note. Null,
+ * after saying why, when there is no note or it isn't a paper's.
+ */
+export function paperFile(context: Context, target?: TFile): TFile | null {
+	const file = target ?? context.app.workspace.getActiveFile();
+	if (!file) {
+		new Notice("Open a paper's note first.");
+		return null;
+	}
+	if (!isPaper(context.app.metadataCache.getFileCache(file)?.frontmatter, context.settings.keyField)) {
+		new Notice(notAPaper(file.basename, context.settings.keyField));
+		return null;
+	}
+	return file;
+}
+
+/**
  * Refresh the paper you are looking at, and say what happened.
  *
  * The automatic sync is deliberately silent, which is right when it fires on
@@ -206,16 +223,8 @@ async function syncPaper(context: Context, file: TFile): Promise<void> {
  * for; a failure is said whatever it is set to.
  */
 export async function refreshPaper(context: Context, target?: TFile): Promise<void> {
-	const file = target ?? context.app.workspace.getActiveFile();
-	if (!file) {
-		new Notice("Open a paper's note first.");
-		return;
-	}
-
-	if (!isPaper(context.app.metadataCache.getFileCache(file)?.frontmatter, context.settings.keyField)) {
-		new Notice(notAPaper(file.basename, context.settings.keyField));
-		return;
-	}
+	const file = paperFile(context, target);
+	if (!file) return;
 
 	try {
 		await syncPaper(context, file);

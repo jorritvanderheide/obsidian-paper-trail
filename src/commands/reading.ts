@@ -34,7 +34,7 @@ import {
 } from '../core/triage';
 import { headingsOf, statusTagsOf, workflowOf } from '../core/settings';
 import { isPaper, notAPaper } from '../core/paper-note';
-import { createPaperNote } from './papers';
+import { createPaperNote, paperFile } from './papers';
 import { pendingRef, type Pending } from '../core/pending';
 import { prompt, suggest } from '../ui/prompt';
 import { askDeferral, type Waitable } from '../ui/defer-modal';
@@ -132,17 +132,8 @@ async function fitNote(context: Context, file: TFile, before: State, state: Stat
  * out of a state you put it in by mistake.
  */
 export async function setReading(context: Context, target?: TFile): Promise<void> {
-	const app = context.app;
-	const file = target ?? app.workspace.getActiveFile();
-	if (!file) {
-		new Notice("Open a paper's note first.");
-		return;
-	}
-
-	if (!isPaper(app.metadataCache.getFileCache(file)?.frontmatter, context.settings.keyField)) {
-		new Notice(notAPaper(file.basename, context.settings.keyField));
-		return;
-	}
+	const file = paperFile(context, target);
+	if (!file) return;
 
 	await chooseReading(context, { kind: 'note', file }, file.basename);
 }
