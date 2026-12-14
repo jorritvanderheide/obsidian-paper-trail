@@ -24,22 +24,48 @@ export function renderChoice(el: HTMLElement, text: string, description?: string
 	if (description) lines.createEl('small', { cls: 'paper-trail-suggestion-desc', text: description });
 }
 
-class Suggester<T> extends FuzzySuggestModal<T> {
+/**
+ * A fuzzy list that resolves once it is closed, to what was chosen or null.
+ *
+ * Only records. SuggestModal does not guarantee that onChooseItem runs before
+ * close(), and when close() wins, resolving from onClose hands back null for a
+ * choice that was actually made: the command then returns silently and looks
+ * like it did nothing at all.
+ */
+export abstract class Chooser<T> extends FuzzySuggestModal<T> {
 	private result: T | null = null;
 
 	constructor(
 		app: App,
 		private readonly items: T[],
-		private readonly text: (item: T) => string,
 		private readonly done: (item: T | null) => void,
-		private readonly describe?: (item: T) => string,
-		private readonly icon?: (item: T) => string,
 	) {
 		super(app);
 	}
 
 	getItems(): T[] {
 		return this.items;
+	}
+
+	onChooseItem(item: T): void {
+		this.result = item;
+	}
+
+	onClose(): void {
+		window.setTimeout(() => this.done(this.result), 0);
+	}
+}
+
+class Suggester<T> extends Chooser<T> {
+	constructor(
+		app: App,
+		items: T[],
+		private readonly text: (item: T) => string,
+		done: (item: T | null) => void,
+		private readonly describe?: (item: T) => string,
+		private readonly icon?: (item: T) => string,
+	) {
+		super(app, items, done);
 	}
 
 	getItemText(item: T): string {
@@ -61,18 +87,6 @@ class Suggester<T> extends FuzzySuggestModal<T> {
 		}
 
 		renderChoice(el, this.text(match.item), this.describe?.(match.item), this.icon?.(match.item));
-	}
-
-	// Only records. SuggestModal does not guarantee that onChooseItem runs before
-	// close(), and when close() wins, resolving from onClose hands back null for a
-	// choice that was actually made: the command then returns silently and looks
-	// like it did nothing at all.
-	onChooseItem(item: T): void {
-		this.result = item;
-	}
-
-	onClose(): void {
-		window.setTimeout(() => this.done(this.result), 0);
 	}
 }
 

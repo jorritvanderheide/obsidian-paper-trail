@@ -5,7 +5,8 @@
 // citation links to. Two lists rather than one, because the paper is usually
 // what you already know, and a passage is easier to find among one paper's
 // than among all of them.
-import { FuzzySuggestModal, type App, type FuzzyMatch, type TFile } from 'obsidian';
+import type { App, FuzzyMatch, TFile } from 'obsidian';
+import { Chooser } from './prompt';
 import type { SyncedPassage } from '../core/paper-note';
 
 /** A paper note and the passages synced into it. */
@@ -17,40 +18,10 @@ export interface AnnotatedPaper {
 	passages: SyncedPassage[];
 }
 
-/**
- * A fuzzy list that resolves once it is closed, to what was chosen or null.
- *
- * The choice is recorded and read on close, inside a timeout, because
- * `onChooseItem` can run after `close()`, as in the item picker.
- */
-abstract class Picker<T> extends FuzzySuggestModal<T> {
-	private result: T | null = null;
-
-	constructor(
-		app: App,
-		private readonly items: T[],
-		private readonly done: (picked: T | null) => void,
-	) {
-		super(app);
-		this.emptyStateText = 'Nothing matches.';
-	}
-
-	getItems(): T[] {
-		return this.items;
-	}
-
-	onChooseItem(item: T): void {
-		this.result = item;
-	}
-
-	onClose(): void {
-		window.setTimeout(() => this.done(this.result), 0);
-	}
-}
-
-class PaperPicker extends Picker<AnnotatedPaper> {
+class PaperPicker extends Chooser<AnnotatedPaper> {
 	constructor(app: App, papers: AnnotatedPaper[], done: (picked: AnnotatedPaper | null) => void) {
 		super(app, papers, done);
+		this.emptyStateText = 'Nothing matches.';
 		this.setPlaceholder('Which paper are you quoting?');
 		this.setInstructions([{ command: '↵', purpose: 'show its annotations' }]);
 	}
@@ -67,9 +38,10 @@ class PaperPicker extends Picker<AnnotatedPaper> {
 	}
 }
 
-class PassagePicker extends Picker<SyncedPassage> {
+class PassagePicker extends Chooser<SyncedPassage> {
 	constructor(app: App, paper: AnnotatedPaper, done: (picked: SyncedPassage | null) => void) {
 		super(app, paper.passages, done);
+		this.emptyStateText = 'Nothing matches.';
 		this.setPlaceholder(`Search the annotations in ${paper.file.basename}`);
 		this.setInstructions([{ command: '↵', purpose: 'insert as a quote' }]);
 	}
