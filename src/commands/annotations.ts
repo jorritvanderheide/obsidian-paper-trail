@@ -8,7 +8,8 @@
 // as its `docs/citations.md` agrees.
 import { MarkdownView, Notice } from 'obsidian';
 import { pickPaper, pickPassage, type AnnotatedPaper } from '../ui/annotation-picker';
-import { inRegion, inTemplates, isPaper, syncedPassages } from '../core/paper-note';
+import { inRegion, isPaper, syncedPassages } from '../core/paper-note';
+import { vaultNotes } from '../outstanding';
 import { quotation } from '../core/zotero';
 import type { Context } from '../context';
 
@@ -46,9 +47,7 @@ export async function insertAnnotation(context: Context): Promise<void> {
 	}
 
 	const papers: AnnotatedPaper[] = [];
-	const files = app.vault
-		.getMarkdownFiles()
-		.filter((file) => !inTemplates(file.path, context.settings.templateFolder))
+	const files = vaultNotes(app, context.settings.templateFolder)
 		.sort((a, b) => b.stat.mtime - a.stat.mtime);
 	for (const file of files) {
 		const frontmatter = app.metadataCache.getFileCache(file)?.frontmatter;

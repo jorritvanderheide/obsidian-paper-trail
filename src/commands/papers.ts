@@ -12,7 +12,6 @@ import { PAPER_TEMPLATE } from '../core/templates';
 import {
 	applyPaperFrontmatter,
 	fill,
-	inTemplates,
 	isPaper,
 	notAPaper,
 	managedDiffers,
@@ -26,6 +25,7 @@ import { annotationUrl, attachmentKeys, inert, itemTitle, noteName, parseItemRef
 import type { Reading } from '../core/triage';
 import { attachmentAnnotations, changedSince, itemChildren, itemMetadata, SourceError } from '../source';
 import { adoptionSummary, planAdoption } from '../core/adoption';
+import { vaultNotes } from '../outstanding';
 import { confirmed } from '../ui/prompt';
 import { settle } from '../ui/editing';
 import { notify, say } from '../ui/notify';
@@ -315,9 +315,7 @@ export async function adoptNotes(context: Context): Promise<void> {
 		}
 	}
 
-	const notes = app.vault
-		.getMarkdownFiles()
-		.filter((file) => !inTemplates(file.path, context.settings.templateFolder))
+	const notes = vaultNotes(app, context.settings.templateFolder)
 		.map((file) => ({
 		path: file.path,
 		basename: file.basename,

@@ -31,6 +31,11 @@ import { contents, groups } from './library';
 import type { Context } from './context';
 import { today } from './today';
 
+/** Every note in the vault but the templates, which are never papers. */
+export function vaultNotes(app: App, templateFolder: string): TFile[] {
+	return app.vault.getMarkdownFiles().filter((file) => !inTemplates(file.path, templateFolder));
+}
+
 /**
  * One note, as the rules see it on its own.
  *
@@ -48,10 +53,7 @@ export function noteOf(context: Context, file: TFile): NoteState {
 
 /** Every note in the vault, each read on its own. Templates are not notes. */
 function scan(context: Context): NoteState[] {
-	return context.app.vault
-		.getMarkdownFiles()
-		.filter((file) => !inTemplates(file.path, context.settings.templateFolder))
-		.map((file) => noteOf(context, file));
+	return vaultNotes(context.app, context.settings.templateFolder).map((file) => noteOf(context, file));
 }
 
 /**
