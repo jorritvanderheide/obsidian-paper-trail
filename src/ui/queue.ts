@@ -21,6 +21,7 @@ import {
 	rowTitle,
 	type NoteState,
 	RESTING,
+	rowClick,
 	TASKS,
 	visibleStages,
 	type Row,
@@ -674,38 +675,6 @@ function sectionRows(
 		if (!task) continue;
 		const { action, icon, done, doneIcon } = TASKS[task];
 
-		// Clicking a row does the row's task.
-		//
-		// It used to show you the paper instead, in every section, on the grounds
-		// that the one gesture you make most should be safe: you could not look at
-		// a paper without starting its next step. What that missed is that the
-		// note is not the paper until some of it has been written. A row in
-		// Reading is a paper you have not read, so its note is a title and a link,
-		// and being shown it is being shown nothing; the PDF is the paper, and it
-		// is in Zotero. A row in Claim is a note with a heading waiting in it, so
-		// going to that heading is the same note, scrolled to the part of it the
-		// row is about.
-		//
-		// So the safe click was safe about the wrong thing, and the section a
-		// paper is in is exactly what says where looking at it means going.
-		//
-		// Triage is the exception, and only for a paper that has a note: there the
-		// task is a dialog, and a list that raises one when you click a line in it
-		// is a list you stop clicking. A pending paper has no note to show, so
-		// clicking it opens the dialog after all, which is the one thing it can
-		// do that is not writing a note to answer the question on your behalf.
-		//
-		// Clicking the row you are already in does nothing. Going somewhere you
-		// already are is not a move, and doing it anyway is felt rather than
-		// ignored: it takes the cursor off whatever you were typing, puts it back
-		// under the heading, and asks the question again. Reading is not covered,
-		// because where that row goes is Zotero and having the note in front of
-		// you says nothing about whether you want the PDF.
-		//
-		// The button beside it is not covered either, and that is what it is for
-		// now: from inside a note scrolled somewhere else, it is how you get back
-		// to the heading you owe.
-		//
 		// A deferral that has come back is marked before its title with the icon
 		// its row in Deferred has. Not after: a long title is cut short with an
 		// ellipsis, and the mark went with it. Before costs nothing, because a
@@ -716,9 +685,9 @@ function sectionRows(
 			children,
 			rowTitle(entry),
 			() => {
-				if (entry.kind === 'note' && task !== 'reading' && showing(context.app, entry.note)) return;
-				if (entry.kind === 'note' && task === 'triage') void openNote(context.app, entry.note);
-				else attempt(act(context, task, entry), task);
+				const click = rowClick(entry, task, entry.kind === 'note' && showing(context.app, entry.note));
+				if (click === 'open' && entry.kind === 'note') void openNote(context.app, entry.note);
+				else if (click === 'act') attempt(act(context, task, entry), task);
 			},
 			returned ? iconOf(entry.note.state) : undefined,
 		);

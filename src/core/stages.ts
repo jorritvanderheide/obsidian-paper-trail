@@ -865,6 +865,46 @@ export function nextUp(
 }
 
 /**
+ * What clicking a queue row does: nothing, open its note, or its task's action.
+ * `showing` is whether the row's note is the one in front of you.
+ *
+ * Mostly the task. It used to show you the paper instead, in every section,
+ * on the grounds that the one gesture you make most should be safe: you could
+ * not look at a paper without starting its next step. What that missed is that
+ * the note is not the paper until some of it has been written. A row in
+ * Reading is a paper you have not read, so its note is a title and a link,
+ * and being shown it is being shown nothing; the PDF is the paper, and it
+ * is in Zotero. A row in Claim is a note with a heading waiting in it, so
+ * going to that heading is the same note, scrolled to the part of it the
+ * row is about.
+ *
+ * So the safe click was safe about the wrong thing, and the section a
+ * paper is in is exactly what says where looking at it means going.
+ *
+ * Triage is the exception, and only for a paper that has a note: there the
+ * task is a dialog, and a list that raises one when you click a line in it
+ * is a list you stop clicking. A pending paper has no note to show, so
+ * clicking it opens the dialog after all, which is the one thing it can
+ * do that is not writing a note to answer the question on your behalf.
+ *
+ * Clicking the row you are already in does nothing. Going somewhere you
+ * already are is not a move, and doing it anyway is felt rather than
+ * ignored: it takes the cursor off whatever you were typing, puts it back
+ * under the heading, and asks the question again. Reading is not covered,
+ * because where that row goes is Zotero and having the note in front of
+ * you says nothing about whether you want the PDF.
+ *
+ * The button beside it is not covered either, and that is what it is for
+ * now: from inside a note scrolled somewhere else, it is how you get back
+ * to the heading you owe.
+ */
+export function rowClick(row: Row, task: Task, showing: boolean): 'nothing' | 'open' | 'act' {
+	if (row.kind === 'note' && task !== 'reading' && showing) return 'nothing';
+	if (row.kind === 'note' && task === 'triage') return 'open';
+	return 'act';
+}
+
+/**
  * When a paper arrived, in epoch milliseconds.
  *
  * Zotero's own `dateAdded` wherever it is known, for a note as much as for a

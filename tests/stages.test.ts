@@ -22,6 +22,7 @@ import {
 	rowTask,
 	rowTitle,
 	RESTING,
+	rowClick,
 	roomUnder,
 	settled,
 	outcomeOf,
@@ -746,6 +747,34 @@ describe('nextUp', () => {
 
 	it('answers null when nothing is left', () => {
 		expect(nextUp(new Map(), FULL)).toBeNull();
+	});
+});
+
+describe('rowClick', () => {
+	const noteRow = (state: State): Row => ({ kind: 'note', note: paper({ state }) });
+
+	it('does the task of a row whose note you are not in', () => {
+		expect(rowClick(noteRow({ reading: 'queued', progress: 'read' }), 'claim', false)).toBe('act');
+		expect(rowClick(noteRow({ reading: 'queued', progress: null }), 'reading', false)).toBe('act');
+	});
+
+	// A list that raises a dialog when you click a line in it is a list you stop clicking.
+	it('opens a note in Triage instead of asking about it', () => {
+		expect(rowClick(noteRow({ reading: 'untriaged', progress: null }), 'triage', false)).toBe('open');
+	});
+
+	it('triages a paper with no note, which has nothing to open', () => {
+		expect(rowClick(pendingRow(), 'triage', false)).toBe('act');
+	});
+
+	it('does nothing for the note you are already in', () => {
+		expect(rowClick(noteRow({ reading: 'queued', progress: 'read' }), 'claim', true)).toBe('nothing');
+		expect(rowClick(noteRow({ reading: 'untriaged', progress: null }), 'triage', true)).toBe('nothing');
+	});
+
+	// Having the note open says nothing about whether you want the PDF.
+	it('still opens Zotero from the note you are in', () => {
+		expect(rowClick(noteRow({ reading: 'queued', progress: null }), 'reading', true)).toBe('act');
 	});
 });
 
