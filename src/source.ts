@@ -36,7 +36,7 @@ export class SourceError extends Error {}
  * Advanced has one thing in it about other applications, which the refusal
  * names in Zotero's words. The exact label is in the README and the FAQ.
  */
-const UNREACHABLE = 'Zotero is not answering. Is it running?';
+export const UNREACHABLE = 'Zotero is not answering. Is it running?';
 const REFUSED = 'Zotero said no. Allow other applications in its Settings → Advanced.';
 
 let contact: Contact = null;

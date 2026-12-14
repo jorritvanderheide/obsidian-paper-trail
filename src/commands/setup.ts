@@ -8,7 +8,7 @@ import { MarkdownView, Modal, Notice, Setting, type App } from 'obsidian';
 import { WORKFLOW_BLOCK } from '../ui/workflow-block';
 import { refreshLibrary } from '../library';
 import { placedCount } from '../outstanding';
-import { lastContact } from '../source';
+import { lastContact, UNREACHABLE } from '../source';
 import { openQueue } from '../ui/queue';
 import type { Context } from '../context';
 
@@ -116,7 +116,7 @@ class Welcome extends Modal {
 		// banner does keeps one sentence for one state.
 		const contact = lastContact();
 		if (contact === null || !contact.reachable) {
-			this.say(contact?.reason ?? 'Zotero is not answering. Is it running?', true);
+			this.say(contact?.reason ?? UNREACHABLE, true);
 			return;
 		}
 
