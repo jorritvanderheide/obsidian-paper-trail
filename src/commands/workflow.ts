@@ -6,9 +6,8 @@
 // which triage needs as well and which must not depend on this.
 import { Notice, type App, type TFile } from 'obsidian';
 import {
-	NEXT_ORDER,
+	nextUp,
 	outcomeOf,
-	rowTask,
 	rowTitle,
 	taskFor,
 	TASKS,
@@ -373,24 +372,18 @@ export async function next(context: Context): Promise<void> {
 	const buckets = queue(context).rows;
 	const outstanding = [...buckets.values()].reduce((sum, list) => sum + list.length, 0);
 
-	for (const section of NEXT_ORDER) {
-		const { label } = TASKS[section];
-		const first = buckets.get(section)?.[0];
-		// The row's own task, not the section's: a pending paper in Reading is
-		// asking to be read whatever the section it was filed under is called.
-		const task = first ? rowTask(first, workflowOf(context.settings)) : null;
-		if (!first || !task) continue;
-
-		// Only where the action will not say it itself. Triage opens a dialog
-		// with the title on it and writing a pass lands the cursor in the note,
-		// so announcing the paper a beat before either of those was the first of
-		// two notices for one keypress.
-		if (!TASKS[task].announces) {
-			say(context, `${label}: ${rowTitle(first)}${outstanding > 1 ? ` · ${outstanding} to do` : ''}`);
-		}
-		await act(context, task, first);
+	const up = nextUp(buckets, workflowOf(context.settings));
+	if (up === null) {
+		say(context, 'Nothing left to do.');
 		return;
 	}
 
-	say(context, 'Nothing left to do.');
+	// Only where the action will not say it itself. Triage opens a dialog
+	// with the title on it and writing a pass lands the cursor in the note,
+	// so announcing the paper a beat before either of those was the first of
+	// two notices for one keypress.
+	if (!TASKS[up.task].announces) {
+		say(context, `${TASKS[up.section].label}: ${rowTitle(up.row)}${outstanding > 1 ? ` · ${outstanding} to do` : ''}`);
+	}
+	await act(context, up.task, up.row);
 }

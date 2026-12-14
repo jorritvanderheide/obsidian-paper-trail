@@ -820,6 +820,26 @@ export function nextAfter(rows: Row[], decided: string | null): Row | null {
 }
 
 /**
+ * What Next opens: the top row of the first section in `NEXT_ORDER` whose top
+ * row has something to do, with the section it heads and its own task. Null
+ * when nothing is left.
+ *
+ * The row's own task, not the section's: a pending paper in Reading is asking
+ * to be read whatever the section it was filed under is called.
+ */
+export function nextUp(
+	rows: ReadonlyMap<Task, Row[]>,
+	workflow: Workflow,
+): { section: Task; row: Row; task: Task } | null {
+	for (const section of NEXT_ORDER) {
+		const row = rows.get(section)?.[0];
+		const task = row ? rowTask(row, workflow) : null;
+		if (row && task) return { section, row, task };
+	}
+	return null;
+}
+
+/**
  * When a paper arrived, in epoch milliseconds.
  *
  * Zotero's own `dateAdded` wherever it is known, for a note as much as for a

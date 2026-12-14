@@ -14,6 +14,7 @@ import {
 	matchesQuery,
 	nextAfter,
 	NEXT_ORDER,
+	nextUp,
 	noteState,
 	parked,
 	returnsTo,
@@ -697,6 +698,40 @@ describe('nextAfter', () => {
 
 	it('answers null on an empty stage', () => {
 		expect(nextAfter([], null)).toBeNull();
+	});
+});
+
+describe('nextUp', () => {
+	const noteRow = (state: State): Row => ({ kind: 'note', note: paper({ state }) });
+	const triaging: Row = {
+		kind: 'pending',
+		item: { key: 'BBBB2222', title: 'B', abstract: null, venue: null, year: null, added: '2026-01-01', triage: true },
+	};
+
+	// A claim you owe from this morning goes before four hundred untriaged papers.
+	it('finishes what is started before starting something new', () => {
+		const rows = new Map<Task, Row[]>([
+			['triage', [triaging]],
+			['claim', [noteRow({ reading: 'queued', progress: 'read' })]],
+		]);
+		expect(nextUp(rows, FULL)).toMatchObject({ section: 'claim', task: 'claim' });
+	});
+
+	it('acts on the row, whatever the section it was filed under', () => {
+		const rows = new Map<Task, Row[]>([['reading', [pendingRow()]]]);
+		expect(nextUp(rows, FULL)).toMatchObject({ section: 'reading', task: 'reading' });
+	});
+
+	it('passes over a section whose top row has nothing to do', () => {
+		const rows = new Map<Task, Row[]>([
+			['claim', [noteRow({ reading: 'dropped', progress: 'read' })]],
+			['triage', [triaging]],
+		]);
+		expect(nextUp(rows, FULL)).toMatchObject({ section: 'triage', task: 'triage' });
+	});
+
+	it('answers null when nothing is left', () => {
+		expect(nextUp(new Map(), FULL)).toBeNull();
 	});
 });
 
