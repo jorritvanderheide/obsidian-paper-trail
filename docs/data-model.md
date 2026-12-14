@@ -22,7 +22,7 @@ added to (`MANAGED_KEYS` in `src/core/paper-note.ts`):
 
 | Key | Value |
 | --- | --- |
-| `title` | Zotero's short title, or its full title when there is none |
+| `title` | Zotero's short title, or its full title when there is none, without spaces around it, or the Zotero item key for an item with neither |
 | `aliases` | The citation key, added only when the note is not already named for it. Aliases you add are kept |
 | `authors` | Author names, comma separated |
 | `year` | The year, or empty |

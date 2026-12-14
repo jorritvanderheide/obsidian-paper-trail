@@ -10,6 +10,10 @@ breaking is in [Compatibility](docs/compatibility.md).
   hidden but still kept their space, so every title stopped short.
 - Deferred is closed again each time you open the sidebar, the way Filed
   already was. Before, it stayed open if you had opened it the last time.
+- A paper with no title in Zotero is called by its Zotero key in the sidebar
+  and in Excluded papers, as its note's heading already was. Spaces around a
+  title are left out. The next sync writes the `title` property of such a note
+  once.
 
 ## 2.2.0
 
