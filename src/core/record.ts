@@ -14,7 +14,7 @@
 // to put it in a thesis appendix or send it to a supervisor, and neither of
 // those has your plugins installed.
 import { isPaper } from './paper-note';
-import { recordOf, stateOf } from './triage';
+import { offList, recordOf, stateOf, type Reading } from './triage';
 
 /**
  * The frontmatter stamped on a generated report, and the test for it.
@@ -41,7 +41,7 @@ export interface Decided {
 	title: string;
 	authors: string;
 	year: number | null;
-	reading: string;
+	reading: Reading;
 	/** When the first opinion was formed, which is the date a methods section wants. */
 	triaged: string | null;
 	reason: string | null;
@@ -83,9 +83,6 @@ export function decidedOf(
 	};
 }
 
-/** The states that mean a paper was considered and is not being read. */
-const EXCLUDED = new Set(['dropped', 'deferred']);
-
 export interface Report {
 	rows: Decided[];
 	/**
@@ -109,7 +106,7 @@ export interface Report {
  */
 export function excluded(papers: Decided[]): Report {
 	const rows = papers
-		.filter((paper) => EXCLUDED.has(paper.reading))
+		.filter((paper) => offList(paper.reading))
 		.sort((a, b) => (a.triaged ?? '9999').localeCompare(b.triaged ?? '9999') || a.title.localeCompare(b.title));
 
 	const considered = papers.filter((paper) => paper.reading !== 'untriaged').length;

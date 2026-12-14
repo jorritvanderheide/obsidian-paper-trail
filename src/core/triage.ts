@@ -73,6 +73,11 @@ const PROGRESS_KEY = 'reading-progress';
 export const READING_ORDER: readonly Reading[] = ['untriaged', 'queued', 'promoted', 'deferred', 'dropped'];
 export const PROGRESS_ORDER: readonly Progress[] = ['read', 'summarised', 'assessed'];
 
+/** Whether a paper was considered and is not being read: deferred or dropped. */
+export function offList(reading: Reading): reading is 'deferred' | 'dropped' {
+	return reading === 'deferred' || reading === 'dropped';
+}
+
 /** A stored progress value, or null for a paper that has not got there. */
 export function progressOf(value: unknown): Progress | null {
 	if (typeof value !== 'string') return null;

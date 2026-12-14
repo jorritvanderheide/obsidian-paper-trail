@@ -18,6 +18,7 @@ import {
 	lookAgainLine,
 	moves,
 	offered,
+	offList,
 	NO_STATUS_TAGS,
 	passTwo,
 	firstPass,
@@ -926,6 +927,12 @@ describe('a deferral with a way back', () => {
 	it('reads a date in any other shape as no date', () => {
 		expect(deferralOf({ 'reading-until': '2026-1-5' }).until).toBeNull();
 		expect(deferralOf({ 'reading-until': 'next spring' }).until).toBeNull();
+	});
+});
+
+describe('offList', () => {
+	it('is deferred and dropped, and nothing else', () => {
+		expect(READING_ORDER.filter(offList)).toEqual(['deferred', 'dropped']);
 	});
 });
 

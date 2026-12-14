@@ -7,7 +7,7 @@
 
 import type { CachedMetadata } from 'obsidian';
 import { isPaper, isRegionStart, regionRange, regionStart } from './paper-note';
-import { deferralOf, label, landing, recordOf, stateOf, type Outcome, type Progress, type State, type Workflow } from './triage';
+import { deferralOf, label, landing, offList, recordOf, stateOf, type Outcome, type Progress, type State, type Workflow } from './triage';
 import type { Pending } from './pending';
 
 /** Everything the rules need, read from Obsidian's metadata cache. */
@@ -361,7 +361,7 @@ export function taskFor(state: State, workflow: Workflow): Task | null {
 	// Both ways out. The difference is on the note, where the record needs it,
 	// and not in the machine, where a parked paper that kept appearing would not
 	// be parked.
-	if (reading === 'deferred' || reading === 'dropped') return null;
+	if (offList(reading)) return null;
 
 	// What is left is a paper that earns at least a second pass, so what it is
 	// waiting on is simply how far you have got with it.
@@ -395,7 +395,7 @@ export function outcomeOf(note: NoteState, workflow: Workflow): Outcome | null {
 	if (!note.isPaper || taskOf(note, workflow) !== null) return null;
 
 	const { reading, progress } = note.state;
-	if (reading === 'dropped' || reading === 'deferred') return reading;
+	if (offList(reading)) return reading;
 	// At rest only where no claim is written, which `taskOf` has just said.
 	if (progress === 'read') return 'read';
 	return progress === 'assessed' ? 'assessed' : 'summarised';

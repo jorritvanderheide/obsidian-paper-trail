@@ -18,8 +18,8 @@ describe('excluded', () => {
 			paper({ title: 'dropped one', reading: 'dropped' }),
 			paper({ title: 'deferred one', reading: 'deferred' }),
 			paper({ title: 'queued one', reading: 'queued' }),
-			paper({ title: 'finished one', reading: 'finished' }),
-			paper({ title: 'promoted one', reading: 'pass-three' }),
+			paper({ title: 'untriaged one', reading: 'untriaged' }),
+			paper({ title: 'promoted one', reading: 'promoted' }),
 		];
 		expect(excluded(papers).rows.map((row) => row.title).sort()).toEqual(['deferred one', 'dropped one']);
 	});
