@@ -3,7 +3,7 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.2.1
 
 - Titles in the sidebar run to the edge of the pane. The buttons at the end of
   a row only take up room while you hover over the row. Before, they were
