@@ -7,7 +7,7 @@
 
 import type { CachedMetadata } from 'obsidian';
 import { isPaper, isRegionStart, regionRange, regionStart } from './paper-note';
-import { deferralOf, label, landing, offList, recordOf, stateOf, type Outcome, type Progress, type State, type Workflow } from './triage';
+import { deferralOf, iconOf, label, landing, offList, recordOf, stateOf, type Outcome, type Progress, type State, type Workflow } from './triage';
 import type { Pending } from './pending';
 
 /** Everything the rules need, read from Obsidian's metadata cache. */
@@ -240,6 +240,31 @@ export const TASKS: Record<Task, TaskDefinition> = {
 
 /** Every section, in the order a paper passes through them. */
 export const STAGES: TaskDefinition[] = ORDER.map((task) => TASKS[task]);
+
+/** A deferral, so the Deferred section is named and drawn as the state is. */
+const DEFERRED: State = { reading: 'deferred', progress: null };
+
+/**
+ * The two sections under the stages, for the papers nothing is outstanding
+ * for: what `parked` and `settled` return. Named here with the stages, so all
+ * six sections are defined in one place.
+ */
+export const RESTING: Record<'deferred' | 'filed', { label: string; icon: string; hint: string }> = {
+	deferred: {
+		label: label(DEFERRED),
+		// The same mark the chooser puts on a deferral and the pill shows on the
+		// note, so a parked paper looks like itself wherever you meet it.
+		icon: iconOf(DEFERRED),
+		hint: 'Papers you deferred, each with the condition you gave. Right-click one to pick it back up.',
+	},
+	filed: {
+		label: 'Filed',
+		// A box things go into when they are done with, which is what this is.
+		// Not a tick: that is one outcome of the three in here.
+		icon: 'archive',
+		hint: 'Papers with nothing left to do: dropped, read, summarised or assessed.',
+	},
+};
 
 /**
  * Which sections the queue draws, which is all of them but one.

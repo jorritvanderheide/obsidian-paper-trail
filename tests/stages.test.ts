@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CachedMetadata } from 'obsidian';
-import { label, PASS_PROGRESS, PASSES, PROGRESS_ORDER, READING_ORDER, type Passes, type Progress, type Reading, type State, type Workflow } from '../src/core/triage';
+import { iconOf, label, PASS_PROGRESS, PASSES, PROGRESS_ORDER, READING_ORDER, type Outcome, type Passes, type Progress, type Reading, type State, type Workflow } from '../src/core/triage';
 import {
 	byStage,
 	decidedWords,
@@ -21,6 +21,7 @@ import {
 	rowsByStage,
 	rowTask,
 	rowTitle,
+	RESTING,
 	roomUnder,
 	settled,
 	outcomeOf,
@@ -176,6 +177,19 @@ const pendingRow = (key = 'AAAA1111'): Row => ({
 	item: { key, title: key, abstract: null, venue: null, year: null, added: '2026-01-01', triage: false },
 });
 
+
+describe('RESTING', () => {
+	it('names and draws Deferred as the state is', () => {
+		const deferred: State = { reading: 'deferred', progress: null };
+		expect(RESTING.deferred).toMatchObject({ label: label(deferred), icon: iconOf(deferred) });
+	});
+
+	// The hint lists what is in Filed, so a new outcome has to be added to it.
+	it('names every outcome Filed holds in its hint', () => {
+		const filed: Outcome[] = ['dropped', 'read', 'summarised', 'assessed'];
+		for (const outcome of filed) expect(RESTING.filed.hint).toContain(outcome);
+	});
+});
 
 describe('STAGES', () => {
 	it('offers from inside a note only the actions that go somewhere else', () => {

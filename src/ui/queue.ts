@@ -20,6 +20,7 @@ import {
 	rowTask,
 	rowTitle,
 	type NoteState,
+	RESTING,
 	TASKS,
 	visibleStages,
 	type Row,
@@ -29,7 +30,7 @@ import {
 } from '../core/stages';
 import { DEFAULT_ROWS, fit } from '../core/fit';
 import { act, finish, next, openNote } from '../commands/workflow';
-import { iconOf, label, type State } from '../core/triage';
+import { iconOf } from '../core/triage';
 import { queue, sourcesProblem } from '../outstanding';
 import { WhileWriting } from './editing';
 import { attempt, say } from './notify';
@@ -39,9 +40,6 @@ import { onLibraryChange, refreshLibrary } from '../library';
 import { workflowOf } from '../core/settings';
 import { onSettingsChanged, type Context } from '../context';
 import { today } from '../today';
-
-/** A deferral, for the Deferred section to be named and drawn as the state is. */
-const DEFERRED: State = { reading: 'deferred', progress: null };
 
 export const QUEUE_VIEW = 'paper-trail-queue';
 
@@ -818,11 +816,7 @@ function foot(root: HTMLElement, context: Context, waiting: Settled[], done: Set
 	// one paper, and the one you ruled out years ago is in here if anywhere, so
 	// both open while it is on and go back to how you left them after.
 	resting(box, context, waiting, {
-		label: label(DEFERRED),
-		// The same mark the chooser puts on a deferral and the pill shows on the
-		// note, so a parked paper looks like itself wherever you meet it.
-		icon: iconOf(DEFERRED),
-		hint: 'Papers you deferred, each with the condition you gave. Right-click one to pick it back up.',
+		...RESTING.deferred,
 		open: openWaiting,
 		toggle: searching
 			? undefined
@@ -833,11 +827,7 @@ function foot(root: HTMLElement, context: Context, waiting: Settled[], done: Set
 	});
 
 	resting(box, context, done, {
-		label: 'Filed',
-		// A box things go into when they are done with, which is what this is.
-		// Not a tick: that is one outcome of the three in here.
-		icon: 'archive',
-		hint: 'Papers with nothing left to do: dropped, read, summarised or assessed.',
+		...RESTING.filed,
 		open: openDecided,
 		toggle: searching
 			? undefined
