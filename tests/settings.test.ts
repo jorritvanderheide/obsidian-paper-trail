@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, SETTINGS_VERSION, loadSettings, retireStatusTag, workflowOf } from '../src/core/settings';
+import { DEFAULT_SETTINGS, SETTINGS_VERSION, headingsOf, loadSettings, retireStatusTag, workflowOf } from '../src/core/settings';
 
 describe('loadSettings', () => {
 	it('fills in defaults', () => {
@@ -226,6 +226,18 @@ describe('written passes', () => {
 		expect(workflowOf({ sources: sources(false, true), passes: 'both' }).triage).toBe(true);
 		expect(workflowOf({ sources: sources(false, false), passes: 'both' }).triage).toBe(false);
 		expect(workflowOf({ sources: [], passes: 'both' }).triage).toBe(false);
+	});
+});
+
+describe('headingsOf', () => {
+	const settings = { claimHeading: 'Claim', assessmentHeading: 'Assessment' };
+
+	it('puts a claim above the assessment', () => {
+		expect(headingsOf(settings, 'claim')).toEqual({ heading: 'Claim', precedes: 'Assessment' });
+	});
+
+	it('puts an assessment where it falls', () => {
+		expect(headingsOf(settings, 'assessment')).toEqual({ heading: 'Assessment', precedes: null });
 	});
 });
 

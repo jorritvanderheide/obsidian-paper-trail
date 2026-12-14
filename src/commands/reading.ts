@@ -32,7 +32,7 @@ import {
 	type State,
 	type Triage,
 } from '../core/triage';
-import { statusTagsOf, workflowOf } from '../core/settings';
+import { headingsOf, statusTagsOf, workflowOf } from '../core/settings';
 import { isPaper, notAPaper } from '../core/paper-note';
 import { createPaperNote } from './papers';
 import { pendingRef, type Pending } from '../core/pending';
@@ -122,12 +122,7 @@ async function fitNote(context: Context, file: TFile, before: State, state: Stat
 
 	if (task !== 'claim' && task !== 'assessment') return;
 
-	const claim = task === 'claim';
-	const heading = claim ? context.settings.claimHeading : context.settings.assessmentHeading;
-	// A claim must read above an assessment, so a paper that somehow has the
-	// second and not the first gets the first put in above it.
-	const precedes = claim ? context.settings.assessmentHeading : null;
-
+	const { heading, precedes } = headingsOf(context.settings, task);
 	await context.app.vault.process(file, (current) => withHeading(current, heading, precedes));
 }
 

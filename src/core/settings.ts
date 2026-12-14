@@ -334,6 +334,21 @@ export function statusTagsOf(settings: Settings): StatusTags {
 }
 
 /**
+ * The heading a pass is written under, and the heading it has to stay above.
+ *
+ * A claim must read above an assessment, so a note that has an Assessment
+ * heading and no Claim gets the Claim put in above it.
+ */
+export function headingsOf(
+	settings: Pick<Settings, 'claimHeading' | 'assessmentHeading'>,
+	pass: 'claim' | 'assessment',
+): { heading: string; precedes: string | null } {
+	return pass === 'claim'
+		? { heading: settings.claimHeading, precedes: settings.assessmentHeading }
+		: { heading: settings.assessmentHeading, precedes: null };
+}
+
+/**
  * The retired list after changing the status tag to `next`.
  *
  * The namespace being left behind joins the list, and the one being taken up

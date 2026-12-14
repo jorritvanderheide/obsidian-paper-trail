@@ -25,7 +25,7 @@ import { decideOn, openTriage, targetOf, writeTriage } from './reading';
 import { fileOf, paperNote, queue } from '../outstanding';
 import { refreshLibrary } from '../library';
 import { iconOf, landing, PASS_PROGRESS, passTwo, resumed } from '../core/triage';
-import { workflowOf } from '../core/settings';
+import { headingsOf, workflowOf } from '../core/settings';
 import { suggest } from '../ui/prompt';
 import { say } from '../ui/notify';
 import { openAtHeading, openedIn, reveal } from '../ui/reveal';
@@ -187,12 +187,7 @@ export async function act(context: Context, task: Task, row: Row): Promise<void>
  * you type.
  */
 async function writeUnder(context: Context, file: TFile, task: 'claim' | 'assessment', lead?: string): Promise<void> {
-	const claim = task === 'claim';
-	const heading = claim ? context.settings.claimHeading : context.settings.assessmentHeading;
-
-	// A claim must read above an assessment, so when the note has one and no
-	// claim the heading goes in above it rather than at the region.
-	const precedes = claim ? context.settings.assessmentHeading : null;
+	const { heading, precedes } = headingsOf(context.settings, task);
 
 	if (!(await openAtHeading(context.app, file, heading, precedes))) {
 		// The pass can still be ended from the tick beside this button, so this is
@@ -286,7 +281,7 @@ async function finishPass(context: Context, pass: 'claim' | 'assessment', row: R
  * through and never sees a dialog.
  */
 async function confirmed(context: Context, file: TFile, pass: 'claim' | 'assessment'): Promise<boolean> {
-	const heading = pass === 'claim' ? context.settings.claimHeading : context.settings.assessmentHeading;
+	const { heading } = headingsOf(context.settings, pass);
 
 	await settle(context.app, file);
 	if (writtenUnder((await context.app.vault.read(file)).split('\n'), heading)) return true;
