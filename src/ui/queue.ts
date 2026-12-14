@@ -2,9 +2,9 @@
 // leave open, and the ```paper-trail``` block if you would rather have it on a
 // note of your own.
 //
-// The block was the only surface for a long time, which meant the queue existed
-// when you were looking at your homepage and nowhere else. That is the wrong
-// half of the day. The sidebar is the same list, always to hand.
+// The sidebar is there because a block shows the queue only while you look at
+// the note holding it, which is the wrong half of the day. It is the same list,
+// always to hand.
 //
 // Rendering only. What is outstanding comes from outstanding.ts and acting on
 // a row lives in commands/workflow.ts, so a row does the same thing whether it
@@ -111,10 +111,8 @@ export function renderQueue(root: HTMLElement, context: Context): void {
 	// somewhere, so reaching this with an empty vault means Zotero itself is
 	// empty or unreachable. The banner above has already said which.
 	//
-	// Inside the tree rather than straight onto the pane, which is where it used
-	// to go: the record drawn under it then sat outside the container everything
-	// else is styled and measured in, so the one section still on screen was the
-	// one that did not look like itself.
+	// Inside the tree rather than straight onto the pane, so the sections drawn
+	// under it stay in the container everything else is styled and measured in.
 	//
 	// A search that finds nothing is a third, and it says so in the same place
 	// rather than as four sections at zero, which would read as an empty queue.
@@ -172,11 +170,10 @@ export function renderQueue(root: HTMLElement, context: Context): void {
  * The strip of buttons above the list.
  *
  * Icons only, in `nav-buttons-container`, which is the file explorer's own
- * markup and where a theme expects to find a pane's controls. It used to open
- * with "7 outstanding" in words, holding the whole left of the bar to say
- * something every section header already says in its own count. The number is
- * on the Next button now, where you get it by reaching for the thing it would
- * have made you reach for anyway.
+ * markup and where a theme expects to find a pane's controls. No count in
+ * words: every section header has its own, and the total is on the Next
+ * button, where you get it by reaching for the thing it would have made you
+ * reach for anyway.
  */
 function toolbar(
 	root: HTMLElement,
@@ -567,12 +564,9 @@ interface Folder {
 /**
  * One folding section, in Obsidian's own nav markup.
  *
- * Shared by the stages and by the record at the foot of the pane, which were
- * two hand-written copies of the same thing: the same chevron, the same flair
- * count, the same click and keydown pair, the same trick of dropping the
- * children rather than hiding them. Two copies of markup this fiddly drift on
- * the first change, and the record had already lost its icon that way, which
- * left the one section that is not a stage looking like a guest among them.
+ * Shared by the stages and the two sections under them: the chevron, the flair
+ * count, the click and keydown pair, and dropping the children rather than
+ * hiding them. Two copies of markup this fiddly drift apart on the first change.
  *
  * Hands back the element to draw rows into, or null when there are none to
  * draw: a section that is empty, or one that is shut.
@@ -595,12 +589,10 @@ function folder(root: HTMLElement, { label, icon, hint, count, open, toggle }: F
 		attr: fixed ? { 'aria-label': hint } : { 'aria-label': hint, tabindex: '0' },
 	});
 
-	// One mark, and it stays. A chevron used to take the slot over on hover, on
-	// the grounds that a section icon and a chevron side by side are two glyphs
-	// competing in a four-row list. Swapping them was worse: the icon is how you
-	// find a section without reading it, and the one under the cursor is the one
-	// you are about to act on, so it was the row being pointed at that stopped
-	// saying what it was.
+	// One mark, and it stays, with no chevron swapped in on hover. The icon is
+	// how you find a section without reading it, and the one under the cursor is
+	// the one you are about to act on, so a swap would make the row you point at
+	// the one that stops saying what it is.
 	setIcon(header.createDiv({ cls: 'tree-item-icon paper-trail-stage-icon' }), icon);
 	header.createDiv({ cls: 'tree-item-inner nav-folder-title-content', text: label });
 	header.createDiv({ cls: 'tree-item-flair-outer' }).createSpan({ cls: 'tree-item-flair', text: String(count) });
@@ -701,9 +693,6 @@ function sectionRows(
 		}
 
 		// Overruling the workflow, on every row rather than only on a filed one.
-		// Moving a paper between states was reachable from inside its note and
-		// nowhere else, which is a long way round for a list whose whole subject
-		// is what state things are in.
 		row.addEventListener('contextmenu', (event) => rowMenu(context, entry, row, event));
 
 		// At the trailing edge, on the same line as the title.
@@ -812,11 +801,9 @@ function foot(root: HTMLElement, context: Context, waiting: Settled[], done: Set
 /**
  * One of the two sections of papers nothing is outstanding for.
  *
- * Drawn at zero, dimmed, exactly like a stage. Vanishing when empty was the
- * old behaviour, on the grounds that a record has no place to keep until there
- * is something in it. That is one row of argument against the reason every
- * other section stays: the pane should be the same shape every time you look
- * at it, and a dimmed row teaches where a section will be.
+ * Drawn at zero, dimmed, exactly like a stage. The pane should be the same
+ * shape every time you look at it, and a dimmed row teaches where a section
+ * will be.
  *
  * Every paper in it, uncapped. A cap would hide the oldest decisions, which
  * are the ones worth the most: the reason to keep a record is the paper you
@@ -862,9 +849,9 @@ function backState(note: NoteState): string {
  * row's own steps and the statuses that would move it, the same one its note
  * has in the file explorer.
  *
- * On every row, not just a filed one. Moving a paper between states was only
- * reachable from inside its note, which is a long way round for a list whose
- * whole subject is what state things are in.
+ * On every row, not just a filed one. Reaching a paper's states only from
+ * inside its note is a long way round for a list whose whole subject is what
+ * state things are in.
  *
  * Right-click rather than another icon. A row's trailing edge already carries
  * the one or two things the paper is actually waiting for, and hanging a third
@@ -874,11 +861,9 @@ function backState(note: NoteState): string {
  * and a paper dropped on its abstract is exactly the one a citation sends you
  * back to two years later.
  *
- * No heading over them. The state the paper is in was named at the top for a
- * while, on the grounds that a filed row carries an icon and nothing else. A
- * line you cannot press spends itself saying what you already knew: you
- * right-clicked that row. The words are still on the row, as the label a
- * screen reader reads.
+ * No heading naming the paper's state over them. A line you cannot press
+ * spends itself saying what you already knew: you right-clicked that row. The
+ * words are on the row, as the label a screen reader reads.
  *
  * Not drag and drop, which the shape of the workflow will not support. Claim
  * and Assessment are not states you can put a paper into: they mean the reading
@@ -931,9 +916,9 @@ export class QueueView extends ItemView {
 	 * that opens it are recognisably the same thing.
 	 *
 	 * A stack of papers, which is what the queue holds. Not a checklist, which
-	 * is what it used to be and which promises a pipeline this is not, and not a
-	 * stamp, which was the next try: at ribbon size its handle and base reduce
-	 * to a blob, and a stamp means approved, which is one outcome out of six.
+	 * promises a pipeline this is not, and not a stamp: at ribbon size its handle
+	 * and base reduce to a blob, and a stamp means approved, which is one outcome
+	 * of several.
 	 */
 	getIcon(): string {
 		return 'file-stack';
