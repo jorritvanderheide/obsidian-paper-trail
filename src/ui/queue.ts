@@ -994,18 +994,12 @@ export class QueueView extends ItemView {
 		// Leaving the note is what lets the held change land, and clicking this
 		// pane counts as leaving. The same two events move the highlight, which
 		// is a class on one row rather than a reason to draw the pane again.
-		this.registerEvent(
-			this.app.workspace.on('active-leaf-change', () => {
-				this.writing.flush();
-				highlight(this.contentEl, this.app);
-			}),
-		);
-		this.registerEvent(
-			this.app.workspace.on('file-open', () => {
-				this.writing.flush();
-				highlight(this.contentEl, this.app);
-			}),
-		);
+		const left = () => {
+			this.writing.flush();
+			highlight(this.contentEl, this.app);
+		};
+		this.registerEvent(this.app.workspace.on('active-leaf-change', left));
+		this.registerEvent(this.app.workspace.on('file-open', left));
 
 		// Coming back to Obsidian is the moment you have just saved something in
 		// the browser, so it is the moment worth asking. Asking costs one request
