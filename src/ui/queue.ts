@@ -1012,6 +1012,7 @@ export class QueueView extends ItemView {
 	async onOpen(): Promise<void> {
 		expanded.clear();
 		collapsed.clear();
+		openWaiting = false;
 		openDecided = false;
 		query = null;
 		renderQueue(this.contentEl, this.context);

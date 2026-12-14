@@ -8,6 +8,8 @@ breaking is in [Compatibility](docs/compatibility.md).
 - Titles in the sidebar run to the edge of the pane. The buttons at the end of
   a row only take up room while you hover over the row. Before, they were
   hidden but still kept their space, so every title stopped short.
+- Deferred is closed again each time you open the sidebar, the way Filed
+  already was. Before, it stayed open if you had opened it the last time.
 
 ## 2.2.0
 
