@@ -56,11 +56,6 @@ export class WhileWriting {
 		this.run(file);
 	}
 
-	/** Forget what is held, for an unload that should leave nothing behind. */
-	forget(): void {
-		this.pending = null;
-	}
-
 	/**
 	 * Whether this is the file you are writing in right now.
 	 *

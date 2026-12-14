@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const getJson = vi.fn<(path: string) => Promise<unknown>>();
-const getText = vi.fn<(path: string, timeout?: number) => Promise<unknown>>();
+const getText = vi.fn<(path: string) => Promise<unknown>>();
 vi.mock('../src/http', () => ({
 	getJson: (path: string) => getJson(path),
-	getText: (path: string, timeout?: number) => getText(path, timeout),
+	getText: (path: string) => getText(path),
 }));
 
 const {

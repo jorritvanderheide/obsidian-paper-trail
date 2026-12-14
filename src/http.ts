@@ -44,7 +44,7 @@ export interface JsonResponse {
 /** Five seconds is plenty for a database read on localhost. */
 const TIMEOUT = 5000;
 
-export function getText(path: string, timeout = TIMEOUT): Promise<Response> {
+export function getText(path: string): Promise<Response> {
 	return new Promise((resolve, reject) => {
 		// Zotero listens on IPv4 only, and localhost may resolve to ::1 first.
 		const request = get({ host: '127.0.0.1', port: PORT, path, headers: { Accept: 'application/json' } }, (response) => {
@@ -70,7 +70,7 @@ export function getText(path: string, timeout = TIMEOUT): Promise<Response> {
 				}),
 			);
 		});
-		if (timeout > 0) request.setTimeout(timeout, () => request.destroy(new Error('Timed out')));
+		request.setTimeout(TIMEOUT, () => request.destroy(new Error('Timed out')));
 		request.on('error', reject);
 	});
 }
