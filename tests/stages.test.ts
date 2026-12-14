@@ -185,10 +185,12 @@ describe('RESTING', () => {
 		expect(RESTING.deferred).toMatchObject({ label: label(deferred), icon: iconOf(deferred) });
 	});
 
-	// The hint lists what is in Filed, so a new outcome has to be added to it.
+	// The hint lists what is in Filed. The record below is every outcome but a
+	// deferral, so a new outcome doesn't compile until it is added here, and then
+	// fails until the hint names it.
 	it('names every outcome Filed holds in its hint', () => {
-		const filed: Outcome[] = ['dropped', 'read', 'summarised', 'assessed'];
-		for (const outcome of filed) expect(RESTING.filed.hint).toContain(outcome);
+		const filed: Record<Exclude<Outcome, 'deferred'>, true> = { dropped: true, read: true, summarised: true, assessed: true };
+		for (const outcome of Object.keys(filed)) expect(RESTING.filed.hint).toContain(outcome);
 	});
 });
 
@@ -733,8 +735,8 @@ describe('nextUp', () => {
 	});
 
 	it('acts on the row, whatever the section it was filed under', () => {
-		const rows = new Map<Task, Row[]>([['reading', [pendingRow()]]]);
-		expect(nextUp(rows, FULL)).toMatchObject({ section: 'reading', task: 'reading' });
+		const rows = new Map<Task, Row[]>([['reading', [triaging]]]);
+		expect(nextUp(rows, FULL)).toMatchObject({ section: 'reading', task: 'triage' });
 	});
 
 	it('passes over a section whose top row has nothing to do', () => {
