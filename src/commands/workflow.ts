@@ -16,10 +16,10 @@ import {
 	type Row,
 	type Task,
 } from '../core/stages';
-import { attachmentKeys, parseItemRef, readerUrl, type ItemRef } from '../core/zotero';
+import { parseItemRef, readerUrl, type ItemRef } from '../core/zotero';
 import { pendingRef } from '../core/pending';
 import { selectUrl } from '../core/paper-note';
-import { itemChildren, lastContact } from '../source';
+import { currentAttachment, lastContact } from '../source';
 import { decideOn, openTriage, targetOf, writeTriage } from './reading';
 import { fileOf, paperNote, queue } from '../outstanding';
 import { refreshLibrary } from '../library';
@@ -89,17 +89,13 @@ async function readingUrl(context: Context, file: TFile): Promise<string | null>
 
 /**
  * The reader link for whichever attachment Zotero is offering now, or the
- * select link when it has none.
- *
- * Asked every time rather than remembered. A key used to be cached in the
- * settings to save a request on localhost, which is the wrong trade and the
- * sync already said so: replace a PDF and the note goes on pointing at an
- * attachment that has gone. This is the same call `createPaperNote` and
- * `syncPaper` make, so all three now agree about which file a paper is.
+ * select link when it has none. Through `currentAttachment`, like
+ * `createPaperNote` and `syncPaper`, so all three agree about which file a
+ * paper is.
  */
 async function attachmentUrl(ref: ItemRef, fallback: string | null): Promise<string | null> {
 	try {
-		const key = attachmentKeys(await itemChildren(ref))[0];
+		const key = await currentAttachment(ref);
 		return key ? readerUrl(ref, key) : fallback;
 	} catch {
 		// Zotero not answering is not a reason to open nothing: the select link

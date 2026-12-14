@@ -10,6 +10,7 @@
 // which is also what records whether Zotero is there at all.
 import {
 	annotations,
+	attachmentKeys,
 	libraryPath,
 	type ApiItem,
 	type Annotation,
@@ -103,15 +104,28 @@ export function itemMetadata(ref: ItemRef): Promise<ApiItem> {
  * `?itemType=annotation` is not optional. On the local API a bare `/children`
  * returns an empty list for an attachment that has annotations, which the web
  * API does not do, so code written from its documentation fails silently.
+ *
+ * None when there is no attachment to read them off.
  */
-export async function attachmentAnnotations(ref: ItemRef, attachmentKey: string, underlines: boolean): Promise<Annotation[]> {
+export async function attachmentAnnotations(
+	ref: ItemRef,
+	attachmentKey: string | null,
+	underlines: boolean,
+): Promise<Annotation[]> {
+	if (attachmentKey === null) return [];
 	const children = await api<ApiItem[]>(`${libraryPath(ref)}/items/${attachmentKey}/children?itemType=annotation`);
 	return annotations(children, underlines);
 }
 
-/** An item's children: its attachments, and its notes. */
-export function itemChildren(ref: ItemRef): Promise<ApiItem[]> {
-	return api<ApiItem[]>(`${libraryPath(ref)}/items/${ref.key}/children`);
+/**
+ * The attachment Zotero offers for an item now, or null when it has none.
+ *
+ * Asked every time rather than remembered. Recording one would save a request
+ * on localhost and cost the case that matters: replace a PDF and the note goes
+ * on pointing at an attachment that has gone, and reading annotations off it.
+ */
+export async function currentAttachment(ref: ItemRef): Promise<string | null> {
+	return attachmentKeys(await api<ApiItem[]>(`${libraryPath(ref)}/items/${ref.key}/children`))[0] ?? null;
 }
 
 /**

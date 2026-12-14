@@ -21,9 +21,9 @@ import {
 	replaceRegion,
 	renderAnnotations,
 } from '../core/paper-note';
-import { annotationUrl, attachmentKeys, inert, itemTitle, noteName, parseItemRef, storesItem, type ApiItem, type ItemRef } from '../core/zotero';
+import { annotationUrl, inert, itemTitle, noteName, parseItemRef, storesItem, type ApiItem, type ItemRef } from '../core/zotero';
 import type { Reading } from '../core/triage';
-import { attachmentAnnotations, changedSince, itemChildren, itemMetadata, SourceError } from '../source';
+import { attachmentAnnotations, changedSince, currentAttachment, itemMetadata, SourceError } from '../source';
 import { adoptionSummary, planAdoption } from '../core/adoption';
 import { vaultNotes } from '../outstanding';
 import { confirmed } from '../ui/prompt';
@@ -92,12 +92,12 @@ export async function createPaperNote(context: Context, item: ApiItem, ref: Item
 		);
 	}
 
-	const attachment = attachmentKeys(await itemChildren(ref))[0] ?? null;
+	const attachment = await currentAttachment(ref);
 
 	// A brand new paper usually has no annotations, but one imported with a
 	// PDF you had already marked up has all of them, and a note that opens
 	// with an empty Annotations section under an annotated paper looks broken.
-	const annotations = attachment ? await attachmentAnnotations(ref, attachment, context.settings.underlines) : [];
+	const annotations = await attachmentAnnotations(ref, attachment, context.settings.underlines);
 
 	await ensureFolder(app, context.settings.papersFolder);
 
@@ -153,13 +153,8 @@ async function syncPaper(context: Context, file: TFile): Promise<void> {
 
 	const item = await itemMetadata(ref);
 
-	// Whichever attachment Zotero offers now, asked every time rather than
-	// remembered. Recording one and preferring it would save a request on
-	// localhost and cost the case that matters: replace a PDF and the note goes
-	// on reading annotations off an attachment that has gone.
-	const attachment = attachmentKeys(await itemChildren(ref))[0] ?? null;
-
-	const annotations = attachment ? await attachmentAnnotations(ref, attachment, context.settings.underlines) : [];
+	const attachment = await currentAttachment(ref);
+	const annotations = await attachmentAnnotations(ref, attachment, context.settings.underlines);
 
 	// Everything above asks Zotero and writes nothing; everything below writes.
 	// So the flush belongs here rather than at the top, where it used to be: up

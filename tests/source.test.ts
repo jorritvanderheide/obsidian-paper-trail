@@ -10,6 +10,7 @@ vi.mock('../src/http', () => ({
 const {
 	attachmentAnnotations,
 	changedSince,
+	currentAttachment,
 	libraryState,
 	itemMetadata,
 	lastContact,
@@ -45,6 +46,29 @@ describe('attachmentAnnotations', () => {
 		getJson.mockResolvedValue(answer([]));
 		await attachmentAnnotations({ key: 'PARENT23', groupID: 9 }, 'ATTACH23', true);
 		expect(getJson).toHaveBeenCalledWith('/api/groups/9/items/ATTACH23/children?itemType=annotation');
+	});
+
+	it('asks nothing for a paper with no attachment', async () => {
+		expect(await attachmentAnnotations(parent, null, true)).toEqual([]);
+		expect(getJson).not.toHaveBeenCalled();
+	});
+});
+
+describe('currentAttachment', () => {
+	it('answers the attachment Zotero offers, PDF first', async () => {
+		getJson.mockResolvedValue(
+			answer([
+				{ key: 'HTML2345', data: { itemType: 'attachment', contentType: 'text/html', linkMode: 'imported_url' } },
+				{ key: 'PDF23456', data: { itemType: 'attachment', contentType: 'application/pdf', linkMode: 'imported_file' } },
+			]),
+		);
+		expect(await currentAttachment(parent)).toBe('PDF23456');
+		expect(getJson).toHaveBeenCalledWith('/api/users/0/items/PARENT23/children');
+	});
+
+	it('answers null for an item with no file', async () => {
+		getJson.mockResolvedValue(answer([{ key: 'NOTE2345', data: { itemType: 'note' } }]));
+		expect(await currentAttachment(parent)).toBeNull();
 	});
 });
 
