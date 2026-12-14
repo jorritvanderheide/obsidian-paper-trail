@@ -10,7 +10,7 @@
 // four hundred files standing for judgements nobody has made.
 //
 // Pure: the caller hands over what Zotero said and what the vault holds.
-import { abstractOf, itemYear, parseItemRef, venueOf, type ItemRef } from './zotero';
+import { abstractOf, itemTitle, itemYear, parseItemRef, venueOf, type ItemRef } from './zotero';
 import type { Placed } from './sources';
 
 /** A paper in Zotero with no note here yet, as the queue needs to show it. */
@@ -45,7 +45,7 @@ export function pendingOf(placed: Placed[], known: Iterable<string>): Pending[] 
 		.filter(({ ref, copies }) => !have.has(ref) && !copies.some((copy) => have.has(copy)))
 		.map(({ item, ref, triage }) => ({
 			key: ref,
-			title: item.data.shortTitle?.trim() || item.data.title?.trim() || item.key,
+			title: itemTitle(item),
 			abstract: abstractOf(item),
 			venue: venueOf(item),
 			year: itemYear(item),

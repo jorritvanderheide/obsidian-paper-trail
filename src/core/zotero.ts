@@ -183,6 +183,14 @@ function familyName(creator: Creator): string {
 }
 
 /**
+ * What a paper is called: Zotero's short title where it has one, then the full
+ * title, then the item key for an item with neither.
+ */
+export function itemTitle(item: ApiItem): string {
+	return item.data.shortTitle?.trim() || item.data.title?.trim() || item.key;
+}
+
+/**
  * The year, from `meta.parsedDate` where Zotero has resolved one and from the
  * raw date otherwise. `date` is free text: "2026-08-11", "August 2026" and
  * "in press, 2026" are all things people really have in their libraries.

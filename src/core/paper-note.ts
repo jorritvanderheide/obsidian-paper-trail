@@ -6,7 +6,7 @@
 // else in the file belongs to whoever wrote it, and losing a word of that is
 // the one unforgivable failure for a plugin like this.
 import { applyStatusTag, NO_STATUS_TAGS, type Reading, type StatusTags } from './triage';
-import { authorNames, endEscaped, endUnescaped, inert, itemYear, readerUrl, storedKey, type ApiItem, type Annotation, type ItemRef } from './zotero';
+import { authorNames, endEscaped, endUnescaped, inert, itemTitle, itemYear, readerUrl, storedKey, type ApiItem, type Annotation, type ItemRef } from './zotero';
 import { sortKeys } from './frontmatter';
 
 /**
@@ -182,12 +182,10 @@ export function selectUrl(ref: ItemRef): string {
  * citation key is worth aliasing.
  */
 export function paperFrontmatter(item: ApiItem, ref: ItemRef, basename: string): PaperFrontmatter {
-	const full = item.data.title ?? item.key;
-	const short = item.data.shortTitle?.trim();
 	const key = item.data.citationKey?.trim();
 
 	return {
-		title: short || full,
+		title: itemTitle(item),
 		// One way to reach a paper: its citation key, which is its filename.
 		//
 		// The full title used to be aliased here, so that a paper stayed findable

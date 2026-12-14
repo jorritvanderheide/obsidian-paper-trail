@@ -13,6 +13,7 @@ import {
 	quotation,
 	colorName,
 	ANNOTATION_COLORS,
+	itemTitle,
 	itemYear,
 	noteName,
 	parseItemRef,
@@ -164,6 +165,20 @@ describe('authorNames', () => {
 
 	it('is empty rather than undefined when there are no creators', () => {
 		expect(authorNames(paper({ creators: undefined }))).toEqual([]);
+	});
+});
+
+describe('itemTitle', () => {
+	it('prefers the short title, then the full one, then the key', () => {
+		expect(itemTitle(paper({ title: 'Mending quiet archive practices', shortTitle: 'Mending' }))).toBe('Mending');
+		expect(itemTitle(paper({ title: 'Mending quiet archive practices' }))).toBe('Mending quiet archive practices');
+		expect(itemTitle(paper({ title: '', shortTitle: ' ' }))).toBe(paper().key);
+	});
+
+	// The queue and the note have to call a paper the same thing.
+	it('trims both titles', () => {
+		expect(itemTitle(paper({ title: 'Mending ' }))).toBe('Mending');
+		expect(itemTitle(paper({ shortTitle: ' Mending' }))).toBe('Mending');
 	});
 });
 
