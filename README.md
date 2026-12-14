@@ -676,8 +676,8 @@ together nicely.
 to Word, PDF or Markdown with pandoc, and turns your `[[citekey]]` links
 into real citations, with a reference list in the citation style you choose. It
 also inserts them: type `@` in a sentence, or run **Insert citation**, to pick a
-paper from your bibliography, and it links to the paper's note, so every place you cite a paper
-turns up in its backlinks. When it exports, a link to a paper's note cites the
+paper from your bibliography. It links to the paper's note, so every place you
+cite a paper turns up in its backlinks. When it exports, a link to a paper's note cites the
 key in that note's `citekey` property, so the link still cites the right paper
 after Better BibTeX changes the key. Its README lists what exports as what.
 

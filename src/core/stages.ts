@@ -628,8 +628,8 @@ export function roomUnder(following: readonly string[]): Room | null {
  * certainly not what you meant, and it is the only case this asks about. The
  * tick exists so that nothing calls a pass finished as soon as one character
  * appears under its heading. Reading the prose to decide whether it is good
- * enough would be that mistake again. Reading it to
- * notice there is none is a different question.
+ * enough would be judging the work from the prose again, which is what the
+ * tick replaced. Reading it to notice there is none is a different question.
  *
  * The section ends at the next heading or at the managed region, so the
  * annotations below an assessment are not mistaken for the assessment.
@@ -864,10 +864,9 @@ export function nextUp(
  * Mostly the task. Showing you the paper instead, in every section, looks
  * safer: the one gesture you make most would never start a paper's next step.
  * What that misses is that the note is not the paper until some of it has been
- * written. A row in
- * Reading is a paper you have not read, so its note is a title and a link,
- * and being shown it is being shown nothing; the PDF is the paper, and it
- * is in Zotero. A row in Claim is a note with a heading waiting in it, so
+ * written. A row in Reading is a paper you have not read, so its note is a
+ * title and a link, and being shown it is being shown nothing; the PDF is the
+ * paper, and it is in Zotero. A row in Claim is a note with a heading waiting in it, so
  * going to that heading is the same note, scrolled to the part of it the
  * row is about.
  *
@@ -887,9 +886,9 @@ export function nextUp(
  * because where that row goes is Zotero and having the note in front of
  * you says nothing about whether you want the PDF.
  *
- * The button beside it is not covered either, and that is what it is for
- * now: from inside a note scrolled somewhere else, it is how you get back
- * to the heading you owe.
+ * The button beside it is not covered either, and that is what it is for:
+ * from inside a note scrolled somewhere else, it is how you get back to the
+ * heading you owe.
  */
 export function rowClick(row: Row, task: Task, showing: boolean): 'nothing' | 'open' | 'act' {
 	if (row.kind === 'note' && task !== 'reading' && showing) return 'nothing';

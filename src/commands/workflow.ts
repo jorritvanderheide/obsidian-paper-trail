@@ -232,8 +232,9 @@ async function finishPass(context: Context, pass: 'claim' | 'assessment', row: R
 	// Where it landed, like every other write, and not a fixed sentence per
 	// pass. One saying you can now say what the paper argues would congratulate
 	// you on a capability nothing checks, since the tick can be pressed over an
-	// empty heading, and would say the same thing whether the paper was finished
-	// with or had just acquired an assessment to write. `landing` knows the difference because it reads the pair.
+	// empty heading, and would say the same thing whether the paper was
+	// finished with or had just acquired an assessment to write. `landing`
+	// knows the difference because it reads the pair.
 	const workflow = workflowOf(context.settings);
 	const landed = `${rowTitle(row)}\n${landing(state, workflow)}`;
 

@@ -3,9 +3,10 @@
 // Nothing reads Zotero's storage folder from disk: no filesystem, no
 // data-directory setting, no hunting through prefs.js for a profile, and
 // nothing that can fail because Zotero keeps its library somewhere this did not
-// guess.
+// guess. Reading it for the triage pane once found a paper's conclusion one time
+// in four, so don't bring it back.
 //
-// What is left is one shape of request. Everything goes through `answered`,
+// What there is, is one shape of request. Everything goes through `answered`,
 // which is also what records whether Zotero is there at all.
 import {
 	annotations,

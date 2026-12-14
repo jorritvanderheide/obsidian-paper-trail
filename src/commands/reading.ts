@@ -53,9 +53,9 @@ import { today } from '../today';
  * one that has just been dropped is never, which is right.
  *
  * Returns the state as written, which every notice about the decision reads,
- * because a choice is not the state: a judgement leaves progress alone, so a summarised paper sent back to
- * Triage and queued there lands in Filed, not in Reading, whatever the button
- * said.
+ * because a choice is not the state: a judgement leaves progress alone, so a
+ * summarised paper sent back to Triage and queued there lands in Filed, not in
+ * Reading, whatever the button said.
  */
 export async function writeTriage(context: Context, file: TFile, triage: Triage): Promise<State> {
 	// What you have typed goes to disk before this does, so the two are never
