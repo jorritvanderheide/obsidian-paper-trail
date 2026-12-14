@@ -27,10 +27,12 @@ export function renderChoice(el: HTMLElement, text: string, description?: string
 /**
  * A fuzzy list that resolves once it is closed, to what was chosen or null.
  *
- * Only records. SuggestModal does not guarantee that onChooseItem runs before
- * close(), and when close() wins, resolving from onClose hands back null for a
- * choice that was actually made: the command then returns silently and looks
- * like it did nothing at all.
+ * `onChooseItem` only records the choice, and `onClose` answers, one tick
+ * later. SuggestModal does not guarantee that `onChooseItem` runs before
+ * `close()`, and when `close()` wins, answering at once from `onClose` hands
+ * back null for a choice that was actually made: the command then returns
+ * silently and looks like it did nothing at all. The timeout is what lets a
+ * choice that lands after `close()` still be seen.
  */
 export abstract class Chooser<T> extends FuzzySuggestModal<T> {
 	private result: T | null = null;
