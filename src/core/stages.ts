@@ -77,13 +77,11 @@ export type Task = 'triage' | 'claim' | 'reading' | 'assessment';
  * The order a paper passes through them, which is the order the queue is read
  * downwards. `next` has an order of its own, below.
  *
- * Claim sat above Reading for a while, ordered by what each one costs so that
- * the cheapest outstanding thing was always at the top. That was a better
- * argument than it was a list: the sidebar is read downwards as the shape of
- * the workflow, and a section that comes after Reading in every explanation
- * and before it on screen is a puzzle to solve rather than a list to read.
+ * Not ordered by what each one costs, which would put Claim above Reading. The
+ * sidebar is read downwards as the shape of the workflow, and a section that
+ * comes after Reading in every explanation and before it on screen is a puzzle
+ * to solve rather than a list to read.
  *
-
  * Declaration order on the type above is not it, and cannot be: that order is
  * arbitrary and nothing can depend on it. This is the one that is meant.
  */
@@ -92,11 +90,11 @@ const ORDER: readonly Task[] = ['triage', 'reading', 'claim', 'assessment'];
 /**
  * The order `next` works in, which is not the order the queue is read in.
  *
- * Two different questions, and they were answered with one list. The sections
- * are read downwards as the shape of the workflow, so Triage is first; `next`
- * walked the same order and so offered Triage almost every time, because Triage
- * is normally longer than everything else put together. A claim you owed from
- * this morning queued behind four hundred papers you have never opened.
+ * Two different questions, so two lists. The sections are read downwards as
+ * the shape of the workflow, so Triage is first. Walking that order, `next`
+ * would offer Triage almost every time, because Triage is normally longer than
+ * everything else put together, and a claim you owed from this morning would
+ * queue behind four hundred papers you have never opened.
  *
  * Finish what is started. An untriaged paper is stable: it will triage just as
  * well in March. A paper you read yesterday and have not summarised is
@@ -110,18 +108,15 @@ export const NEXT_ORDER: readonly Task[] = ['claim', 'assessment', 'reading', 't
  * Everything one task is: the section it heads in the queue, and the work it
  * is asking for.
  *
- * One table rather than two. There was a `Stage` alias for `Task` and a second
- * list keyed by it, on the grounds that a task is work and a stage is a place
- * in a list. They are one per one and always were, so all the split bought was
- * two words for one idea and two places to add a task to.
+ * One table, because a task and its section are one per one. A separate list
+ * of stages would be two words for one idea and two places to add a task to.
  *
  * That they coincide is the point rather than an accident. Reading and the
- * claim shared a section once, because they are one of Keshav's passes. That
- * was right about Keshav and wrong about queues: a section is named for what
- * the papers in it are waiting on, and a paper that has been read and not
- * summarised is not waiting on reading. Sharing meant finishing a paper moved
- * nothing, renamed nothing and changed no count, so the one action that ends
- * an hour of work looked like it had failed.
+ * claim are one of Keshav's passes, and still not one section: a section is
+ * named for what the papers in it are waiting on, and a paper that has been
+ * read and not summarised is not waiting on reading. Sharing one would mean
+ * finishing a paper moves nothing, renames nothing and changes no count, so
+ * the one action that ends an hour of work would look like it had failed.
  */
 export interface TaskDefinition {
 	/** Which task this is, so an entry taken out of the table still knows. */
@@ -153,11 +148,11 @@ export interface TaskDefinition {
 	 *
 	 * Only triage ends by itself, because deciding is the whole of it. Reading
 	 * happens in Zotero over days and changes nothing here; a claim and an
-	 * assessment are prose you write, and the plugin used to watch the heading
-	 * and call the pass finished when anything appeared under it. One character
-	 * counted, so the row left mid-sentence, and there was nowhere to put a note
-	 * to yourself under a heading without it being taken for the work. Saying
-	 * when you are done is one press, and it is a press you can mean.
+	 * assessment are prose you write. Calling a pass finished when anything
+	 * appears under its heading would let one character count, so the row would
+	 * leave mid-sentence, and a note to yourself under a heading would be taken
+	 * for the work. Saying when you are done is one press, and it is a press you
+	 * can mean.
 	 *
 	 * What reading opens is a question rather than a single outcome, because the
 	 * end of a second pass has four answers and picking one for the reader would
@@ -411,10 +406,10 @@ export function taskFor(state: State, workflow: Workflow): Task | null {
  *
  * A paper and nothing outstanding is a paper at rest, and there is nothing
  * further to test: `taskOf` sends untriaged to Triage and queued to Reading, so
- * what reaches here is always one of the states a decision can leave behind. It
- * used to re-check the value against that list, and the second check is what
- * made a settled paper vanish from both the queue and the record whenever the
- * two readings of the field disagreed. One reading, in one place, stops that.
+ * what reaches here is always one of the states a decision can leave behind.
+ * Checking the value against that list again would be a second reading of the
+ * field, and whenever two readings disagree a settled paper vanishes from both
+ * the queue and the record. One reading, in one place, stops that.
  */
 export function outcomeOf(note: NoteState, workflow: Workflow): Outcome | null {
 	if (!note.isPaper || taskOf(note, workflow) !== null) return null;
@@ -573,11 +568,9 @@ export interface Insertion {
 /**
  * The heading, and the blank lines that make it somewhere to write.
  *
- * A paper is made with neither heading in it. They were in the template, which
- * meant every note ever created carried two empty sections, including every
- * paper dropped on its abstract: an outline of work that was never going to
- * happen. The same argument took the prompts out of the template, and it
- * applies to the headings the prompts used to sit under.
+ * A paper is made with neither heading in it. In the template, they would put
+ * two empty sections in every note ever created, including every paper dropped
+ * on its abstract: an outline of work that is never going to happen.
  *
  * So the heading arrives when the paper comes to owe it, and a paper you drop
  * stays three lines long.
@@ -632,10 +625,10 @@ export function roomUnder(following: readonly string[]): Room | null {
  *
  * For the tick that ends a pass, which records that you consider the work
  * done. Nothing at all under the heading is the one case where that is almost
- * certainly not what you meant, and it is the only case this asks about: the
- * plugin used to watch the heading and call a pass finished as soon as one
- * character appeared, which is why the tick exists. Reading the prose to
- * decide whether it is good enough would be that mistake again. Reading it to
+ * certainly not what you meant, and it is the only case this asks about. The
+ * tick exists so that nothing calls a pass finished as soon as one character
+ * appears under its heading. Reading the prose to decide whether it is good
+ * enough would be that mistake again. Reading it to
  * notice there is none is a different question.
  *
  * The section ends at the next heading or at the managed region, so the
@@ -868,17 +861,17 @@ export function nextUp(
  * What clicking a queue row does: nothing, open its note, or its task's action.
  * `showing` is whether the row's note is the one in front of you.
  *
- * Mostly the task. It used to show you the paper instead, in every section,
- * on the grounds that the one gesture you make most should be safe: you could
- * not look at a paper without starting its next step. What that missed is that
- * the note is not the paper until some of it has been written. A row in
+ * Mostly the task. Showing you the paper instead, in every section, looks
+ * safer: the one gesture you make most would never start a paper's next step.
+ * What that misses is that the note is not the paper until some of it has been
+ * written. A row in
  * Reading is a paper you have not read, so its note is a title and a link,
  * and being shown it is being shown nothing; the PDF is the paper, and it
  * is in Zotero. A row in Claim is a note with a heading waiting in it, so
  * going to that heading is the same note, scrolled to the part of it the
  * row is about.
  *
- * So the safe click was safe about the wrong thing, and the section a
+ * So the safe click would be safe about the wrong thing, and the section a
  * paper is in is exactly what says where looking at it means going.
  *
  * Triage is the exception, and only for a paper that has a note: there the

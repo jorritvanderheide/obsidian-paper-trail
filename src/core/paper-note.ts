@@ -188,16 +188,14 @@ export function paperFrontmatter(item: ApiItem, ref: ItemRef, basename: string):
 		title: itemTitle(item),
 		// One way to reach a paper: its citation key, which is its filename.
 		//
-		// The full title used to be aliased here, so that a paper stayed findable
-		// by the words on its cover. It only appeared when Zotero's short title
-		// differed from its long one, which is a field nobody sets deliberately,
-		// so it split the library in two arbitrary halves: the papers you could
-		// find by title were exactly the ones whose link came out a hundred
-		// characters long, and the ones that inserted cleanly could not be found
-		// that way at all.
+		// No alias for the full title. One would appear only where Zotero's short
+		// title differs from its long one, which is a field nobody sets
+		// deliberately, so it would split the library in two arbitrary halves: the
+		// papers you could find by title would be exactly the ones whose link
+		// comes out a hundred characters long.
 		//
-		// Removing it makes typing `[[` and running Due Credit's Insert citation produce the
-		// same text, which is worth more than fuzzy-matching the back half of a
+		// Without it, typing `[[` and running Due Credit's Insert citation produce
+		// the same text, which is worth more than fuzzy-matching the back half of a
 		// title. The title is still on the note, in `title` and in its heading,
 		// and still found by search.
 		aliases:
@@ -483,9 +481,8 @@ function addAliases(frontmatter: Record<string, unknown>, wanted: string[]): voi
 /**
  * Why a note is not a paper, in the one wording every caller uses.
  *
- * There were two sentences for this, differing only in politeness, written
- * three months apart by the same person. The check is already shared; the
- * sentence explaining a failed check is part of the check.
+ * The check is shared, and the sentence explaining a failed check is part of
+ * the check.
  */
 export function notAPaper(name: string, keyField: string): string {
 	return `${name} isn't a paper's note, because it has no ${keyField} property.`;

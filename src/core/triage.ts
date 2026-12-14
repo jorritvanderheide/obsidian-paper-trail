@@ -6,11 +6,10 @@ import { sortKeys } from './frontmatter';
  * How far a paper is going: what you decided it earns, and nothing about what
  * you have done.
  *
- * One of the two axes, and the older one. It used to carry both, so a list of
- * these was a list of two questions at once: "Queued, worth an hour" is a
- * judgement about the paper and "Summarised, and done with" is a report about
- * you, and picking from one list meant answering whichever the label happened
- * to be about. The chooser offers these five, less any that would leave the
+ * One of the two axes. With both in one field, a list of these would be a list
+ * of two questions at once: "Queued, worth an hour" is a judgement about the
+ * paper and "Summarised, and done with" is a report about you, and picking from
+ * one list would mean answering whichever the label happened to be about. The chooser offers these five, less any that would leave the
  * paper where it is, and one more for a paper that has been read: `READ_AGAIN`.
  */
 export type Reading = 'untriaged' | 'queued' | 'promoted' | 'deferred' | 'dropped';
@@ -444,9 +443,8 @@ export function firstPass(workflow: Workflow): FirstPassChoice[] {
 			reading: 'queued',
 			progress: 'read',
 			label: 'Already read',
-			// Not "this one is done", which is what it used to say and what the paper
-			// then was not: it skips the reading list and lands in Claim, still owing
-			// a summary. Where no claim is written it is done, and says so.
+			// Not "this one is done", which the paper is not: it skips the reading
+			// list and lands in Claim, still owing a summary. Where no claim is written it is done, and says so.
 			hint:
 				workflow.passes === 'none'
 					? "You've read it already, so it skips the reading list and is filed as read."

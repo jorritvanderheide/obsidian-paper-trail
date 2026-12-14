@@ -1,12 +1,10 @@
 // How many rows of each section the queue shows.
 //
-// The cap used to be three, everywhere, always. That was right about the
-// failure it was guarding: four hundred untriaged papers in a sidebar is not a
-// list, it is a wall, and a queue you scroll past is one you stop reading.
-//
-// It was wrong about everything else. A pane is eight hundred pixels tall and
-// three rows a section fills a third of it, so the common case was a mostly
-// empty panel insisting there was more it would not show you.
+// A cap guards against one failure: four hundred untriaged papers in a sidebar
+// is not a list, it is a wall, and a queue you scroll past is one you stop
+// reading. A fixed one is wrong about everything else. A pane is eight hundred
+// pixels tall, and three rows a section fills a third of it, which leaves a
+// mostly empty panel insisting there is more it will not show you.
 //
 // So the cap is the pane. Fill the space, then stop.
 //
