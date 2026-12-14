@@ -11,6 +11,7 @@ import {
 	label,
 	landing,
 	deferralOf,
+	recordOf,
 	deferredLanding,
 	LOOK_AGAIN,
 	lookAgain,
@@ -925,6 +926,20 @@ describe('a deferral with a way back', () => {
 	it('reads a date in any other shape as no date', () => {
 		expect(deferralOf({ 'reading-until': '2026-1-5' }).until).toBeNull();
 		expect(deferralOf({ 'reading-until': 'next spring' }).until).toBeNull();
+	});
+});
+
+describe('recordOf', () => {
+	it('reads back exactly what a decision wrote', () => {
+		const fm: Record<string, unknown> = {};
+		applyTriage(fm, { reading: 'dropped', reason: 'off topic' }, '2026-09-24');
+		applyTriage(fm, { reading: 'dropped', reason: 'still off topic' }, '2026-10-01');
+		expect(recordOf(fm)).toEqual({ decided: '2026-10-01', triaged: '2026-09-24', reason: 'still off topic' });
+	});
+
+	it('reads a note with no decision as nothing recorded', () => {
+		expect(recordOf(undefined)).toEqual({ decided: null, triaged: null, reason: null });
+		expect(recordOf({ 'reading-date': 20260924 })).toEqual({ decided: null, triaged: null, reason: null });
 	});
 });
 

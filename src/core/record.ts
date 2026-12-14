@@ -14,7 +14,7 @@
 // to put it in a thesis appendix or send it to a supervisor, and neither of
 // those has your plugins installed.
 import { isPaper } from './paper-note';
-import { stateOf } from './triage';
+import { recordOf, stateOf } from './triage';
 
 /**
  * The frontmatter stamped on a generated report, and the test for it.
@@ -67,6 +67,7 @@ export function decidedOf(
 	if (!isPaper(frontmatter, keyField)) return null;
 
 	const text = (key: string) => (typeof frontmatter[key] === 'string' ? frontmatter[key] : null);
+	const record = recordOf(frontmatter);
 
 	return {
 		title: text('title') ?? file.basename,
@@ -76,8 +77,8 @@ export function decidedOf(
 		// the field the same way. A paper with no reading field has not been
 		// decided on, which is exactly what untriaged means.
 		reading: stateOf(frontmatter).reading,
-		triaged: text('triaged-date'),
-		reason: text('reading-reason'),
+		triaged: record.triaged,
+		reason: record.reason,
 		path: file.path,
 	};
 }

@@ -158,6 +158,27 @@ export function deferralOf(frontmatter: Record<string, unknown> | undefined): { 
 	return { until: until !== null && ISO_DATE.test(until) ? until : null, after: text(AFTER_KEY) };
 }
 
+/** The frontmatter keys that record a decision, written and read only here. */
+const DATE_KEY = 'reading-date';
+const TRIAGED_KEY = 'triaged-date';
+const REASON_KEY = 'reading-reason';
+
+/**
+ * What a note records about the last decision on it: when it was made, when
+ * the first one was, and the reason given. Each is null when the note has none.
+ */
+export function recordOf(frontmatter: Record<string, unknown> | undefined): {
+	decided: string | null;
+	triaged: string | null;
+	reason: string | null;
+} {
+	const text = (key: string): string | null => {
+		const value = frontmatter?.[key];
+		return typeof value === 'string' ? value : null;
+	};
+	return { decided: text(DATE_KEY), triaged: text(TRIAGED_KEY), reason: text(REASON_KEY) };
+}
+
 /**
  * What a paper earns once you tick off a pass on it.
  *
@@ -769,7 +790,7 @@ export function applyTriage(
 	tags: StatusTags = NO_STATUS_TAGS,
 ): void {
 	frontmatter.reading = triage.reading;
-	frontmatter['reading-date'] = date;
+	frontmatter[DATE_KEY] = date;
 	if (triage.progress === null) delete frontmatter[PROGRESS_KEY];
 	else if (triage.progress !== undefined) frontmatter[PROGRESS_KEY] = triage.progress;
 
@@ -781,13 +802,13 @@ export function applyTriage(
 	// `reading-date` moves with the status, so on its own it cannot answer "when
 	// did I first assess this", which is the question year four asks of a paper
 	// whose status has since changed.
-	if (typeof frontmatter['triaged-date'] !== 'string') frontmatter['triaged-date'] = date;
+	if (typeof frontmatter[TRIAGED_KEY] !== 'string') frontmatter[TRIAGED_KEY] = date;
 
 	// The reason belongs to the drop. Without the delete, a paper dropped and
 	// later queued keeps carrying the sentence saying why it was not worth
 	// reading, which is then wrong in the one place it will be trusted.
-	if (triage.reason) frontmatter['reading-reason'] = triage.reason;
-	else delete frontmatter['reading-reason'];
+	if (triage.reason) frontmatter[REASON_KEY] = triage.reason;
+	else delete frontmatter[REASON_KEY];
 
 	// When a deferral comes back, which only a deferral carries. Any other
 	// decision takes both off: a paper queued again is waiting for nothing, and a

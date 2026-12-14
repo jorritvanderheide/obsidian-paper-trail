@@ -7,7 +7,7 @@
 
 import type { CachedMetadata } from 'obsidian';
 import { isPaper, isRegionStart, regionRange, regionStart } from './paper-note';
-import { deferralOf, label, landing, stateOf, type Outcome, type Progress, type State, type Workflow } from './triage';
+import { deferralOf, label, landing, recordOf, stateOf, type Outcome, type Progress, type State, type Workflow } from './triage';
 import type { Pending } from './pending';
 
 /** Everything the rules need, read from Obsidian's metadata cache. */
@@ -701,6 +701,7 @@ export function noteState(
 	keyField: string,
 ): NoteState {
 	const frontmatter = cache?.frontmatter;
+	const record = recordOf(frontmatter);
 	return {
 		path: file.path,
 		title: typeof frontmatter?.title === 'string' ? frontmatter.title : file.basename,
@@ -710,10 +711,10 @@ export function noteState(
 		// pair of fields exactly one way.
 		state: stateOf(frontmatter),
 		created: file.created,
-		reason: typeof frontmatter?.['reading-reason'] === 'string' ? frontmatter['reading-reason'] : null,
+		reason: record.reason,
 		...deferralOf(frontmatter),
 		due: false,
-		decided: typeof frontmatter?.['reading-date'] === 'string' ? frontmatter['reading-date'] : null,
+		decided: record.decided,
 	};
 }
 
