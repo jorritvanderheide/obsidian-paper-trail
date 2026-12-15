@@ -1452,36 +1452,39 @@ describe('placeWord', () => {
 });
 
 describe('badgeOf', () => {
-	it('draws a waiting paper with its section, its mark and its row\'s trail', () => {
+	it('draws a waiting paper with its section and its row\'s trail', () => {
 		const badge = badgeOf(paper({ state: { reading: 'queued', progress: 'read' } }), FULL);
 		expect(badge).toEqual({
 			word: 'Write claim',
-			icon: TASKS.claim.stageIcon,
 			trail: [
 				{ pass: 'reading', at: 'done' },
 				{ pass: 'claim', at: 'now' },
 			],
-			returned: false,
 		});
 	});
 
 	it('draws a paper in Triage without a trail', () => {
-		expect(badgeOf(paper(), FULL)).toMatchObject({ word: 'Triage', icon: TASKS.triage.stageIcon, trail: null });
+		expect(badgeOf(paper(), FULL)).toEqual({ word: 'Triage', trail: null });
 	});
 
 	it('draws a filed paper with its outcome and no trail', () => {
 		const state: State = { reading: 'queued', progress: 'summarised' };
-		expect(badgeOf(paper({ state }), FULL)).toEqual({ word: 'Summarised', icon: iconOf(state), trail: null, returned: false });
+		expect(badgeOf(paper({ state }), FULL)).toEqual({ word: 'Summarised', trail: null });
 	});
 
-	it('draws a paper filed as read with a check, so it never looks like the Read section', () => {
+	it('draws a paper filed as read as finished, so it never looks like the Read section', () => {
 		const badge = badgeOf(paper({ state: { reading: 'queued', progress: 'read' } }), { triage: false, passes: 'none' });
-		expect(badge).toMatchObject({ word: 'Finished reading', icon: 'check', trail: null });
-		expect(badge.icon).not.toBe(TASKS.reading.stageIcon);
+		expect(badge).toEqual({ word: 'Finished reading', trail: null });
 	});
 
-	it('draws a deferral that has come back with the clock, in its section', () => {
+	it('draws a deferral that has come back in its section', () => {
 		const state: State = { reading: 'deferred', progress: 'read' };
-		expect(badgeOf(paper({ state, due: true }), FULL)).toMatchObject({ word: 'Write claim', icon: iconOf(state), returned: true });
+		expect(badgeOf(paper({ state, due: true }), FULL)).toEqual({
+			word: 'Write claim',
+			trail: [
+				{ pass: 'reading', at: 'done' },
+				{ pass: 'claim', at: 'now' },
+			],
+		});
 	});
 });

@@ -452,20 +452,6 @@
 }
 
 /*
- * The icon keeps a glyph's size while the words set their own. Without this it
- * inherits the smaller type and the mark shrinks below the text beside it.
- */
-.paper-trail-status-icon {
-	display: flex;
-	align-items: center;
-}
-
-.paper-trail-status-icon svg {
-	width: var(--icon-s);
-	height: var(--icon-s);
-}
-
-/*
  * The word does not hide on a narrow pane, and cannot without help. Obsidian
  * declares a CSS container on the tab header, the settings pane and the
  * properties block, but not on `.view-header`, so a container query here would
@@ -531,11 +517,6 @@
 	width: auto;
 	margin-inline-end: 0;
 	align-self: center;
-}
-
-/* Back from Deferred: the clock is a remark, faint as on the row. */
-.paper-trail-returned .paper-trail-status-icon {
-	color: var(--text-faint);
 }
 
 /*

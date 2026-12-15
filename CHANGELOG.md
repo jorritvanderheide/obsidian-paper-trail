@@ -3,6 +3,13 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- The badge on a paper is shorter, because it has no icon anymore. It says
+  where the paper is, like Write claim, with the trail while the paper is in
+  the queue. A deferred paper that has come back no longer shows a clock
+  there. Hover over the badge to see that it was deferred.
+
 ## 2.3.0
 
 - Under **Papers from**, each source has a dropdown, Straight to Read or

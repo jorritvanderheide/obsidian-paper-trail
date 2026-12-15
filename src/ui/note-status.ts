@@ -15,7 +15,7 @@
 // this is.
 //
 // Wiring only. What the states are and what each one means is core's.
-import { MarkdownRenderChild, debounce, setIcon, type MarkdownPostProcessor, type TFile } from 'obsidian';
+import { MarkdownRenderChild, debounce, type MarkdownPostProcessor, type TFile } from 'obsidian';
 import type { Workflow } from '../core/triage';
 import { workflowOf } from '../core/settings';
 import { badgeOf, statusWords, trailWords, type NoteState } from '../core/stages';
@@ -25,8 +25,8 @@ import type { Context } from '../context';
 import { attempt } from './notify';
 
 /**
- * Put the paper's place in an element: the section's mark, the trail its row
- * has, and the section's name, or how it ended once it's filed. The stored
+ * Put the paper's place in an element: the trail its row has and the
+ * section's name, or how it ended once it's filed. The stored
  * word and what it means go in the tooltip.
  *
  * Shared with the title bar so the two surfaces cannot come to say the same
@@ -36,8 +36,6 @@ import { attempt } from './notify';
 export function fillPill(el: HTMLElement, note: NoteState, workflow: Workflow): void {
 	const badge = badgeOf(note, workflow);
 	el.empty();
-	el.toggleClass('paper-trail-returned', badge.returned);
-	setIcon(el.createSpan({ cls: 'paper-trail-status-icon' }), badge.icon);
 	if (badge.trail) {
 		const trail = el.createSpan({ cls: 'paper-trail-trail' });
 		for (const step of badge.trail) trail.createSpan({ cls: `paper-trail-step is-${step.at}` });

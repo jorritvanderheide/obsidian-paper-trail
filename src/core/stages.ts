@@ -962,7 +962,7 @@ export function placeWord(state: State, due: boolean, workflow: Workflow): strin
  * How a paper ended, for the badge: the stored word, except "Read".
  *
  * A paper filed as read, in a vault that writes no passes, would otherwise wear
- * the name of the section for papers still to read, with the same book on it.
+ * the name of the section for papers still to read.
  * "Finished reading" says it's done, and is what the tick that filed it said,
  * without the dots. Its tag stays `read`, which is the record.
  */
@@ -971,26 +971,17 @@ function restingWord(state: State): string {
 	return word === 'Read' ? 'Finished reading' : word;
 }
 
-/** What a paper's badge draws: its place, the mark for it, and the trail its row has. */
+/** What a paper's badge draws: its place and the trail its row has. */
 export interface Badge {
 	word: string;
-	icon: string;
 	trail: TrailStep[] | null;
-	/** Back from Deferred, which its mark says, faintly, as its row's does. */
-	returned: boolean;
 }
 
 /** A paper's badge, from its note. */
 export function badgeOf(note: NoteState, workflow: Workflow): Badge {
 	const task = taskOf(note, workflow);
 	const word = placeWord(note.state, note.due, workflow);
-	if (task === null) return { word, icon: word === 'Finished reading' ? 'check' : iconOf(note.state), trail: null, returned: false };
-	return {
-		word,
-		icon: note.due ? iconOf(note.state) : TASKS[task].stageIcon,
-		trail: trailOf({ kind: 'note', note }, task, workflow),
-		returned: note.due,
-	};
+	return { word, trail: task === null ? null : trailOf({ kind: 'note', note }, task, workflow) };
 }
 
 /** A trail in words, for its tooltip and for a screen reader. */
