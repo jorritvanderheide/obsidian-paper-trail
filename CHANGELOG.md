@@ -5,10 +5,11 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
-- Triage starts folded when you open the queue, with its count showing, so
-  the papers you're reading and writing about get the room. Click it to open
-  it, and it stays open until you close the queue. When Triage is the only
-  section with papers in it, it starts open. **Next** works as before.
+- Triage starts folded, in the pane and in a queue block, with its count
+  showing, so the papers you're reading and writing about get the room. Click
+  it to open it, and it stays open until you close the queue. When Triage is
+  the only section with papers in it, it starts open, and it doesn't fold
+  itself later while you work through it. **Next** works as before.
 - Right-click a paper in Read, Write claim or Write assessment and choose
   **Move to the top** to do it before the rest. **Next** offers it first in
   its section. A paper without a note gets one, which keeps its place when you

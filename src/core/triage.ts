@@ -177,6 +177,15 @@ export function priorityOf(frontmatter: Record<string, unknown> | undefined): bo
 }
 
 /**
+ * Whether the key is Paper Trail's to write on this note: absent, or its own
+ * `true`. Anything else under that name somebody else wrote.
+ */
+export function priorityIsOurs(frontmatter: Record<string, unknown> | undefined): boolean {
+	const value = frontmatter?.[PRIORITY_KEY];
+	return value === undefined || value === true;
+}
+
+/**
  * Move a paper to the top of its section, or back into the order of arrival.
  * Writes only the one key; it isn't a decision about the paper.
  *
@@ -185,6 +194,7 @@ export function priorityOf(frontmatter: Record<string, unknown> | undefined): bo
  * theirs, so anything else under it is left as it is.
  */
 export function applyPriority(frontmatter: Record<string, unknown>, first: boolean): void {
+	if (!priorityIsOurs(frontmatter)) return;
 	if (first) frontmatter[PRIORITY_KEY] = true;
 	else clearPriority(frontmatter);
 	sortKeys(frontmatter);

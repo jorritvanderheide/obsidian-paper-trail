@@ -70,6 +70,8 @@ describe('priority', () => {
 	// A property of that name that somebody else wrote is theirs.
 	it('never takes off a value it did not write', () => {
 		const frontmatter: Record<string, unknown> = { reading: 'queued', 'reading-priority': 'high' };
+		applyPriority(frontmatter, true);
+		expect(frontmatter['reading-priority']).toBe('high');
 		applyPriority(frontmatter, false);
 		applyTriage(frontmatter, { reading: 'queued', reason: null, progress: 'read' }, '2026-12-15');
 		expect(frontmatter['reading-priority']).toBe('high');

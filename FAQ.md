@@ -106,6 +106,12 @@ deleted in Zotero, or it's in a library that isn't under **Papers from**.
 Check the path in the block against Zotero's collection list, with a slash
 between a collection and the one inside it.
 
+### "Zotero has more than one collection called "…" in the same place. Rename one of them in Zotero, so the block can tell them apart."
+
+Zotero lets two collections side by side have the same name, but then no path
+in a queue block can tell them apart. Rename one of them in Zotero, and use its
+new name in the block.
+
 ### "More than one library has a collection called "…". …"
 
 Two libraries under **Papers from** have a collection with that path, for

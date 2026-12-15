@@ -263,8 +263,8 @@ there first shows up with its title, venue, year and abstract, and you choose
 one of three answers: drop it (and say why), queue it, or mark it as already
 read.
 
-Triage starts folded when you open the queue, with its count showing, because
-it keeps longest and is often the biggest pile. Click it to open it. When it's
+Triage starts folded, with its count showing, because it can wait the longest
+and is often the biggest pile. Click it to open it. When it's
 the only section with papers in it, it starts open.
 
 When the papers in Triage come from more than one source, Triage shows a group
@@ -820,8 +820,8 @@ doesn't send anything anywhere.
   paper from Zotero**, or when you move one to the top of its section. In an
   existing note, Paper Trail only writes the fields from
   [What a decision writes](#91-what-a-decision-writes) and `reading-priority`,
-  the fields that come from Zotero (`title`, `aliases`, `authors`, `year`, `citekey`,
-  `zotero` and the item key property), the status tag if you set one, the
+  the fields that come from Zotero (`title`, `aliases`, `authors`, `year`,
+  `citekey`, `zotero` and the item key property), the status tag if you set one, the
   region between `<!--paper-trail-->` and `<!--/paper-trail-->`, and the Claim
   and Assessment headings once a paper needs them.
 - **Notes from other plugins:** Only when you run **Link existing notes to

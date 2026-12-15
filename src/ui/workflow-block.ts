@@ -6,8 +6,7 @@
 import { MarkdownRenderChild, debounce } from 'obsidian';
 import { renderBlockMessage, renderQueue } from './queue';
 import { contents, libraryChoices, onLibraryChange, refreshCollections, refreshLibrary } from '../library';
-import { blockOptions, findCollection } from '../core/block-options';
-import { collectionChoices } from '../core/collection-filter';
+import { blockCollection, blockOptions } from '../core/block-options';
 import { lastContact } from '../source';
 import { onSettingsChanged, type Context } from '../context';
 import { onShownChanged } from '../filter';
@@ -51,11 +50,7 @@ export class WorkflowBlock extends MarkdownRenderChild {
 		if ('problem' in options) return renderBlockMessage(el, options.problem, true);
 		if (options.collection === null) return renderQueue(el, this.context);
 
-		const groups = this.libraries();
-		const held = contents();
-		const read = groups.every((group) => held.find((library) => library.group === group)?.collectionsRead === true);
-		const choices = collectionChoices(libraryChoices().filter((library) => groups.includes(library.group)));
-		const found = findCollection(options.collection, choices, read);
+		const found = blockCollection(options.collection, libraryChoices(), contents(), this.libraries());
 		if (found === null) {
 			const contact = lastContact();
 			if (contact !== null && !contact.reachable) return renderBlockMessage(el, contact.reason, true);

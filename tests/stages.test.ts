@@ -58,6 +58,7 @@ const paper = (over: Partial<NoteState> = {}): NoteState => ({
 	until: null,
 	after: null,
 	priority: false,
+	priorityOurs: true,
 	due: false,
 	decided: null,
 	...over,
@@ -74,6 +75,7 @@ const note = (over: Partial<NoteState> = {}): NoteState => ({
 	until: null,
 	after: null,
 	priority: false,
+	priorityOurs: true,
 	due: false,
 	decided: null,
 	...over,
@@ -1594,6 +1596,11 @@ describe('startsShut', () => {
 
 describe('canPrioritise', () => {
 	it('offers the top in every section but Triage', () => {
-		expect((['triage', 'reading', 'claim', 'assessment'] as const).map(canPrioritise)).toEqual([false, true, true, true]);
+		const row: Row = { kind: 'note', note: paper() };
+		expect((['triage', 'reading', 'claim', 'assessment'] as const).map((task) => canPrioritise(task, row))).toEqual([false, true, true, true]);
+	});
+
+	it('does not offer it on a note whose reading-priority somebody else wrote', () => {
+		expect(canPrioritise('reading', { kind: 'note', note: paper({ priorityOurs: false }) })).toBe(false);
 	});
 });

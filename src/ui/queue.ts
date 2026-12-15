@@ -539,14 +539,25 @@ const expanded = new Set<Task>();
  * outstanding. It comes back open, and folding it again is one click.
  *
  * Triage is the exception, and `startsShut` says when. `opened` holds a stage
- * you opened that started folded, for as long as the pane stays open.
+ * that is open, by starting that way or because you opened it, for as long as
+ * the pane stays open.
  */
 const collapsed = new Set<Task>();
 const opened = new Set<Task>();
 
-/** Whether a stage is folded now: by you, or by starting that way. */
+/**
+ * Whether a stage is folded now: by you, or by starting that way.
+ *
+ * How a stage starts is settled the first time the queue has papers to show,
+ * and kept, so Triage doesn't fold itself while you work through it, or open
+ * itself because you finished the last claim. Not before that: the first draw
+ * is often from an empty library still waiting for Zotero.
+ */
 function isFolded(task: Task, rows: ReadonlyMap<Task, readonly Row[]>): boolean {
-	return collapsed.has(task) || (!opened.has(task) && startsShut(task, rows));
+	if (!collapsed.has(task) && !opened.has(task) && [...rows.values()].some((list) => list.length > 0)) {
+		(startsShut(task, rows) ? collapsed : opened).add(task);
+	}
+	return collapsed.has(task);
 }
 
 /** Fold a stage, or open it, whichever it isn't now. */
@@ -1167,7 +1178,7 @@ function rowMenu(context: Context, row: Row, el: HTMLElement, event: MouseEvent)
 	// The one thing a row offers that its note in the file explorer doesn't:
 	// where it sits in the queue.
 	const task = rowTask(row, workflowOf(context.settings));
-	if (task && canPrioritise(task)) {
+	if (task && canPrioritise(task, row)) {
 		const first = row.kind === 'note' && row.note.priority;
 		menu.addItem((item) =>
 			item

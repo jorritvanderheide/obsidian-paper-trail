@@ -7,7 +7,7 @@
 
 import type { CachedMetadata } from 'obsidian';
 import { isPaper, isRegionStart, regionRange, regionStart } from './paper-note';
-import { deferralOf, iconOf, priorityOf, label, landing, offList, recordOf, stateOf, type Outcome, type Progress, type State, type Workflow } from './triage';
+import { deferralOf, iconOf, priorityIsOurs, priorityOf, label, landing, offList, recordOf, stateOf, type Outcome, type Progress, type State, type Workflow } from './triage';
 import type { Pending } from './pending';
 
 /** Everything the rules need, read from Obsidian's metadata cache. */
@@ -45,6 +45,8 @@ export interface NoteState {
 	after: string | null;
 	/** Whether you moved it to the top of its section (`reading-priority`). */
 	priority: boolean;
+	/** Whether `reading-priority` is free for Paper Trail to write, rather than a property of somebody else's. */
+	priorityOurs: boolean;
 	/**
 	 * Whether a deferral has come back: its date has arrived, or the paper it
 	 * was waiting for has been read or dropped.
@@ -107,11 +109,12 @@ const ORDER: readonly Task[] = ['triage', 'reading', 'claim', 'assessment'];
 export const NEXT_ORDER: readonly Task[] = ['claim', 'assessment', 'reading', 'triage'];
 
 /**
- * Whether a paper in this section can be moved to its top. Not in Triage,
- * where deciding about a paper takes seconds anyway.
+ * Whether a row can be moved to the top of its section. Not in Triage, where
+ * deciding about a paper takes seconds anyway, and not on a note whose
+ * `reading-priority` somebody else wrote.
  */
-export function canPrioritise(task: Task): boolean {
-	return task !== 'triage';
+export function canPrioritise(task: Task, row: Row): boolean {
+	return task !== 'triage' && (row.kind === 'pending' || row.note.priorityOurs);
 }
 
 /**
@@ -762,6 +765,7 @@ export function noteState(
 		reason: record.reason,
 		...deferralOf(frontmatter),
 		priority: priorityOf(frontmatter),
+		priorityOurs: priorityIsOurs(frontmatter),
 		due: false,
 		decided: record.decided,
 	};
