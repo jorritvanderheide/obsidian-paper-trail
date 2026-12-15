@@ -693,6 +693,22 @@ papers show up in Tag Along under `status/queued`, `status/summarised` and so
 on, next to your other tags. That way you can browse your reading by status and
 narrow it down by topic.
 
+### 12.3 In the Open
+
+[In the Open](https://community.obsidian.md/plugins/in-the-open) publishes a
+note as a post on your own website, if your site takes
+[Micropub](https://www.w3.org/TR/micropub/), an open standard for posting to a
+website. A link to a paper's note becomes a citation in the post, by the key in
+that note's `citekey` property, with a reference list at the end. A passage
+you quote with **Insert annotation** is published with its citation too.
+
+### 12.4 Take the Floor
+
+[Take the Floor](https://community.obsidian.md/plugins/take-the-floor) presents
+a note as slides, with your speaker notes on your own screen. A link to a
+paper's note shows on a slide as a citation, by the key in that note's
+`citekey` property, so a talk about your reading cites the papers you read.
+
 <br/>
 
 ## 13 Network and file disclosure
