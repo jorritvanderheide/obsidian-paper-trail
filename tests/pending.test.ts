@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pendingOf } from '../src/core/pending';
+import { pendingOf, pickable } from '../src/core/pending';
 import type { ApiItem } from '../src/core/zotero';
 
 const item = (key: string, over: Partial<ApiItem['data']> = {}): ApiItem => ({
@@ -84,5 +84,55 @@ describe('pendingOf', () => {
 
 	it('is empty when Zotero has nothing, rather than throwing', () => {
 		expect(pending([], [])).toEqual([]);
+	});
+});
+
+describe('pickable', () => {
+	const placed = (entry: ApiItem, over: { ref?: string; triage?: boolean; copies?: string[] } = {}) => ({
+		item: entry,
+		ref: over.ref ?? entry.key,
+		triage: over.triage ?? false,
+		copies: over.copies ?? [],
+	});
+
+	it('lists every paper, with the note it already has or none', () => {
+		const papers = pickable([placed(item('AAAA1111')), placed(item('BBBB2222'))], new Map([['AAAA1111', 'Literature/a.md']]));
+		expect(papers.map((paper) => [paper.key, paper.note])).toEqual([
+			['AAAA1111', 'Literature/a.md'],
+			['BBBB2222', null],
+		]);
+	});
+
+	it('puts the paper added last first, since that is usually the one you look for', () => {
+		const items = [item('OLD', { dateAdded: '2025-01-01T00:00:00Z' }), item('NEW', { dateAdded: '2026-09-01T00:00:00Z' })];
+		expect(pickable(items.map((entry) => placed(entry)), new Map()).map((paper) => paper.key)).toEqual(['NEW', 'OLD']);
+	});
+
+	it('finds the note written on another copy of the paper', () => {
+		const papers = pickable(
+			[placed(item('LABCOPY0'), { ref: 'LABCOPY0g5', copies: ['MINE0000'] })],
+			new Map([['MINE0000', 'Literature/mine.md']]),
+		);
+		expect(papers[0]?.note).toBe('Literature/mine.md');
+	});
+
+	it('carries what the list shows and where the paper arrives', () => {
+		const entry = item('AAAA1111', {
+			date: '2024',
+			creators: [
+				{ creatorType: 'author', firstName: 'Ada', lastName: 'van der Lind' },
+				{ creatorType: 'editor', firstName: 'Ed', lastName: 'Itor' },
+			],
+		});
+		expect(pickable([placed(entry, { triage: true })], new Map())[0]).toMatchObject({
+			title: 'Paper AAAA1111',
+			authors: ['Ada van der Lind'],
+			year: 2024,
+			triage: true,
+		});
+	});
+
+	it('is empty when Zotero has nothing', () => {
+		expect(pickable([], new Map())).toEqual([]);
 	});
 });

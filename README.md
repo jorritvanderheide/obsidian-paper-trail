@@ -622,6 +622,9 @@ you already use. You can set your own in Settings → Hotkeys.
 
 **Papers**
 
+- `Paper Trail: Add paper from Zotero` - Pick a paper from your sources by
+  name. A paper with no note yet gets one, in the section the queue showed it
+  in, and a paper with a note opens it.
 - `Paper Trail: Set reading status` - Queue, promote, defer or drop the open
   paper, reopen a claim or assessment, or send it back to be read again.
 - `Paper Trail: Refresh paper from Zotero` - Refreshes the open paper right away

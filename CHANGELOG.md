@@ -3,6 +3,13 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **Add paper from Zotero** is a new command. It lists the papers in your
+  sources, newest first, and you pick one by name. A paper with no note gets
+  one in the section the queue showed it in, Read or Triage, and a paper with
+  a note opens it.
+
 ## 2.4.0
 
 - The badge on a paper is shorter, because it has no icon anymore. It says

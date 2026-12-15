@@ -91,7 +91,7 @@ are in [Zotero](zotero.md).
 - **The plugin ID** `paper-trail` never changes. It's the plugin's folder,
   where `data.json` lives, and the start of every command ID.
 - **Command IDs** are `paper-trail:open-queue`, `insert-block`, `next`,
-  `refresh-paper`, `link-notes`, `excluded`, `set-reading` and
+  `add-paper`, `refresh-paper`, `link-notes`, `excluded`, `set-reading` and
   `insert-annotation` (`src/main.ts`). `insert-citation` and `add-page` went
   to Due Credit in 2.0.0, as `due-credit:insert-citation` and
   `due-credit:add-page`. People bind hotkeys to

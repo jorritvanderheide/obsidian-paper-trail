@@ -1,8 +1,9 @@
 // Making a paper's note, and keeping it level with Zotero afterwards.
 //
-// Nothing here is a command you reach for to start a paper. A note is written
-// by a triage decision and by nothing else, so every file in the vault stands
-// for a judgement somebody made.
+// A note is written by a triage decision, or by picking the paper by name with
+// Add paper from Zotero, so every file in the vault stands for something
+// somebody did about that paper. Picking it is the same act as the connector
+// button: the paper arrives where its source sends it, and nothing is decided.
 //
 // The plugin owns the note from there on, which is what lets it know the shape
 // instead of asking: where the claim heading is, which region a sync may
@@ -22,14 +23,17 @@ import {
 	renderAnnotations,
 } from '../core/paper-note';
 import { annotationUrl, inert, itemTitle, noteName, parseItemRef, storesItem, type ApiItem, type ItemRef } from '../core/zotero';
-import type { Reading } from '../core/triage';
-import { attachmentAnnotations, changedSince, currentAttachment, itemMetadata, SourceError } from '../source';
+import { arrivalReading, landing, type Reading } from '../core/triage';
+import { attachmentAnnotations, changedSince, currentAttachment, itemMetadata, lastContact, SourceError } from '../source';
 import { adoptionSummary, planAdoption } from '../core/adoption';
-import { vaultNotes } from '../outstanding';
-import { confirmed } from '../ui/prompt';
+import { pendingRef } from '../core/pending';
+import { papersInSources, sourcesProblem, vaultNotes } from '../outstanding';
+import { refreshLibrary } from '../library';
+import { confirmed, suggest } from '../ui/prompt';
+import { reveal } from '../ui/reveal';
 import { settle } from '../ui/editing';
 import { notify, say } from '../ui/notify';
-import { statusTagsOf } from '../core/settings';
+import { statusTagsOf, workflowOf } from '../core/settings';
 import { ensureFolder, templateBody } from './seed';
 import type { Context } from '../context';
 
@@ -128,6 +132,49 @@ export async function createPaperNote(context: Context, item: ApiItem, ref: Item
 		);
 	}
 	return file;
+}
+
+/**
+ * Pick a paper from the sources by name, and open its note, writing the note
+ * first when it has none.
+ *
+ * The other way in besides the queue, for the paper you already know you want.
+ * No question is asked: the note arrives where the paper's source sends it,
+ * the state the queue already showed it in, and every decision stays the
+ * queue's and the chooser's to make.
+ */
+export async function addPaper(context: Context): Promise<void> {
+	await refreshLibrary(context.settings.sources);
+	const papers = papersInSources(context);
+	if (papers.length === 0) {
+		const contact = lastContact();
+		throw new Error(
+			(contact?.reachable === false ? contact.reason : null) ??
+				sourcesProblem(context) ??
+				'There are no papers in Zotero under Papers from yet. Add one to Zotero, or check Settings → Paper Trail → Papers from.',
+		);
+	}
+
+	const paper = await suggest(
+		context.app,
+		papers,
+		(entry) => entry.title,
+		'Add paper from Zotero',
+		(entry) => [entry.authors.join(', '), entry.year, entry.note === null ? null : 'Has a note'].filter((part) => part).join(' · '),
+	);
+	if (!paper) return;
+
+	const existing = paper.note === null ? null : context.app.vault.getFileByPath(paper.note);
+	if (existing) {
+		await reveal(context.app, existing);
+		return;
+	}
+
+	const ref = pendingRef(paper);
+	const arriving = arrivalReading(paper.triage);
+	const file = await createPaperNote(context, await itemMetadata(ref), ref, arriving);
+	await reveal(context.app, file);
+	say(context, `${file.basename}\n${landing({ reading: arriving, progress: null }, workflowOf(context.settings))}`);
 }
 
 /**

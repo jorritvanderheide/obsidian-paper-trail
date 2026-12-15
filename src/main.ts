@@ -1,7 +1,7 @@
 import { debounce, Plugin } from 'obsidian';
 import { next, opening } from './commands/workflow';
 import { insertAnnotation } from './commands/annotations';
-import { adoptNotes, refreshPaper, syncOnOpen } from './commands/papers';
+import { addPaper, adoptNotes, refreshPaper, syncOnOpen } from './commands/papers';
 import { writeReport } from './commands/report';
 import { setReading } from './commands/reading';
 import { insertBlock, welcome } from './commands/setup';
@@ -81,6 +81,7 @@ export default class PaperTrail extends Plugin {
 		this.command('open-queue', 'Open queue', () => openQueue(this.app));
 		this.command('insert-block', 'Insert queue block', () => insertBlock(this));
 		this.command('next', 'Next', () => next(this));
+		this.command('add-paper', 'Add paper from Zotero', () => addPaper(this));
 		this.command('refresh-paper', 'Refresh paper from Zotero', () => refreshPaper(this));
 		this.command('link-notes', 'Link existing notes to Zotero', () => adoptNotes(this));
 		this.command('excluded', 'Export excluded papers', () => writeReport(this));

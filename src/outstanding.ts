@@ -22,7 +22,7 @@ import {
 	type Settled,
 	type Task,
 } from './core/stages';
-import { pendingOf } from './core/pending';
+import { pendingOf, pickable, type Pickable } from './core/pending';
 import { unwrittenPaper } from './core/links';
 import { place, sourceProblem } from './core/sources';
 import { storedKey, type ItemRef } from './core/zotero';
@@ -137,6 +137,12 @@ export function sourcesProblem(context: Context): string | null {
  */
 export function placedCount(context: Context): number {
 	return place(contents(), context.settings.sources, context.settings.subcollections).length;
+}
+
+/** Every paper the sources bring in, with the note each has, for picking one by name. */
+export function papersInSources(context: Context): Pickable[] {
+	const notes = new Map(scan(context).flatMap((note) => (note.key === null ? [] : [[note.key, note.path] as const])));
+	return pickable(place(contents(), context.settings.sources, context.settings.subcollections), notes);
 }
 
 /** The next paper waiting to be assessed, skipping one you have just ruled on. */
