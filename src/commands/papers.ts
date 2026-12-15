@@ -23,7 +23,8 @@ import {
 	renderAnnotations,
 } from '../core/paper-note';
 import { annotationUrl, inert, itemTitle, noteName, parseItemRef, storesItem, type ApiItem, type ItemRef } from '../core/zotero';
-import { arrivalReading, landing, type Reading } from '../core/triage';
+import { applyPriority, arrivalReading, landing, type Reading } from '../core/triage';
+import type { Row } from '../core/stages';
 import { attachmentAnnotations, changedSince, currentAttachment, itemMetadata, lastContact, SourceError } from '../source';
 import { adoptionSummary, planAdoption } from '../core/adoption';
 import { pendingRef } from '../core/pending';
@@ -63,9 +64,10 @@ async function writePaperFrontmatter(
 /**
  * Write the note for a paper, and hand it back.
  *
- * Only a decision makes one: the first judgement about a paper Zotero holds
- * and the vault has no note for, whether it comes from the triage dialog, the
- * end of a reading or the status chooser.
+ * A decision makes one: the first judgement about a paper Zotero holds and the
+ * vault has no note for, whether it comes from the triage dialog, the end of a
+ * reading or the status chooser. So does picking a paper with Add paper from
+ * Zotero, and moving one to the top of its section.
  *
  * `arriving` is the state the paper was in before it had a note, which its
  * source decided: untriaged from one that triages, queued from one that does
@@ -394,4 +396,23 @@ export async function adoptNotes(context: Context): Promise<void> {
 	}
 
 	say(context, `Linked ${n} ${n === 1 ? 'note' : 'notes'} to Zotero. You'll find them in Triage.`);
+}
+
+/**
+ * Move a paper to the top of its section, or back into the order of arrival.
+ *
+ * A paper with no note gets one first, made the way Add paper from Zotero
+ * makes it, in the section it was already in, because a note is the only place
+ * the priority can live. Wanting to read a paper soon is a decision about it.
+ */
+export async function setPriority(context: Context, row: Row, first: boolean): Promise<void> {
+	let file: TFile | null;
+	if (row.kind === 'note') {
+		file = context.app.vault.getFileByPath(row.note.path);
+	} else {
+		const ref = pendingRef(row.item);
+		file = await createPaperNote(context, await itemMetadata(ref), ref, arrivalReading(row.item.triage));
+	}
+	if (!file) return;
+	await context.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, unknown>) => applyPriority(frontmatter, first));
 }

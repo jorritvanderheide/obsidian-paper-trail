@@ -9,9 +9,10 @@ A note is a paper when its frontmatter has a string under the **item key
 property** (`zotero-key` by default). Not its folder, its tags or its template.
 `isPaper` in `src/core/paper-note.ts` is the one test, and everything asks it.
 
-Three things write that property: a decision about a paper with no note,
-which makes the note; **Add paper from Zotero**, which makes it with the
-`reading` the paper's source gives a new paper (`arrivalReading`); and
+Four things write that property: a decision about a paper with no note,
+which makes the note; **Add paper from Zotero** and **Move to the top**, which
+make it with the `reading` the paper's source gives a new paper
+(`arrivalReading`); and
 **Link existing notes to Zotero**, which writes it on
 notes another plugin made and nothing else (`planAdoption` in
 `src/core/adoption.ts` matches them by citation key). Its confirmation lists
@@ -46,6 +47,13 @@ Zotero never touches them.
 | `reading-reason` | Why, on a drop or a deferral. Removed by any other decision |
 | `reading-until` | On a deferral, the date it comes back. Removed by any other decision |
 | `reading-after` | On a deferral, the Zotero key of the paper it waits for. Removed by any other decision |
+
+`reading-priority: true` is written by **Move to the top** on a queue row
+(`applyPriority`), and puts the paper first in its section (`rowsByStage`),
+except in Triage. Every decision removes it, so a priority lasts for the step
+the paper was on. Only `true` is ever removed: another value under that name
+was written by somebody else and is left alone (new in 2.6.0, so an existing
+property of that name may not be ours).
 
 `reading` and `reading-progress` are two different kinds of fact: a judgement
 about the paper, and a report about you. A judgement leaves progress alone. Two

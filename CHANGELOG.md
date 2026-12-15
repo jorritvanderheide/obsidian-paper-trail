@@ -9,6 +9,11 @@ breaking is in [Compatibility](docs/compatibility.md).
   the papers you're reading and writing about get the room. Click it to open
   it, and it stays open until you close the queue. When Triage is the only
   section with papers in it, it starts open. **Next** works as before.
+- Right-click a paper in Read, Write claim or Write assessment and choose
+  **Move to the top** to do it before the rest. **Next** offers it first in
+  its section. A paper without a note gets one, which keeps its place when you
+  switch collections. The next step you take on the paper puts it back in the
+  order of arrival, and so does **Move back into order**.
 - A queue block can show one collection, with the collections inside it. Put
   a line like `collection: Thesis / Chapter 3` inside the block. A block
   without one shows the whole queue, as before.

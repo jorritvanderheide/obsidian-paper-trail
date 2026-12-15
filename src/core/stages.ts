@@ -7,7 +7,7 @@
 
 import type { CachedMetadata } from 'obsidian';
 import { isPaper, isRegionStart, regionRange, regionStart } from './paper-note';
-import { deferralOf, iconOf, label, landing, offList, recordOf, stateOf, type Outcome, type Progress, type State, type Workflow } from './triage';
+import { deferralOf, iconOf, priorityOf, label, landing, offList, recordOf, stateOf, type Outcome, type Progress, type State, type Workflow } from './triage';
 import type { Pending } from './pending';
 
 /** Everything the rules need, read from Obsidian's metadata cache. */
@@ -43,6 +43,8 @@ export interface NoteState {
 	until: string | null;
 	/** The Zotero key of the paper a deferral waits for, or null. */
 	after: string | null;
+	/** Whether you moved it to the top of its section (`reading-priority`). */
+	priority: boolean;
 	/**
 	 * Whether a deferral has come back: its date has arrived, or the paper it
 	 * was waiting for has been read or dropped.
@@ -103,6 +105,14 @@ const ORDER: readonly Task[] = ['triage', 'reading', 'claim', 'assessment'];
  * the most urgent comes first, and starting something new comes last.
  */
 export const NEXT_ORDER: readonly Task[] = ['claim', 'assessment', 'reading', 'triage'];
+
+/**
+ * Whether a paper in this section can be moved to its top. Not in Triage,
+ * where deciding about a paper takes seconds anyway.
+ */
+export function canPrioritise(task: Task): boolean {
+	return task !== 'triage';
+}
 
 /**
  * Whether a stage starts folded when the pane opens, until you open it.
@@ -751,6 +761,7 @@ export function noteState(
 		created: file.created,
 		reason: record.reason,
 		...deferralOf(frontmatter),
+		priority: priorityOf(frontmatter),
 		due: false,
 		decided: record.decided,
 	};
@@ -1080,7 +1091,10 @@ export function rowsByStage(
 	}
 
 	for (const [task, rows] of out) {
-		const first = (row: Row): number => (task === 'triage' ? sourceOf(row, source) ?? Infinity : 0);
+		// Triage by source, every other section with the papers you moved to the
+		// top first. Triage is decided in seconds, so it has no top to move to.
+		const first = (row: Row): number =>
+			task === 'triage' ? sourceOf(row, source) ?? Infinity : row.kind === 'note' && row.note.priority ? 0 : 1;
 		out.set(
 			task,
 			[...rows].sort(

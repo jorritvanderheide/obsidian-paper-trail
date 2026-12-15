@@ -20,6 +20,7 @@ import {
 	matchesQuery,
 	rowTask,
 	rowTitle,
+	canPrioritise,
 	startsShut,
 	type NoteState,
 	RESTING,
@@ -37,6 +38,7 @@ import {
 } from '../core/stages';
 import { DEFAULT_ROWS, fit, fitGroups, groupedLines, type Group } from '../core/fit';
 import { act, finish, next, openNote } from '../commands/workflow';
+import { setPriority } from '../commands/papers';
 import { iconOf } from '../core/triage';
 import { collectionQueue, shownQueue, sourcesProblem } from '../outstanding';
 import { collectionChoices, type ShownChoice } from '../core/collection-filter';
@@ -1161,6 +1163,19 @@ function rowMenu(context: Context, row: Row, el: HTMLElement, event: MouseEvent)
 	const menu = new Menu();
 	if (!paperMenu(menu, context, row)) return;
 	event.preventDefault();
+
+	// The one thing a row offers that its note in the file explorer doesn't:
+	// where it sits in the queue.
+	const task = rowTask(row, workflowOf(context.settings));
+	if (task && canPrioritise(task)) {
+		const first = row.kind === 'note' && row.note.priority;
+		menu.addItem((item) =>
+			item
+				.setTitle(first ? 'Move back into order' : 'Move to the top')
+				.setIcon(first ? 'arrow-down' : 'arrow-up')
+				.onClick(() => attempt(setPriority(context, row, !first), 'priority')),
+		);
+	}
 
 	// The context-menu key raises this event too, and arrives with no pointer to
 	// anchor to. Without this the menu would open in the corner of the screen

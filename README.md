@@ -330,6 +330,14 @@ before a new paper, and triage last. A paper you read yesterday fades from
 memory quickly, while one you haven't opened yet will triage just as well in
 March.
 
+To read or write about one paper before the rest, right-click it and choose
+**Move to the top**. It goes to the top of its section, in Read, Write claim
+or Write assessment, and **Next** offers it first within that section. A paper
+without a note gets one at that moment, because the note is where its place
+is kept. That also means the place stays when you switch collections, and
+syncs with your notes. The paper goes back into the order of arrival with
+**Move back into order**, or by itself with the next step you take on it.
+
 The filter button shows one collection at a time, like the one for a chapter,
 with the collections inside it. You can pick any collection in the libraries
 under **Papers from**, even one that isn't a source itself. While it's on, a
@@ -593,6 +601,10 @@ decided about it:
 | `reading-until` | for a deferral, the date it comes back |
 | `reading-after` | for a deferral, the Zotero key of the paper it's waiting for |
 
+**Move to the top** writes one more property, `reading-priority: true`, and
+every decision and tick takes it off again. If a note already has a
+`reading-priority` property with another value, Paper Trail leaves it alone.
+
 `reading` and `reading-progress` are kept apart on purpose. One is what you
 think of the paper, and the other is how far you've got with it. That's why
 dropping a paper you had already summarised doesn't undo the summary, and why
@@ -804,10 +816,11 @@ doesn't send anything anywhere.
 ### 13.4 Files it writes
 
 - **Paper notes:** One per paper, in the papers folder, created when you make a
-  decision about a paper, or when you pick a paper that has no note with **Add
-  paper from Zotero**. In an existing note, Paper Trail only writes the
-  fields from [What a decision writes](#91-what-a-decision-writes), the fields
-  that come from Zotero (`title`, `aliases`, `authors`, `year`, `citekey`,
+  decision about a paper, when you pick a paper that has no note with **Add
+  paper from Zotero**, or when you move one to the top of its section. In an
+  existing note, Paper Trail only writes the fields from
+  [What a decision writes](#91-what-a-decision-writes) and `reading-priority`,
+  the fields that come from Zotero (`title`, `aliases`, `authors`, `year`, `citekey`,
   `zotero` and the item key property), the status tag if you set one, the
   region between `<!--paper-trail-->` and `<!--/paper-trail-->`, and the Claim
   and Assessment headings once a paper needs them.

@@ -20,6 +20,7 @@ import {
 	parked,
 	returnsTo,
 	rowsByStage,
+	canPrioritise,
 	startsShut,
 	rowTask,
 	rowTitle,
@@ -56,6 +57,7 @@ const paper = (over: Partial<NoteState> = {}): NoteState => ({
 	reason: null,
 	until: null,
 	after: null,
+	priority: false,
 	due: false,
 	decided: null,
 	...over,
@@ -71,6 +73,7 @@ const note = (over: Partial<NoteState> = {}): NoteState => ({
 	reason: null,
 	until: null,
 	after: null,
+	priority: false,
 	due: false,
 	decided: null,
 	...over,
@@ -365,6 +368,28 @@ describe('rowsByStage', () => {
 			source,
 		);
 		expect(rows.get('triage')?.map(rowTitle)).toEqual(['mine, earlier', 'mine, later', 'lab, oldest', 'lab note', 'no source']);
+	});
+
+	it('puts the papers you moved to the top first, then by arrival', () => {
+		const rows = rowsByStage(
+			[
+				paper({ path: 'a.md', key: 'A', title: 'old', created: 1, state: { reading: 'queued', progress: null } }),
+				paper({ path: 'b.md', key: 'B', title: 'new, first', created: 3, priority: true, state: { reading: 'queued', progress: null } }),
+				paper({ path: 'c.md', key: 'C', title: 'newer, first', created: 4, priority: true, state: { reading: 'queued', progress: null } }),
+			],
+			[{ ...item('D', 'older pending'), added: '1970-01-01', triage: false }],
+			wf(true),
+		);
+		expect(rows.get('reading')?.map(rowTitle)).toEqual(['new, first', 'newer, first', 'older pending', 'old']);
+	});
+
+	it('leaves Triage in the order of its sources, priority or not', () => {
+		const rows = rowsByStage(
+			[paper({ key: 'A', title: 'first', created: 1 }), paper({ path: 'b.md', key: 'B', title: 'second', created: 2, priority: true })],
+			[],
+			wf(true),
+		);
+		expect(rows.get('triage')?.map(rowTitle)).toEqual(['first', 'second']);
 	});
 
 	it('orders every other section by arrival alone', () => {
@@ -1564,5 +1589,11 @@ describe('startsShut', () => {
 	it('never folds another stage', () => {
 		const rows = new Map<Task, Row[]>([['triage', [row('A')]], ['reading', [row('B')]], ['claim', [row('C')]]]);
 		expect(['reading', 'claim', 'assessment'].map((task) => startsShut(task as Task, rows))).toEqual([false, false, false]);
+	});
+});
+
+describe('canPrioritise', () => {
+	it('offers the top in every section but Triage', () => {
+		expect((['triage', 'reading', 'claim', 'assessment'] as const).map(canPrioritise)).toEqual([false, true, true, true]);
 	});
 });

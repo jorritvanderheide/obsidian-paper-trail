@@ -163,6 +163,37 @@ export function deferralOf(frontmatter: Record<string, unknown> | undefined): { 
 	return { until: until !== null && ISO_DATE.test(until) ? until : null, after: text(AFTER_KEY) };
 }
 
+/**
+ * The frontmatter key that puts a paper at the top of its section, written and
+ * read only here. `true` or absent: a ranking would be work to keep up and
+ * would stop meaning anything as papers come and go, and "this one first" is
+ * the wish it answers.
+ */
+const PRIORITY_KEY = 'reading-priority';
+
+/** Whether a note's paper was moved to the top of its section. */
+export function priorityOf(frontmatter: Record<string, unknown> | undefined): boolean {
+	return frontmatter?.[PRIORITY_KEY] === true;
+}
+
+/**
+ * Move a paper to the top of its section, or back into the order of arrival.
+ * Writes only the one key; it isn't a decision about the paper.
+ *
+ * Only ever takes off its own `true`. The key is new in 2.6.0, and a note may
+ * already have a property by that name that somebody else wrote, which is
+ * theirs, so anything else under it is left as it is.
+ */
+export function applyPriority(frontmatter: Record<string, unknown>, first: boolean): void {
+	if (first) frontmatter[PRIORITY_KEY] = true;
+	else clearPriority(frontmatter);
+	sortKeys(frontmatter);
+}
+
+function clearPriority(frontmatter: Record<string, unknown>): void {
+	if (frontmatter[PRIORITY_KEY] === true) delete frontmatter[PRIORITY_KEY];
+}
+
 /** The frontmatter keys that record a decision, written and read only here. */
 const DATE_KEY = 'reading-date';
 const TRIAGED_KEY = 'triaged-date';
@@ -830,6 +861,11 @@ export function applyTriage(
 		if (deferred && value) frontmatter[key] = value;
 		else delete frontmatter[key];
 	}
+
+	// A priority is for the step the paper was on. Every decision and every
+	// tick moves it on, so the next step starts in the order of arrival, and a
+	// paper deferred or dropped doesn't come back at the top months later.
+	clearPriority(frontmatter);
 
 	sortKeys(frontmatter);
 }

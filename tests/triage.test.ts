@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+	applyPriority,
 	applyStatusTag,
 	applyTriage,
+	priorityOf,
 	arrivalReading,
 	asks,
 	choices,
@@ -47,6 +49,45 @@ const untriaged = () => ({
 	citekey: 'vanderlindMendingQuietArchive2026',
 	reading: 'untriaged',
 	tags: ['topic/heat-pumps'],
+});
+
+describe('priority', () => {
+	it('moves a paper to the top, and back into order, with one key', () => {
+		const frontmatter: Record<string, unknown> = { reading: 'queued' };
+		applyPriority(frontmatter, true);
+		expect(frontmatter).toEqual({ reading: 'queued', 'reading-priority': true });
+		expect(priorityOf(frontmatter)).toBe(true);
+		applyPriority(frontmatter, false);
+		expect(frontmatter).toEqual({ reading: 'queued' });
+		expect(priorityOf(frontmatter)).toBe(false);
+	});
+
+	it('reads only true as a priority, not a hand-typed word', () => {
+		expect(priorityOf({ 'reading-priority': 'yes' })).toBe(false);
+		expect(priorityOf(undefined)).toBe(false);
+	});
+
+	// A property of that name that somebody else wrote is theirs.
+	it('never takes off a value it did not write', () => {
+		const frontmatter: Record<string, unknown> = { reading: 'queued', 'reading-priority': 'high' };
+		applyPriority(frontmatter, false);
+		applyTriage(frontmatter, { reading: 'queued', reason: null, progress: 'read' }, '2026-12-15');
+		expect(frontmatter['reading-priority']).toBe('high');
+	});
+
+	// The next step starts in the order of arrival, and a deferral doesn't come
+	// back at the top months later.
+	it('is taken off by every decision and every tick', () => {
+		for (const triage of [
+			{ reading: 'queued', reason: null, progress: 'read' },
+			{ reading: 'deferred', reason: 'later', until: '2027-01-01' },
+			{ reading: 'dropped', reason: 'off topic' },
+		] as const) {
+			const frontmatter: Record<string, unknown> = { reading: 'queued', 'reading-priority': true };
+			applyTriage(frontmatter, triage, '2026-12-15');
+			expect(frontmatter['reading-priority']).toBeUndefined();
+		}
+	});
 });
 
 describe('applyTriage', () => {
