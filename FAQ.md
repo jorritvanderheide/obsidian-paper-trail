@@ -87,7 +87,7 @@ The list under **Papers from** is empty, so no papers come in from Zotero.
 Papers that already have a note still work. Add your library, or a collection
 in it, in Paper Trail's settings.
 
-### "… isn't a paper's note, because it has no zotero-key property"
+### "… isn't a paper's note, because it has no zotero-key property."
 
 Paper Trail recognises a paper by one property, which holds the Zotero item
 key. A note without it isn't a paper, wherever it is in your
