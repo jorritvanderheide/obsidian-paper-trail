@@ -236,8 +236,17 @@
 	gap: var(--size-4-4);
 }
 
+/*
+ * Out of sight in Obsidian's own menus, where the state sits apart in grey, and
+ * still read out by a screen reader so the two don't run together.
+ */
 .paper-trail-menu-sep {
-	display: none;
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 .paper-trail-menu-state {
@@ -514,17 +523,6 @@
 }
 
 /*
- * The same pill, at the top of a rendered paper.
- *
- * It is the one that shows up in a hover preview, because a preview renders the
- * file afresh and cannot see anything the pane it came from added. Chrome
- * cannot travel; a post-processor's output can.
- *
- * Set in the interface's own type rather than the note's, because it is not
- * part of what you wrote. The frontmatter is still the record and this still
- * only reads it.
- */
-/*
  * The trail in a badge is the one its row has, at its own width: a badge isn't
  * a column of rows to line up with.
  */
@@ -540,6 +538,17 @@
 	color: var(--text-faint);
 }
 
+/*
+ * The same pill, at the top of a rendered paper.
+ *
+ * It is the one that shows up in a hover preview, because a preview renders the
+ * file afresh and cannot see anything the pane it came from added. Chrome
+ * cannot travel; a post-processor's output can.
+ *
+ * Set in the interface's own type rather than the note's, because it is not
+ * part of what you wrote. The frontmatter is still the record and this still
+ * only reads it.
+ */
 .paper-trail-note-status {
 	display: inline-flex;
 	align-items: center;

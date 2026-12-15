@@ -955,7 +955,19 @@ export function trailOf(row: Row, task: Task, workflow: Workflow): TrailStep[] |
  */
 export function placeWord(state: State, due: boolean, workflow: Workflow): string {
 	const task = due ? returnsTo(state.progress, workflow) : taskFor(state, workflow);
-	return task === null ? label(state) : TASKS[task].label;
+	return task === null ? restingWord(state) : TASKS[task].label;
+}
+
+/**
+ * How a paper ended, for the badge: the stored word, except "Read".
+ *
+ * A paper filed as read, in a vault that writes no passes, would otherwise wear
+ * the name of the section for papers still to read, with the same book on it.
+ * "Finished" says it's done. Its tag stays `read`, which is the record.
+ */
+function restingWord(state: State): string {
+	const word = label(state);
+	return word === 'Read' ? 'Finished' : word;
 }
 
 /** What a paper's badge draws: its place, the mark for it, and the trail its row has. */
@@ -971,7 +983,7 @@ export interface Badge {
 export function badgeOf(note: NoteState, workflow: Workflow): Badge {
 	const task = taskOf(note, workflow);
 	const word = placeWord(note.state, note.due, workflow);
-	if (task === null) return { word, icon: iconOf(note.state), trail: null, returned: false };
+	if (task === null) return { word, icon: word === 'Finished' ? 'check' : iconOf(note.state), trail: null, returned: false };
 	return {
 		word,
 		icon: note.due ? iconOf(note.state) : TASKS[task].stageIcon,

@@ -1436,7 +1436,7 @@ describe('placeWord', () => {
 	it('says how a paper ended once nothing is left', () => {
 		expect(at('queued', 'summarised')).toBe('Summarised');
 		expect(at('promoted', 'assessed')).toBe('Assessed');
-		expect(at('queued', 'read', false, { triage: false, passes: 'none' })).toBe('Read');
+		expect(at('queued', 'read', false, { triage: false, passes: 'none' })).toBe('Finished');
 		expect(at('deferred', null)).toBe('Deferred');
 		expect(at('dropped', 'read')).toBe('Dropped');
 	});
@@ -1472,6 +1472,12 @@ describe('badgeOf', () => {
 	it('draws a filed paper with its outcome and no trail', () => {
 		const state: State = { reading: 'queued', progress: 'summarised' };
 		expect(badgeOf(paper({ state }), FULL)).toEqual({ word: 'Summarised', icon: iconOf(state), trail: null, returned: false });
+	});
+
+	it('draws a paper filed as read with a check, so it never looks like the Read section', () => {
+		const badge = badgeOf(paper({ state: { reading: 'queued', progress: 'read' } }), { triage: false, passes: 'none' });
+		expect(badge).toMatchObject({ word: 'Finished', icon: 'check', trail: null });
+		expect(badge.icon).not.toBe(TASKS.reading.stageIcon);
 	});
 
 	it('draws a deferral that has come back with the clock, in its section', () => {

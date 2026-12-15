@@ -299,8 +299,8 @@ decide something new: read it, defer it again, or drop it.
 
 Clicking a row takes you to the work itself: Zotero for a reading, the heading
 for a claim or an assessment, the triage dialog, or the paper's note from
-Deferred or Filed. In the four stages, the icon at the end of each row does the same, and it's
-there so you know beforehand where a click will take you. It's faint until you
+Deferred or Filed. In the four stages, the icon at the end of each row does
+the same, and it's there so you know beforehand where a click will take you. It's faint until you
 hover over the row, and then the tick for finishing the step shows up beside
 it. The row of the note you're in is highlighted. Clicking it never moves your
 cursor away from what you're writing, but its icon still takes you back to the
@@ -387,9 +387,10 @@ never written to the file.
 A paper that doesn't need anything from you opens in reading view instead of
 the editor. It switches the moment you tick off its last pass, defer it or drop
 it, and goes back to the editor when you put it back on the list. Its title bar
-has a refresh button, the paper's next step, and its reading status, which
-opens the status chooser when you click it. On a deferred or dropped paper,
-hover over the status to see the reason you gave.
+has a refresh button, the paper's next step, and the badge that says where the
+paper is, which opens the status chooser when you click it. In reading view the
+badge sits under the paper's title instead. Hover over it for the status
+itself, and on a deferred or dropped paper, the reason you gave.
 
 ### 7.2 Annotations
 

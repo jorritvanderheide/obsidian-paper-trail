@@ -15,11 +15,11 @@
 // this is.
 //
 // Wiring only. What the states are and what each one means is core's.
-import { MarkdownRenderChild, setIcon, type MarkdownPostProcessor, type TFile } from 'obsidian';
+import { MarkdownRenderChild, debounce, setIcon, type MarkdownPostProcessor, type TFile } from 'obsidian';
 import type { Workflow } from '../core/triage';
 import { workflowOf } from '../core/settings';
 import { badgeOf, statusWords, trailWords, type NoteState } from '../core/stages';
-import { paperNote } from '../outstanding';
+import { noteOf, paperNote } from '../outstanding';
 import { setReading } from '../commands/reading';
 import type { Context } from '../context';
 import { attempt } from './notify';
@@ -54,13 +54,15 @@ export function fillPill(el: HTMLElement, note: NoteState, workflow: Workflow): 
  * been formed. A value no version of this plugin wrote reads as nothing at all,
  * rather than being shown as a seventh state.
  */
-function readingAt(context: Context, path: string): { file: TFile; note: NoteState } | null {
+function readingAt(context: Context, path: string, due = false): { file: TFile; note: NoteState } | null {
 	const file = context.app.vault.getFileByPath(path);
 	if (!file) return null;
 
-	// Through `paperNote`, so a deferral that has come back says where it's
-	// back in, as the title bar's badge does.
-	const note = paperNote(context, file);
+	// Through `paperNote` only for drawing, so a deferral that has come back
+	// says where it's back in, as the title bar's badge does. That can read the
+	// whole vault, and the processor asks this once for every block of the
+	// note, where all it needs to know is whether the note is a paper.
+	const note = due ? paperNote(context, file) : noteOf(context, file);
 	return note.isPaper ? { file, note } : null;
 }
 
@@ -120,14 +122,22 @@ class NoteStatus extends MarkdownRenderChild {
 
 		this.draw();
 		// A decision taken anywhere else reaches it: the queue, the title bar, the
-		// palette, or a sync pulling one in from another machine.
+		// palette, or a sync pulling one in from another machine. A deferral that
+		// waits on another paper also listens to the rest of the vault, since
+		// reading that paper is what brings this one back. Coalesced, because a
+		// sync changes many files at once.
+		const again = debounce(() => this.draw(), 300, true);
 		this.registerEvent(
 			this.context.app.metadataCache.on('changed', (file) => {
 				if (file.path === this.path) this.draw();
+				else if (this.waits) again();
 			}),
 		);
 		return true;
 	}
+
+	/** Whether this paper is a deferral waiting on another one, as of the last draw. */
+	private waits = false;
 
 	onunload(): void {
 		this.pill?.remove();
@@ -137,8 +147,9 @@ class NoteStatus extends MarkdownRenderChild {
 		const pill = this.pill;
 		if (!pill) return;
 
-		const found = readingAt(this.context, this.path);
+		const found = readingAt(this.context, this.path, true);
 		pill.toggle(found !== null);
+		this.waits = found !== null && found.note.state.reading === 'deferred' && found.note.after !== null;
 		if (found) fillPill(pill, found.note, workflowOf(this.context.settings));
 	}
 }
