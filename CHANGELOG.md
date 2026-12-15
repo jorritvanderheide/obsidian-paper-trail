@@ -3,7 +3,7 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.6.0
 
 - Triage starts folded, in the pane and in a queue block, with its count
   showing, so the papers you're reading and writing about get the room. Click
