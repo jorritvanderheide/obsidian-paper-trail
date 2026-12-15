@@ -105,6 +105,20 @@ const ORDER: readonly Task[] = ['triage', 'reading', 'claim', 'assessment'];
 export const NEXT_ORDER: readonly Task[] = ['claim', 'assessment', 'reading', 'triage'];
 
 /**
+ * Whether a stage starts folded when the pane opens, until you open it.
+ *
+ * Triage, unless it is the only stage with papers in it. It is the work that
+ * keeps longest, which is why Next offers it last, and often the biggest
+ * pile, so drawn open it would take rows from the work that goes stale. It
+ * still shows its count. Open when it is all there is, because a new queue
+ * whose sources go to Triage first would otherwise be one folded line.
+ */
+export function startsShut(task: Task, rows: ReadonlyMap<Task, readonly Row[]>): boolean {
+	if (task !== 'triage') return false;
+	return [...rows].some(([other, list]) => other !== 'triage' && list.length > 0);
+}
+
+/**
  * Everything one task is: the section it heads in the queue, and the work it
  * is asking for.
  *

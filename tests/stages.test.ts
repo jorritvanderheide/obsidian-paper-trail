@@ -20,6 +20,7 @@ import {
 	parked,
 	returnsTo,
 	rowsByStage,
+	startsShut,
 	rowTask,
 	rowTitle,
 	RESTING,
@@ -1542,5 +1543,26 @@ describe('badgeOf', () => {
 				{ pass: 'claim', at: 'now' },
 			],
 		});
+	});
+});
+
+describe('startsShut', () => {
+	const row = (key: string): Row => ({ kind: 'pending', item: { key, title: key, abstract: null, venue: null, year: null, added: '', triage: true } });
+
+	it('folds Triage when another stage has papers waiting', () => {
+		const rows = new Map<Task, Row[]>([['triage', [row('A')]], ['reading', [row('B')]]]);
+		expect(startsShut('triage', rows)).toBe(true);
+	});
+
+	// A new queue whose sources go to Triage first would otherwise be one
+	// folded line with nothing else.
+	it('leaves Triage open when it is all there is', () => {
+		const rows = new Map<Task, Row[]>([['triage', [row('A')]], ['reading', []], ['claim', []]]);
+		expect(startsShut('triage', rows)).toBe(false);
+	});
+
+	it('never folds another stage', () => {
+		const rows = new Map<Task, Row[]>([['triage', [row('A')]], ['reading', [row('B')]], ['claim', [row('C')]]]);
+		expect(['reading', 'claim', 'assessment'].map((task) => startsShut(task as Task, rows))).toEqual([false, false, false]);
 	});
 });

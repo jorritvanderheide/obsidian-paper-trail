@@ -20,6 +20,7 @@ import {
 	matchesQuery,
 	rowTask,
 	rowTitle,
+	startsShut,
 	type NoteState,
 	RESTING,
 	rowClick,
@@ -149,7 +150,7 @@ export function renderQueue(root: HTMLElement, context: Context): void {
 	const open: { task: Task; rows: Row[]; children: HTMLElement; groups: SourceGroup[] | null }[] = [];
 	for (const definition of visible) {
 		const rows = buckets.get(definition.task) ?? [];
-		const children = section(tree, context, definition, rows, searching);
+		const children = section(tree, context, definition, rows, all, searching);
 		const groups = definition.task === 'triage' ? bySource(rows, source) : null;
 		if (children) open.push({ task: definition.task, rows, children, groups });
 	}
@@ -259,7 +260,7 @@ function toolbar(
 	// Not during a search, which opens every section that has a match.
 	const foldable = visible.filter(({ task }) => (buckets.get(task) ?? []).length > 0);
 	if (foldable.length > 0 && !searching) {
-		const anyOpen = foldable.some(({ task }) => !collapsed.has(task));
+		const anyOpen = foldable.some(({ task }) => !isFolded(task, all));
 		iconButton(
 			buttons,
 			anyOpen ? 'chevrons-down-up' : 'chevrons-up-down',
@@ -267,6 +268,7 @@ function toolbar(
 			() => {
 				collapsed.clear();
 				if (anyOpen) for (const { task } of foldable) collapsed.add(task);
+				else for (const { task } of foldable) opened.add(task);
 				renderQueue(paneOf(root), context);
 			},
 			'nav-action-button',
@@ -508,8 +510,27 @@ const expanded = new Set<Task>();
  * stage you collapsed because you are not reading today is not a standing
  * instruction to hide it, and the queue's whole job is saying what is
  * outstanding. It comes back open, and folding it again is one click.
+ *
+ * Triage is the exception, and `startsShut` says when. `opened` holds a stage
+ * you opened that started folded, for as long as the pane stays open.
  */
 const collapsed = new Set<Task>();
+const opened = new Set<Task>();
+
+/** Whether a stage is folded now: by you, or by starting that way. */
+function isFolded(task: Task, rows: ReadonlyMap<Task, readonly Row[]>): boolean {
+	return collapsed.has(task) || (!opened.has(task) && startsShut(task, rows));
+}
+
+/** Fold a stage, or open it, whichever it isn't now. */
+function refold(task: Task, rows: ReadonlyMap<Task, readonly Row[]>): void {
+	if (isFolded(task, rows)) {
+		collapsed.delete(task);
+		opened.add(task);
+	} else {
+		collapsed.add(task);
+	}
+}
 
 /**
  * What the pane is being searched for, or null when the search box is shut.
@@ -730,6 +751,7 @@ function section(
 	context: Context,
 	{ task, stageIcon, label, hint }: TaskDefinition,
 	rows: Row[],
+	all: ReadonlyMap<Task, readonly Row[]>,
 	searching: boolean,
 ): HTMLElement | null {
 	return folder(root, {
@@ -737,13 +759,12 @@ function section(
 		icon: stageIcon,
 		hint,
 		count: rows.length,
-		open: !collapsed.has(task),
+		open: !isFolded(task, all),
 		// A search that finds a paper and leaves it behind a fold has not found it.
 		toggle: searching
 			? undefined
 			: () => {
-					if (collapsed.has(task)) collapsed.delete(task);
-					else collapsed.add(task);
+					refold(task, all);
 					renderQueue(paneOf(root), context);
 				},
 	});
@@ -1197,6 +1218,7 @@ export class QueueView extends ItemView {
 	async onOpen(): Promise<void> {
 		expanded.clear();
 		collapsed.clear();
+		opened.clear();
 		shutSources.clear();
 		showCollection(this.app, null);
 		openWaiting = false;

@@ -263,6 +263,10 @@ there first shows up with its title, venue, year and abstract, and you choose
 one of three answers: drop it (and say why), queue it, or mark it as already
 read.
 
+Triage starts folded when you open the queue, with its count showing, because
+it keeps longest and is often the biggest pile. Click it to open it. When it's
+the only section with papers in it, it starts open.
+
 When the papers in Triage come from more than one source, Triage shows a group
 for each, in the order of **Papers from**. **Next** and the triage dialog go
 through the top group first. Right-click a group to switch it between Triage

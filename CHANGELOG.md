@@ -3,6 +3,13 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- Triage starts folded when you open the queue, with its count showing, so
+  the papers you're reading and writing about get the room. Click it to open
+  it, and it stays open until you close the queue. When Triage is the only
+  section with papers in it, it starts open. **Next** works as before.
+
 ## 2.5.0
 
 - **Add paper from Zotero** is a new command. It lists the papers in your
