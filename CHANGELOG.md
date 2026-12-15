@@ -3,7 +3,7 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.5.0
 
 - **Add paper from Zotero** is a new command. It lists the papers in your
   sources, newest first, and you pick one by name. A paper with no note gets
