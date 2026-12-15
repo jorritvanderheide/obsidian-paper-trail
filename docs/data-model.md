@@ -65,7 +65,8 @@ the next decision.
 ## The status tag
 
 When **Status tag** is set to a namespace, each decision also writes one tag
-under it: the word the pill shows, lower-cased, such as `status/queued` or
+under it: the status's own word, lower-cased (`label` in
+`src/core/triage.ts`), such as `status/queued` or
 `status/summarised`. Changing the namespace takes the old tags off at the next
 decision (`retiredStatusTags` in settings). This is the only tag Paper Trail
 writes. Every other tag on a note belongs to whoever put it there.

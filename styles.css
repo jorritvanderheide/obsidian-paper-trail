@@ -524,6 +524,22 @@
  * part of what you wrote. The frontmatter is still the record and this still
  * only reads it.
  */
+/*
+ * The trail in a badge is the one its row has, at its own width: a badge isn't
+ * a column of rows to line up with.
+ */
+.paper-trail-note-status .paper-trail-trail,
+.view-action.paper-trail-status .paper-trail-trail {
+	width: auto;
+	margin-inline-end: 0;
+	align-self: center;
+}
+
+/* Back from Deferred: the clock is a remark, faint as on the row. */
+.paper-trail-returned .paper-trail-status-icon {
+	color: var(--text-faint);
+}
+
 .paper-trail-note-status {
 	display: inline-flex;
 	align-items: center;

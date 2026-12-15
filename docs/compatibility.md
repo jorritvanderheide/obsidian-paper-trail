@@ -64,10 +64,12 @@ people's vaults, and every later release has to read them.
   and is rewritten the next time a note is opened with Zotero running, which
   is how 1.6.0 added the colours. The block IDs stay, and `syncedPassages` has to read what
   `renderAnnotation` writes.
-- **The status tag** is `<namespace>/<word>`, the pill's word lower-cased
+- **The status tag** is `<namespace>/<word>`, the status's word lower-cased
   (`label` in `src/core/triage.ts`), and it's what Tag Along shows. A paper only
   gets the new word at its next decision, so renaming a word is renaming a
-  value.
+  value. The badge on a note shows the paper's place in the queue instead
+  (`placeWord` in `src/core/stages.ts`), which is how it looks and may change
+  in any release.
 - **The report** is only replaced when it carries
   `paper-trail: excluded-papers`. Changing the marker makes the command refuse
   every report written before.

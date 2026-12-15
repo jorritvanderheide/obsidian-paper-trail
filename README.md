@@ -177,8 +177,10 @@ If you want to work on the plugin, or build something on top of its notes:
   added once a paper needs them.
 - **Prompts that stay out of your note** - The question under an empty heading
   is drawn in the editor and never written to the file.
-- **Reading status in the title bar** - Click it to change the status. On a
-  paper you dropped or deferred, hover over it to see the reason you gave.
+- **Where it is, in the title bar** - The paper's section in the queue, with
+  the trail its row has, or how it ended once it's filed. Hover over it for the
+  status itself, and on a paper you dropped or deferred, the reason you gave.
+  Click it to change the status.
 - **Your own template** - `Paper.md` is yours to edit.
 
 ### 5.4 Citations
@@ -379,7 +381,8 @@ carrying an outline of work that never happened. Under each empty heading, a
 question is shown faintly, and it disappears as soon as you start typing. It's
 never written to the file.
 
-![A paper note with the Promoted status in the title bar, the faint question under the empty Claim heading, and annotations from Zotero below](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/note.png)
+<!-- SCREENSHOT images/note.png: a paper note with Write claim and its trail in the title bar, the faint question under the empty Claim heading, and annotations from Zotero below -->
+![A paper note with Write claim and its trail in the title bar, the faint question under the empty Claim heading, and annotations from Zotero below](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/note.png)
 
 A paper that doesn't need anything from you opens in reading view instead of
 the editor. It switches the moment you tick off its last pass, defer it or drop
@@ -665,7 +668,7 @@ BibTeX is installed. Click the arrow to check again.
 | Setting | Default | |
 | --- | --- | --- |
 | **Item key property** | `zotero-key` | The property that holds the Zotero item key. If you already have literature notes, set it to the property they use and Paper Trail recognises them as they are. If you change it later, notes with the old property aren't recognised anymore. |
-| **Show reading status on papers** | On | Show a paper's status in the title bar while you edit, and at the top of the note in reading view. Click it to change the status. Turn it off if you keep the properties panel open, where you'd see the same word twice. |
+| **Show reading status on papers** | On | Show where a paper is in the queue, in the title bar while you edit and at the top of the note in reading view. Click it to change the status. Turn it off if the properties panel tells you enough. |
 | **Quieter notifications** | Off | Only show failures and warnings. |
 | **Written passes** | Claim and assessment | What comes after reading: both passes, only the claim, or none, which files a paper as soon as you've read it. |
 | **Claim heading**, **Assessment heading** | `Claim`, `Assessment` | The headings the two written passes go under. Only shown for the passes you use. |

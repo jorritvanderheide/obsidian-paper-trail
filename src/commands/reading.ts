@@ -21,7 +21,6 @@ import {
 	arrivalReading,
 	deferredLanding,
 	firstPass,
-	label,
 	landsAt,
 	landing,
 	lookAgain,
@@ -40,7 +39,7 @@ import { prompt, suggest } from '../ui/prompt';
 import { askDeferral, type Waitable } from '../ui/defer-modal';
 import { fileOf, nextTriage, paperNote, queue } from '../outstanding';
 import { refreshLibrary } from '../library';
-import { taskFor, unread, withHeading, type Row } from '../core/stages';
+import { placeWord, taskFor, unread, withHeading, type Row } from '../core/stages';
 import type { Context } from '../context';
 import { today } from '../today';
 
@@ -151,7 +150,7 @@ export interface Offer {
  * decision. Shared by the chooser and a queue row's menu, so the two offer the
  * same things. Which lines, and in what words, is `choices`'s to say.
  */
-export function offersFor(context: Context, target: TriageTarget): { now: State; offers: Offer[] } {
+export function offersFor(context: Context, target: TriageTarget): { now: State; due: boolean; offers: Offer[] } {
 	// Where the paper is now. A paper with no note is wherever the queue shows
 	// it, which is what putting it where it came from meant: Triage from a
 	// source that triages, Reading from one that does not.
@@ -161,7 +160,7 @@ export function offersFor(context: Context, target: TriageTarget): { now: State;
 	// "not yet", though the word on it would not change.
 	const due = note?.due ?? false;
 	const offers = choices(now, workflowOf(context.settings), due).map((choice) => ({ choice, lands: landsAt(now, choice) }));
-	return { now, offers };
+	return { now, due, offers };
 }
 
 /** Write a judgement someone picked, and say where it left the paper. */
@@ -181,14 +180,15 @@ export async function takeOffer(context: Context, target: TriageTarget, name: st
  * up, which is the thing you cannot know from the word alone.
  */
 export async function chooseReading(context: Context, target: TriageTarget, name: string): Promise<void> {
-	const { now, offers } = offersFor(context, target);
+	const { now, due, offers } = offersFor(context, target);
 	const offer = await suggest(
 		context.app,
 		offers,
 		(entry) => entry.choice.label,
 		// Where it is now goes in the title, because it is no longer in the list:
-		// the line that would have said so was the one line that did nothing.
-		`Reading status of ${name} · ${label(now)}`,
+		// the line that would have said so was the one line that did nothing. In
+		// the badge's words, so the two say the same thing.
+		`Reading status of ${name} · ${placeWord(now, due, workflowOf(context.settings))}`,
 		(entry) => landing(entry.lands, workflowOf(context.settings)),
 		(entry) => entry.choice.icon,
 	);

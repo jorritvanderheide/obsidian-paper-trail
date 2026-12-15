@@ -24,6 +24,11 @@ breaking is in [Compatibility](docs/compatibility.md).
   Filed to see whether you read, summarised, assessed or dropped the paper.
 - Titles in the queue are a little shorter again, to make room for the trail
   and the icon at the end of each row.
+- The badge on a paper says where it is in the queue, in the queue's words,
+  with the same trail its row has: Read, Write claim, Write assessment. Before,
+  it said "Queued" on a paper in Read and "Read" on one waiting for its claim.
+  Once a paper is filed, it says how it ended, like Summarised. Hover over it
+  for the status itself. Status tags don't change.
 - The right-click menu says what each line does first, like "Come back to it
   later…", and the status it leads to after it, in grey. Before, a line on a
   paper you hadn't read started with the status, like "Deferred: come back to

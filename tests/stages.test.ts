@@ -34,6 +34,8 @@ import {
 	TASKS,
 	trailOf,
 	trailWords,
+	placeWord,
+	badgeOf,
 	visibleStages,
 	withHeading,
 	writtenUnder,
@@ -1416,5 +1418,64 @@ describe('trailWords', () => {
 
 	it('says when the step is the last one', () => {
 		expect(trailWords([{ pass: 'reading', at: 'now' }])).toBe('Now: Read. This is the last step.');
+	});
+});
+
+describe('placeWord', () => {
+	const at = (reading: Reading, progress: Progress | null, due = false, workflow: Workflow = FULL) =>
+		placeWord({ reading, progress }, due, workflow);
+
+	it('names the section a paper waits in', () => {
+		expect(at('untriaged', null)).toBe('Triage');
+		expect(at('queued', null)).toBe('Read');
+		expect(at('queued', 'read')).toBe('Write claim');
+		expect(at('promoted', 'read')).toBe('Write claim');
+		expect(at('promoted', 'summarised')).toBe('Write assessment');
+	});
+
+	it('says how a paper ended once nothing is left', () => {
+		expect(at('queued', 'summarised')).toBe('Summarised');
+		expect(at('promoted', 'assessed')).toBe('Assessed');
+		expect(at('queued', 'read', false, { triage: false, passes: 'none' })).toBe('Read');
+		expect(at('deferred', null)).toBe('Deferred');
+		expect(at('dropped', 'read')).toBe('Dropped');
+	});
+
+	it('puts a deferral that has come back in the section it came back to', () => {
+		expect(at('deferred', null, true)).toBe('Read');
+		expect(at('deferred', 'read', true)).toBe('Write claim');
+	});
+
+	it('never says the stored word for a paper in a section', () => {
+		expect(at('queued', null)).not.toBe(label({ reading: 'queued', progress: null }));
+	});
+});
+
+describe('badgeOf', () => {
+	it('draws a waiting paper with its section, its mark and its row\'s trail', () => {
+		const badge = badgeOf(paper({ state: { reading: 'queued', progress: 'read' } }), FULL);
+		expect(badge).toEqual({
+			word: 'Write claim',
+			icon: TASKS.claim.stageIcon,
+			trail: [
+				{ pass: 'reading', at: 'done' },
+				{ pass: 'claim', at: 'now' },
+			],
+			returned: false,
+		});
+	});
+
+	it('draws a paper in Triage without a trail', () => {
+		expect(badgeOf(paper(), FULL)).toMatchObject({ word: 'Triage', icon: TASKS.triage.stageIcon, trail: null });
+	});
+
+	it('draws a filed paper with its outcome and no trail', () => {
+		const state: State = { reading: 'queued', progress: 'summarised' };
+		expect(badgeOf(paper({ state }), FULL)).toEqual({ word: 'Summarised', icon: iconOf(state), trail: null, returned: false });
+	});
+
+	it('draws a deferral that has come back with the clock, in its section', () => {
+		const state: State = { reading: 'deferred', progress: 'read' };
+		expect(badgeOf(paper({ state, due: true }), FULL)).toMatchObject({ word: 'Write claim', icon: iconOf(state), returned: true });
 	});
 });

@@ -367,7 +367,7 @@ export class SettingsTab extends PluginSettingTab {
 					{
 						name: 'Show reading status on papers',
 						desc:
-							"Show a paper's status in the title bar while you edit, and at the top of the note in reading view. Click it to change the status. Turn it off if you keep the properties panel open, where you'd see the same word twice.",
+							"Show where a paper is in the queue, in the title bar while you edit and at the top of the note in reading view. Click it to change the status. Turn it off if the properties panel tells you enough.",
 						control: { type: 'toggle', key: 'statusPill' },
 					},
 					{

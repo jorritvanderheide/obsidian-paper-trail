@@ -16,27 +16,35 @@
 //
 // Wiring only. What the states are and what each one means is core's.
 import { MarkdownRenderChild, setIcon, type MarkdownPostProcessor, type TFile } from 'obsidian';
-import { iconOf, label, type Workflow } from '../core/triage';
+import type { Workflow } from '../core/triage';
 import { workflowOf } from '../core/settings';
-import { statusWords, type NoteState } from '../core/stages';
-import { noteOf } from '../outstanding';
+import { badgeOf, statusWords, trailWords, type NoteState } from '../core/stages';
+import { paperNote } from '../outstanding';
 import { setReading } from '../commands/reading';
 import type { Context } from '../context';
 import { attempt } from './notify';
 
 /**
- * Put the state's mark and word in an element, and what it means in its
- * tooltip.
+ * Put the paper's place in an element: the section's mark, the trail its row
+ * has, and the section's name, or how it ended once it's filed. The stored
+ * word and what it means go in the tooltip.
  *
  * Shared with the title bar so the two surfaces cannot come to say the same
  * state differently. It empties and refills rather than rebuilding, so a click
  * handler on the element itself survives a redraw.
  */
 export function fillPill(el: HTMLElement, note: NoteState, workflow: Workflow): void {
+	const badge = badgeOf(note, workflow);
 	el.empty();
-	setIcon(el.createSpan({ cls: 'paper-trail-status-icon' }), iconOf(note.state));
-	el.createSpan({ cls: 'paper-trail-status-word', text: label(note.state) });
-	el.setAttribute('aria-label', statusWords(note, workflow));
+	el.toggleClass('paper-trail-returned', badge.returned);
+	setIcon(el.createSpan({ cls: 'paper-trail-status-icon' }), badge.icon);
+	if (badge.trail) {
+		const trail = el.createSpan({ cls: 'paper-trail-trail' });
+		for (const step of badge.trail) trail.createSpan({ cls: `paper-trail-step is-${step.at}` });
+	}
+	el.createSpan({ cls: 'paper-trail-status-word', text: badge.word });
+	const where = badge.trail ? ` ${trailWords(badge.trail)}` : '';
+	el.setAttribute('aria-label', `${statusWords(note, workflow)}${where}`);
 }
 
 /**
@@ -50,7 +58,9 @@ function readingAt(context: Context, path: string): { file: TFile; note: NoteSta
 	const file = context.app.vault.getFileByPath(path);
 	if (!file) return null;
 
-	const note = noteOf(context, file);
+	// Through `paperNote`, so a deferral that has come back says where it's
+	// back in, as the title bar's badge does.
+	const note = paperNote(context, file);
 	return note.isPaper ? { file, note } : null;
 }
 

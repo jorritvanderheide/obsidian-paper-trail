@@ -940,6 +940,46 @@ export function trailOf(row: Row, task: Task, workflow: Workflow): TrailStep[] |
 	return passes.map((pass, index) => ({ pass, at: index < now ? 'done' : index === now ? 'now' : 'left' }));
 }
 
+/**
+ * Where a paper is, in the queue's words: the section it's in while it waits
+ * on something, and how it ended once it doesn't.
+ *
+ * The badge on a note and the chooser's title say this. It isn't the status
+ * tag, which is `label` and stays the stored word. The two used to be one, and
+ * the badge then said "Queued" on a paper in Read and "Read" on one in Write
+ * claim. Renaming the tag would rename a value in people's vaults, so the badge
+ * stopped using it and the tooltip keeps the stored word.
+ *
+ * A deferral that has come back is in the section it came back to, as its row
+ * is, though its note still says deferred.
+ */
+export function placeWord(state: State, due: boolean, workflow: Workflow): string {
+	const task = due ? returnsTo(state.progress, workflow) : taskFor(state, workflow);
+	return task === null ? label(state) : TASKS[task].label;
+}
+
+/** What a paper's badge draws: its place, the mark for it, and the trail its row has. */
+export interface Badge {
+	word: string;
+	icon: string;
+	trail: TrailStep[] | null;
+	/** Back from Deferred, which its mark says, faintly, as its row's does. */
+	returned: boolean;
+}
+
+/** A paper's badge, from its note. */
+export function badgeOf(note: NoteState, workflow: Workflow): Badge {
+	const task = taskOf(note, workflow);
+	const word = placeWord(note.state, note.due, workflow);
+	if (task === null) return { word, icon: iconOf(note.state), trail: null, returned: false };
+	return {
+		word,
+		icon: note.due ? iconOf(note.state) : TASKS[task].stageIcon,
+		trail: trailOf({ kind: 'note', note }, task, workflow),
+		returned: note.due,
+	};
+}
+
 /** A trail in words, for its tooltip and for a screen reader. */
 export function trailWords(trail: TrailStep[]): string {
 	const names = (at: TrailStep['at']) =>
