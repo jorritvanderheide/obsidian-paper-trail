@@ -28,7 +28,7 @@ breaking is in [Compatibility](docs/compatibility.md).
   like Read, Write claim or Write assessment, and with the trail its row has. Before,
   it said "Queued" on a paper in Read and "Read" on one waiting for its claim.
   Once a paper is filed, it says how it ended, like Summarised, or Finished
-  for a paper you read where no claim is written. Hover over it for the status
+  reading for a paper you read where no claim is written. Hover over it for the status
   itself. Status tags don't change.
 - **Next** says "Next:" and the paper's title when it opens a paper in Zotero.
   Before, it started with the section's name.
