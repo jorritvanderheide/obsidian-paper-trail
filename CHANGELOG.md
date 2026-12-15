@@ -3,7 +3,7 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.4.0
 
 - The badge on a paper is shorter, because it has no icon anymore. It says
   where the paper is, like Write claim, with the trail while the paper is in
