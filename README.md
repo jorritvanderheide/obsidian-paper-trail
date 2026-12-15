@@ -261,6 +261,12 @@ there first shows up with its title, venue, year and abstract, and you choose
 one of three answers: drop it (and say why), queue it, or mark it as already
 read.
 
+When the papers in Triage come from more than one source, Triage shows a group
+for each, in the order of **Papers from**. **Next** and the triage dialog go
+through the top group first. Right-click a group to switch it between Triage
+first and Straight to Read, or to stop taking papers from there. Either way,
+papers you've already decided on stay where they are.
+
 ![The triage dialog for How to Read a Paper, with its venue, year and abstract, and the answers Drop, Queue and Already read](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/triage.png)
 
 You can also switch off **Claim** and **Assessment**, under **Written passes**.

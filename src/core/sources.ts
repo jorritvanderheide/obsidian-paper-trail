@@ -45,6 +45,8 @@ export interface Placed {
 	/** What its note holds under the item key property, which is how the vault knows it. */
 	ref: string;
 	triage: boolean;
+	/** Where its source is under Papers from, counting from 0 at the top. */
+	source: number;
 	/**
 	 * The same paper in other libraries the sources read, which it stands for.
 	 * A note for any of them is a note for this paper.
@@ -64,6 +66,11 @@ function sameWork(item: ApiItem): string[] {
 	const key = item.data.citationKey?.trim();
 	const title = item.data.title?.trim().toLowerCase();
 	return [...(doi ? [`doi:${doi}`] : []), ...(key && title ? [`key:${key}|${title}`] : [])];
+}
+
+/** The sources, with the one at `index` sending its new papers to Triage first or not. */
+export function withTriage(sources: Source[], index: number, triage: boolean): Source[] {
+	return sources.map((source, n) => (n === index ? { ...source, triage } : source));
 }
 
 /** Whether two sources name the same place, whatever each says about triage. */
@@ -94,7 +101,7 @@ function scopeOf(source: Source, collections: ApiCollection[], subcollections: b
  */
 export function place(contents: Contents[], sources: Source[], subcollections: boolean): Placed[] {
 	const placed = new Map<string, Placed>();
-	for (const source of sources) {
+	for (const [index, source] of sources.entries()) {
 		const library = contents.find((entry) => entry.group === source.group);
 		if (!library) continue;
 
@@ -104,7 +111,7 @@ export function place(contents: Contents[], sources: Source[], subcollections: b
 			if (scope && !(item.data.collections ?? []).some((key) => scope.has(key))) continue;
 
 			const ref = storedKey({ key: item.key, groupID: source.group });
-			if (!placed.has(ref)) placed.set(ref, { item, ref, triage: source.triage, copies: [] });
+			if (!placed.has(ref)) placed.set(ref, { item, ref, triage: source.triage, source: index, copies: [] });
 		}
 	}
 	return onePerWork([...placed.values()]);
@@ -131,6 +138,15 @@ function onePerWork(placed: Placed[]): Placed[] {
 		out.push(entry);
 	}
 	return out;
+}
+
+/**
+ * Which source each paper counts for, by what its note stores under the item
+ * key property, or will. A copy in another library counts for the same one,
+ * the way a note for it counts as a note for the paper.
+ */
+export function sourceIndex(placed: Placed[]): Map<string, number> {
+	return new Map(placed.flatMap((entry) => [entry.ref, ...entry.copies].map((ref) => [ref, entry.source] as const)));
 }
 
 /** Which library a stored key is in, as text so two can be compared. */
@@ -164,6 +180,9 @@ export function sourceProblem(sources: Source[], contents: Contents[], groups: A
 		? "A collection under Papers from isn't in Zotero anymore, so no papers come from it. Delete it from the list in the settings, or add the one you meant."
 		: null;
 }
+
+/** What your own library is called in the source list, as Zotero calls it. */
+export const MY_LIBRARY = 'My library';
 
 /** A library as the source picker shows it. */
 export interface LibraryChoice {
@@ -199,6 +218,18 @@ function choicesIn(libraries: LibraryChoice[]): SourceChoice[] {
 /** What the picker offers: everything not already under Papers from. */
 export function sourceChoices(libraries: LibraryChoice[], chosen: Source[]): SourceChoice[] {
 	return choicesIn(libraries).filter((choice) => !chosen.some((source) => sameSource(source, choice.source)));
+}
+
+/**
+ * What to call a source in the queue: its label, or its library's name when
+ * the collection isn't known yet, which is before Zotero has been asked.
+ */
+export function sourceName(source: Source, libraries: LibraryChoice[]): string {
+	return (
+		sourceLabel(source, libraries) ??
+		libraries.find((entry) => entry.group === source.group)?.name ??
+		(source.group === null ? MY_LIBRARY : `Group ${source.group}`)
+	);
 }
 
 /** What to call a source, or null when its library or collection is not among those given. */

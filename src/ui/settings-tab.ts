@@ -1,11 +1,11 @@
 import { PluginSettingTab, type App, type SettingDefinition, type SettingDefinitionItem } from 'obsidian';
 import { headingCoverage, works } from '../core/stages';
-import { sourceChoices, sourceLabel, type LibraryChoice, type Source } from '../core/sources';
+import { MY_LIBRARY, sourceChoices, sourceLabel, withTriage, type Source } from '../core/sources';
 import { loadSettings, retireStatusTag, workflowOf } from '../core/settings';
 import { readTags, retiredTagCount, type Passes } from '../core/triage';
 import { isPaper } from '../core/paper-note';
 import { vaultNotes } from '../outstanding';
-import { collections, groups, refreshCollections, refreshGroups, refreshLibrary } from '../library';
+import { libraryChoices, refreshCollections, refreshGroups, refreshLibrary } from '../library';
 import { suggest } from './prompt';
 import { lastContact, probeBetterBibtex } from '../source';
 import { connectionStatus, type BetterBibtex } from '../core/connection';
@@ -32,9 +32,6 @@ const TRIAGE_OPTIONS = {
 	reading: 'Straight to Read',
 	triage: 'Triage first',
 };
-
-/** What your own library is called in the source list, as Zotero calls it. */
-const MY_LIBRARY = 'My library';
 
 /** The control key for one source's triage dropdown, which is not a settings key. */
 const TRIAGE_KEY = /^source-triage-(\d+)$/;
@@ -126,7 +123,7 @@ export class SettingsTab extends PluginSettingTab {
 		const triage = TRIAGE_KEY.exec(key);
 		if (triage) {
 			const index = Number(triage[1]);
-			await this.saveSources(this.plugin.settings.sources.map((source, n) => (n === index ? { ...source, triage: value === 'triage' } : source)));
+			await this.saveSources(withTriage(this.plugin.settings.sources, index, value === 'triage'));
 			return;
 		}
 
@@ -170,24 +167,12 @@ export class SettingsTab extends PluginSettingTab {
 		this.update();
 	}
 
-	/** The libraries the picker knows about: your own, and every group you are in. */
-	private libraries(): LibraryChoice[] {
-		return [
-			{ group: null, name: MY_LIBRARY, collections: collections(null) },
-			...(groups() ?? []).map((group) => ({
-				group: group.id,
-				name: group.data?.name?.trim() || `Group ${group.id}`,
-				collections: collections(group.id),
-			})),
-		];
-	}
-
 	/** Offer everything not already chosen, and add what is picked. */
 	private async addSource(): Promise<void> {
 		const chosen = this.plugin.settings.sources;
 		const picked = await suggest(
 			this.app,
-			sourceChoices(this.libraries(), chosen),
+			sourceChoices(libraryChoices(), chosen),
 			(choice) => choice.label,
 			'A library or a collection to take papers from',
 		);
@@ -203,7 +188,7 @@ export class SettingsTab extends PluginSettingTab {
 	 * save.
 	 */
 	private sourceRows(): SettingDefinition[] {
-		const libraries = this.libraries();
+		const libraries = libraryChoices();
 		return this.plugin.settings.sources.map((source, index) => {
 			const label = sourceLabel(source, libraries);
 			const missing = label === null && this.loaded;

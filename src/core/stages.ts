@@ -1037,12 +1037,18 @@ function arrivedAt(row: Row, arrived: ReadonlyMap<string, string>): number {
  * whichever section pending papers land in, which without triage is Reading,
  * where it means nothing. Sorting on when the paper arrived says the same thing
  * where it is true and nothing where it is not.
+ *
+ * Triage goes by source first, in the order of Papers from, and by arrival
+ * within each. It is the one section drawn in groups, and Next and the triage
+ * dialog take the top row, so they work through the group at the top before
+ * the one under it. `source` is `sourceIndex`; a row it doesn't know goes last.
  */
 export function rowsByStage(
 	notes: NoteState[],
 	pending: Pending[],
 	workflow: Workflow,
 	arrived: ReadonlyMap<string, string> = new Map(),
+	source: ReadonlyMap<string, number> = new Map(),
 ): Map<Task, Row[]> {
 	const out = new Map<Task, Row[]>();
 	for (const [stage, list] of byStage(notes, workflow)) {
@@ -1060,12 +1066,49 @@ export function rowsByStage(
 	}
 
 	for (const [task, rows] of out) {
+		const first = (row: Row): number => (task === 'triage' ? sourceOf(row, source) ?? Infinity : 0);
 		out.set(
 			task,
 			[...rows].sort(
-				(a, b) => arrivedAt(a, arrived) - arrivedAt(b, arrived) || rowTitle(a).localeCompare(rowTitle(b)),
+				(a, b) =>
+					first(a) - first(b) ||
+					arrivedAt(a, arrived) - arrivedAt(b, arrived) ||
+					rowTitle(a).localeCompare(rowTitle(b)),
 			),
 		);
 	}
 	return out;
+}
+
+/** Where a row's source is under Papers from, or null for a note outside them all. */
+function sourceOf(row: Row, source: ReadonlyMap<string, number>): number | null {
+	const key = rowKey(row);
+	return key === null ? null : (source.get(key) ?? null);
+}
+
+/** Some of Triage's rows, and the source under Papers from they came from, or null for none of them. */
+export interface SourceGroup {
+	source: number | null;
+	rows: Row[];
+}
+
+/**
+ * Triage's rows a group per source, in the order `rowsByStage` gives them,
+ * or null when they all come from one.
+ *
+ * Only Triage, because that is where a group library or a busy collection
+ * sends its volume, and where you go through one source at a time. With one
+ * source a group would be a heading saying what the section already does.
+ * A note that is in none of them, like one Zotero doesn't have anymore, is a
+ * group of its own at the end.
+ */
+export function bySource(rows: Row[], source: ReadonlyMap<string, number>): SourceGroup[] | null {
+	const groups: SourceGroup[] = [];
+	for (const row of rows) {
+		const index = sourceOf(row, source);
+		const last = groups.at(-1);
+		if (last && last.source === index) last.rows.push(row);
+		else groups.push({ source: index, rows: [row] });
+	}
+	return groups.length > 1 ? groups : null;
 }

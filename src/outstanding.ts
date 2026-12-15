@@ -24,7 +24,7 @@ import {
 } from './core/stages';
 import { pendingOf, pickable, type Pickable } from './core/pending';
 import { unwrittenPaper } from './core/links';
-import { place, sourceProblem } from './core/sources';
+import { place, sourceIndex, sourceProblem } from './core/sources';
 import { storedKey, type ItemRef } from './core/zotero';
 import { workflowOf } from './core/settings';
 import { contents, groups } from './library';
@@ -89,7 +89,7 @@ export function fileOf(app: App, note: NoteState): TFile | null {
 
 /**
  * What the queue draws: every row by stage, everything parked, and everything
- * already decided.
+ * already decided, with which source each paper counts for, by its key.
  *
  * All three are worked out here rather than by the pane because they are one
  * sweep of the vault. Reading every note is the expensive half, and doing it
@@ -101,12 +101,14 @@ export function queue(context: Context): {
 	rows: Map<Task, Row[]>;
 	waiting: Settled[];
 	done: Settled[];
+	source: Map<string, number>;
 } {
 	const notes = collect(context);
 	const workflow = workflowOf(context.settings);
 	const libraries = contents();
 	const keys = notes.flatMap((note) => (note.key === null ? [] : [note.key]));
 	const placed = place(libraries, context.settings.sources, context.settings.subcollections);
+	const source = sourceIndex(placed);
 
 	// When Zotero got each paper, so a note and a paper with no note yet can be
 	// put in one order. Built from every library that was read rather than only
@@ -120,9 +122,10 @@ export function queue(context: Context): {
 
 	return {
 		notes,
-		rows: rowsByStage(notes, pendingOf(placed, keys), workflow, arrived),
+		rows: rowsByStage(notes, pendingOf(placed, keys), workflow, arrived, source),
 		waiting: parked(notes, workflow),
 		done: settled(notes, workflow),
+		source,
 	};
 }
 

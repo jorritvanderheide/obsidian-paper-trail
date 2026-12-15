@@ -3,6 +3,7 @@ import type { CachedMetadata } from 'obsidian';
 import { iconOf, label, PASS_PROGRESS, PASSES, PROGRESS_ORDER, READING_ORDER, type Outcome, type Passes, type Progress, type Reading, type State, type Workflow } from '../src/core/triage';
 import {
 	byStage,
+	bySource,
 	decidedWords,
 	headingCoverage,
 	headingLineIn,
@@ -345,6 +346,61 @@ describe('rowsByStage', () => {
 	it('is just the vault when Zotero has told it nothing', () => {
 		const rows = rowsByStage([paper({ state: { reading: 'untriaged', progress: null } })], [], wf(true));
 		expect(rows.get('triage')?.map((row) => row.kind)).toEqual(['note']);
+	});
+
+	// Next and the triage dialog take the top row, so they go through the
+	// group at the top before the one under it.
+	it('orders Triage by source first, then by arrival, with notes in no source last', () => {
+		const source = new Map([['LAB00001', 1], ['MINE0001', 0], ['MINE0002', 0], ['NOTE0001', 1]]);
+		const rows = rowsByStage(
+			[paper({ key: 'NOTE0001', title: 'lab note', created: 5 }), paper({ path: 'b.md', key: 'GONE0001', title: 'no source', created: 1 })],
+			[
+				{ ...item('LAB00001', 'lab, oldest'), added: '2020-01-01' },
+				{ ...item('MINE0002', 'mine, later'), added: '2025-01-01' },
+				{ ...item('MINE0001', 'mine, earlier'), added: '2024-01-01' },
+			],
+			wf(true),
+			new Map([['NOTE0001', '2021-01-01']]),
+			source,
+		);
+		expect(rows.get('triage')?.map(rowTitle)).toEqual(['mine, earlier', 'mine, later', 'lab, oldest', 'lab note', 'no source']);
+	});
+
+	it('orders every other section by arrival alone', () => {
+		const source = new Map([['AAAA1111', 1], ['BBBB2222', 0]]);
+		const rows = rowsByStage(
+			[],
+			[
+				{ ...item('AAAA1111', 'first'), added: '2024-01-01', triage: false },
+				{ ...item('BBBB2222', 'second'), added: '2025-01-01', triage: false },
+			],
+			wf(true),
+			new Map(),
+			source,
+		);
+		expect(rows.get('reading')?.map(rowTitle)).toEqual(['first', 'second']);
+	});
+});
+
+describe('bySource', () => {
+	const pending = (key: string): Row => ({ kind: 'pending', item: { key, title: key, abstract: null, venue: null, year: null, added: '', triage: true } });
+
+	it('is null when every row comes from one source, so Triage draws as before', () => {
+		expect(bySource([pending('A'), pending('B')], new Map([['A', 0], ['B', 0]]))).toBeNull();
+		expect(bySource([], new Map())).toBeNull();
+	});
+
+	it('groups the rows by source, in the order given', () => {
+		const groups = bySource([pending('A'), pending('B'), pending('C')], new Map([['A', 0], ['B', 2], ['C', 2]]));
+		expect(groups?.map((group) => [group.source, group.rows.map(rowTitle)])).toEqual([
+			[0, ['A']],
+			[2, ['B', 'C']],
+		]);
+	});
+
+	it('puts a note in no source in a group of its own', () => {
+		const note: Row = { kind: 'note', note: paper({ key: 'GONE0001', title: 'gone' }) };
+		expect(bySource([pending('A'), note], new Map([['A', 0]]))?.map((group) => group.source)).toEqual([0, null]);
 	});
 });
 

@@ -71,6 +71,12 @@ is how much changed, and nothing like the number of items Zotero holds.
 **The port is fixed.** Zotero has no setting for it, so neither does Paper
 Trail.
 
+**Feeds aren't on the local API.** It reaches a library only as `users/0` or
+`groups/<id>`, and has no route for a feed (checked in Zotero 10.0.2's
+`server_localAPI.js`; `/api/users/0/feeds` answers 404). So a feed can't be
+a source under **Papers from**. The FAQ says how to bring a feed's papers in
+through a collection.
+
 ## When Zotero is not there
 
 Every request goes through `api()` in `src/source.ts`, which records whether

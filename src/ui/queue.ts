@@ -15,6 +15,7 @@
 // note disagree, the note is right.
 import { ItemView, Menu, Notice, SearchComponent, debounce, setIcon, type App, type WorkspaceLeaf } from 'obsidian';
 import {
+	bySource,
 	decidedWords,
 	matchesQuery,
 	rowTask,
@@ -28,6 +29,7 @@ import {
 	visibleStages,
 	type Row,
 	type Settled,
+	type SourceGroup,
 	type Task,
 	type TaskDefinition,
 	type TrailStep,
@@ -40,9 +42,10 @@ import { WhileWriting } from './editing';
 import { attempt, say } from './notify';
 import { paperMenu } from './paper-menu';
 import { lastContact } from '../source';
-import { onLibraryChange, refreshLibrary } from '../library';
+import { libraryChoices, onLibraryChange, refreshLibrary } from '../library';
+import { sourceName, withTriage, type Source } from '../core/sources';
 import { workflowOf } from '../core/settings';
-import { onSettingsChanged, type Context } from '../context';
+import { onSettingsChanged, settingsChanged, type Context } from '../context';
 import { today } from '../today';
 
 export const QUEUE_VIEW = 'paper-trail-queue';
@@ -55,7 +58,7 @@ export const QUEUE_VIEW = 'paper-trail-queue';
  * living in the sidebar. Neither wants to inherit from the other.
  */
 export function renderQueue(root: HTMLElement, context: Context): void {
-	const { notes, rows: all, waiting: allWaiting, done: allDone } = queue(context);
+	const { notes, rows: all, waiting: allWaiting, done: allDone, source } = queue(context);
 
 	// Which host this is, for the handful of things that differ. A pane has a
 	// height to fill and controls to carry; a block is a view on somebody's note.
@@ -137,11 +140,12 @@ export function renderQueue(root: HTMLElement, context: Context): void {
 		return;
 	}
 
-	const open: { task: Task; rows: Row[]; children: HTMLElement }[] = [];
+	const open: { task: Task; rows: Row[]; children: HTMLElement; groups: SourceGroup[] | null }[] = [];
 	for (const definition of visible) {
 		const rows = buckets.get(definition.task) ?? [];
 		const children = section(tree, context, definition, rows, searching);
-		if (children) open.push({ task: definition.task, rows, children });
+		const groups = definition.task === 'triage' ? bySource(rows, source) : null;
+		if (children) open.push({ task: definition.task, rows, children, groups });
 	}
 
 	// Drawn before the rows are counted, and it has to be: their headers are two
@@ -155,7 +159,11 @@ export function renderQueue(root: HTMLElement, context: Context): void {
 	// the list scrolls.
 	root.style.setProperty('--paper-trail-clearance', `${clearance(root, files)}px`);
 
-	const shares = fit(open.map((entry) => entry.rows.length), capacity(root, files, open.length + pinned));
+	// Grouped Triage asks for a line per group as well, and only for the rows of
+	// the groups that are open.
+	const wanted = open.map((entry) => (entry.groups ? grouped(entry.groups, context.settings.sources, searching) : entry.rows.length));
+	const budget = capacity(root, files, open.length + pinned);
+	const shares = fit(wanted, budget);
 	open.forEach((entry, index) => {
 		// An opened section ignores the budget. You asked to see all of them, and
 		// the container scrolls; overruling that to keep the pane tidy would be
@@ -163,7 +171,8 @@ export function renderQueue(root: HTMLElement, context: Context): void {
 		// reason: a match behind "and 3 more" is a search that failed.
 		const shown =
 			searching || expanded.has(entry.task) ? entry.rows.length : (shares[index] ?? DEFAULT_ROWS);
-		sectionRows(entry.children, context, entry.task, entry.rows, shown);
+		if (entry.groups) groupRows(entry.children, context, entry.groups, budget === null ? null : shown, searching);
+		else sectionRows(entry.children, context, entry.task, entry.rows, shown);
 	});
 
 	highlight(root, context.app);
@@ -588,6 +597,8 @@ interface Folder {
 	open: boolean;
 	/** How it folds, or nothing to draw it open with no fold at all, which is what a search does. */
 	toggle?: () => void;
+	/** What a right-click on its header offers, if anything. */
+	menu?: (event: MouseEvent, header: HTMLElement) => void;
 }
 
 /**
@@ -600,7 +611,7 @@ interface Folder {
  * Hands back the element to draw rows into, or null when there are none to
  * draw: a section that is empty, or one that is shut.
  */
-function folder(root: HTMLElement, { label, icon, hint, count, open, toggle }: Folder): HTMLElement | null {
+function folder(root: HTMLElement, { label, icon, hint, count, open, toggle, menu }: Folder): HTMLElement | null {
 	// An empty section cannot be folded: there is nothing behind the chevron,
 	// and offering one would be a control that does nothing.
 	const empty = count === 0;
@@ -625,6 +636,7 @@ function folder(root: HTMLElement, { label, icon, hint, count, open, toggle }: F
 	setIcon(header.createDiv({ cls: 'tree-item-icon paper-trail-stage-icon' }), icon);
 	header.createDiv({ cls: 'tree-item-inner nav-folder-title-content', text: label });
 	header.createDiv({ cls: 'tree-item-flair-outer' }).createSpan({ cls: 'tree-item-flair', text: String(count) });
+	if (menu) header.addEventListener('contextmenu', (event) => menu(event, header));
 
 	if (empty) return null;
 	if (toggle === undefined) return el.createDiv({ cls: 'tree-item-children nav-folder-children' });
@@ -678,6 +690,133 @@ function section(
 	});
 }
 
+
+/**
+ * Which source groups under Triage have been folded, by `foldKey`, for as long
+ * as the pane stays open. Session-scoped like `collapsed`, for the same reason.
+ */
+const shutSources = new Set<string>();
+
+/** The source a group came from, or null for the notes in none of them. */
+function sourceOf(group: SourceGroup, sources: Source[]): Source | null {
+	return group.source === null ? null : (sources[group.source] ?? null);
+}
+
+/** A source group's name in `shutSources`: where it is, so it survives the list being reordered. */
+function foldKey(source: Source | null): string {
+	return source === null ? 'none' : `${source.group ?? 'mine'}/${source.collection}`;
+}
+
+function isShut(group: SourceGroup, sources: Source[]): boolean {
+	return shutSources.has(foldKey(sourceOf(group, sources)));
+}
+
+/** The lines grouped Triage wants: a header per group, and the rows of the open ones. */
+function grouped(groups: SourceGroup[], sources: Source[], searching: boolean): number {
+	return groups.reduce((sum, group) => sum + 1 + (searching || !isShut(group, sources) ? group.rows.length : 0), 0);
+}
+
+/**
+ * Triage, a folding group per source, in the order of Papers from.
+ *
+ * The section's share of the pane is split between the open groups the way
+ * `fit` splits the pane between sections, after a line for each group's own
+ * header. An opened section shows every row, as it does without groups. A
+ * null share is a queue with nothing to measure, like a block in a note,
+ * where each group gets the fixed cap a section gets.
+ */
+function groupRows(children: HTMLElement, context: Context, groups: SourceGroup[], shown: number | null, searching: boolean): void {
+	const sources = context.settings.sources;
+	const libraries = libraryChoices();
+	const open = groups.filter((group) => searching || !isShut(group, sources));
+	const all = searching || expanded.has('triage');
+	const counts = open.map((group) => group.rows.length);
+	const shares = all ? counts : fit(counts, shown === null ? null : Math.max(0, shown - groups.length));
+
+	for (const group of groups) {
+		const source = sourceOf(group, sources);
+		const index = group.source;
+		const name = source ? sourceName(source, libraries) : 'Not under Papers from';
+		const key = foldKey(source);
+		const rows = folder(children, {
+			label: name,
+			icon: !source ? 'file-question' : source.collection ? 'folder' : source.group === null ? 'library' : 'users',
+			hint: source ? `Papers from ${name}. Right-click to change where its new papers go.` : "Papers with a note that aren't in any source under Papers from.",
+			count: group.rows.length,
+			open: !shutSources.has(key),
+			toggle: searching
+				? undefined
+				: () => {
+						if (shutSources.has(key)) shutSources.delete(key);
+						else shutSources.add(key);
+						renderQueue(paneOf(children), context);
+					},
+			menu: source && index !== null ? (event, header) => sourceMenu(context, index, header, event) : undefined,
+		});
+		if (!rows) continue;
+		sectionRows(rows, context, 'triage', group.rows, shares[open.indexOf(group)] ?? DEFAULT_ROWS);
+	}
+}
+
+/**
+ * What a right-click on a source group offers: where its new papers go, and
+ * taking it off the list.
+ *
+ * The settings stay where a source is stored and added. These two are here
+ * because you decide them while you're going through the source's papers.
+ * Switching moves only the papers you haven't decided on, since a decision is
+ * in the paper's note. Taking a source off loses nothing: a paper with a note
+ * stays, and adding the source again brings the rest back. The last source
+ * can't be taken off here, since that would empty the queue.
+ */
+function sourceMenu(context: Context, index: number, header: HTMLElement, event: MouseEvent): void {
+	const sources = context.settings.sources;
+	const source = sources[index];
+	if (!source) return;
+	event.preventDefault();
+	const name = sourceName(source, libraryChoices());
+	const save = async (next: Source[]): Promise<void> => {
+		context.settings.sources = next;
+		await context.saveSettings();
+		settingsChanged(context.app);
+	};
+
+	const menu = new Menu();
+	for (const triage of [true, false]) {
+		menu.addItem((item) =>
+			item
+				.setTitle(triage ? 'Triage first' : 'Straight to Read')
+				.setChecked(source.triage === triage)
+				.onClick(() => {
+					if (source.triage === triage) return;
+					attempt(save(withTriage(sources, index, triage)), 'source-triage');
+				}),
+		);
+	}
+	if (sources.length > 1) {
+		menu.addSeparator();
+		menu.addItem((item) =>
+			item
+				.setTitle('Stop taking papers from here')
+				.setIcon('x')
+				.onClick(() => {
+					attempt(
+						save(sources.filter((_, n) => n !== index)).then(() =>
+							say(context, `Papers no longer come from ${name}. Papers that have a note stay. To bring the rest back, add it again under Settings → Paper Trail → Papers from.`),
+						),
+						'source-remove',
+					);
+				}),
+		);
+	}
+
+	if (event.clientX === 0 && event.clientY === 0) {
+		const box = header.getBoundingClientRect();
+		menu.showAtPosition({ x: box.left, y: box.bottom });
+	} else {
+		menu.showAtMouseEvent(event);
+	}
+}
 
 /** The papers themselves, once it is known how many of them there is room for. */
 function sectionRows(
@@ -995,6 +1134,7 @@ export class QueueView extends ItemView {
 	async onOpen(): Promise<void> {
 		expanded.clear();
 		collapsed.clear();
+		shutSources.clear();
 		openWaiting = false;
 		openDecided = false;
 		query = null;

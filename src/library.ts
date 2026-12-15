@@ -20,7 +20,7 @@
 // until the next look.
 import { allCollections, allGroups, changedSince, libraryState } from './source';
 import type { ApiCollection } from './core/collections';
-import type { ApiGroup, Contents, Source } from './core/sources';
+import { MY_LIBRARY, type ApiGroup, type Contents, type LibraryChoice, type Source } from './core/sources';
 import type { ApiItem } from './core/zotero';
 
 /** One library, as far as it has been read. */
@@ -76,6 +76,18 @@ export function contents(): Contents[] {
 /** Every collection in a library, for the source picker. Empty until something has asked. */
 export function collections(group: number | null = null): ApiCollection[] {
 	return held.get(group)?.collections ?? [];
+}
+
+/** The libraries known so far, your own and every group you are in, for naming a source. */
+export function libraryChoices(): LibraryChoice[] {
+	return [
+		{ group: null, name: MY_LIBRARY, collections: collections(null) },
+		...(known ?? []).map((group) => ({
+			group: group.id,
+			name: group.data?.name?.trim() || `Group ${group.id}`,
+			collections: collections(group.id),
+		})),
+	];
 }
 
 /** The groups you are in, or null before anything has asked. */

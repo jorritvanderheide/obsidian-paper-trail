@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { place, sameSource, sourceChoices, sourceLabel, sourceProblem, type Contents, type LibraryChoice, type Source } from '../src/core/sources';
+import { place, sameSource, sourceChoices, sourceIndex, sourceLabel, sourceName, sourceProblem, withTriage, type Contents, type LibraryChoice, type Source } from '../src/core/sources';
 import type { ApiCollection } from '../src/core/collections';
 import type { ApiItem } from '../src/core/zotero';
 
@@ -31,6 +31,14 @@ const mine: Contents = {
 const keys = (contents: Contents[], sources: Source[], subcollections = true) =>
 	place(contents, sources, subcollections).map((entry) => entry.ref);
 
+describe('withTriage', () => {
+	it('changes the one source and leaves the rest and the order alone', () => {
+		const sources = [source(), source({ group: 5, triage: true })];
+		expect(withTriage(sources, 1, false)).toEqual([source(), source({ group: 5, triage: false })]);
+		expect(sources[1]?.triage).toBe(true);
+	});
+});
+
 describe('place', () => {
 	it('brings in every paper in the library for a source that is the whole library', () => {
 		expect(keys([mine], [source()])).toEqual(['AAAAAAAA', 'BBBBBBBB', 'CCCCCCCC', 'DDDDDDDD']);
@@ -52,6 +60,16 @@ describe('place', () => {
 
 	it('still brings in the other sources when one is gone', () => {
 		expect(keys([mine], [source({ collection: 'GONE0000' }), source({ collection: 'SIDEPROJ' })])).toEqual(['CCCCCCCC']);
+	});
+
+	it('says where under Papers from each paper\'s source is', () => {
+		const placed = place([mine], [source({ collection: 'SIDEPROJ' }), source()], true);
+		expect(placed.map((entry) => [entry.ref, entry.source])).toEqual([
+			['CCCCCCCC', 0],
+			['AAAAAAAA', 1],
+			['BBBBBBBB', 1],
+			['DDDDDDDD', 1],
+		]);
 	});
 
 	it('brings in a paper once, from the first source it is in', () => {
@@ -98,6 +116,13 @@ describe('place, with the same paper in two libraries', () => {
 	it('shows it once, from the first source, and knows the other copy', () => {
 		const placed = place([own, lab], [source({ group: 5, triage: true }), source()], true);
 		expect(placed.map((entry) => [entry.ref, entry.triage, entry.copies])).toEqual([['LABCOPY0g5', true, ['MINE0000']]]);
+	});
+
+	// A note made for your own copy still counts for the group's source, so its
+	// row sits in that source's group under Triage.
+	it('counts the other copy for the same source', () => {
+		const placed = place([own, lab], [source({ group: 5, triage: true }), source()], true);
+		expect(sourceIndex(placed)).toEqual(new Map([['LABCOPY0g5', 0], ['MINE0000', 0]]));
 	});
 
 	it('matches by citation key and title when there is no DOI', () => {
@@ -190,5 +215,12 @@ describe('the source picker', () => {
 
 	it('cannot name a collection Zotero no longer has', () => {
 		expect(sourceLabel(source({ collection: 'GONE0000' }), libraries)).toBeNull();
+	});
+
+	it('names a source by its library when its collection isn\'t known yet', () => {
+		expect(sourceName(source({ collection: 'CHAPTER1' }), libraries)).toBe('My library / THESIS00 / CHAPTER1');
+		expect(sourceName(source({ group: 5, collection: 'NOTREAD0' }), libraries)).toBe('Lab');
+		expect(sourceName(source({ group: 9 }), [])).toBe('Group 9');
+		expect(sourceName(source(), [])).toBe('My library');
 	});
 });

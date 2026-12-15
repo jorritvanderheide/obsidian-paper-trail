@@ -9,7 +9,7 @@ const item = (key: string, citationKey?: string): ApiItem => ({
 });
 
 /** A paper as the sources place it, from your own library unless a ref says otherwise. */
-const placed = (entry: ApiItem, ref = entry.key, copies: string[] = []): Placed => ({ item: entry, ref, triage: false, copies });
+const placed = (entry: ApiItem, ref = entry.key, copies: string[] = []): Placed => ({ item: entry, ref, triage: false, source: 0, copies });
 
 const none = () => [];
 

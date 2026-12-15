@@ -9,6 +9,14 @@ breaking is in [Compatibility](docs/compatibility.md).
   sources, newest first, and you pick one by name. A paper with no note gets
   one in the section the queue showed it in, Read or Triage, and a paper with
   a note opens it.
+- When the papers in Triage come from more than one source under **Papers
+  from**, Triage shows a group for each, in that order, and each group folds.
+  **Next** and the triage dialog go through the top group first. Before, the
+  sources were mixed, oldest first.
+- Right-click a source's group in Triage to switch it between Triage first
+  and Straight to Read, or to stop taking papers from there.
+- The FAQ says how to bring in papers from a Zotero feed. Paper Trail can't
+  read feeds, because Zotero doesn't share them with other programs.
 
 ## 2.4.0
 

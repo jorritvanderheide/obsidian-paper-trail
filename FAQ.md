@@ -61,6 +61,22 @@ A few things to check:
 - **Is it in a group library?** Add the group, or a collection in it, under
   **Papers from**. Groups aren't read until you do.
 
+### Can Paper Trail read my Zotero feeds?
+
+No. Zotero doesn't share its feeds with other programs: its local API only
+reaches your own library and your groups. Zotero's feed reader makes a good
+first triage, though. Skim the titles and abstracts there, and add the papers
+you want to a collection like Inbox with **Add to My Library**. Add that
+collection under **Papers from**, with Triage first or Straight to Read. A
+paper that comes in this way also has its PDF, its annotations and a citation
+key, which a feed item doesn't have.
+
+### I stopped taking papers from a source by accident
+
+Add it again under Settings → Paper Trail → **Papers from**. Nothing was
+deleted: Zotero and your notes didn't change, and the papers without a note
+come back as they were.
+
 ### "A collection under Papers from isn't in Zotero anymore"
 
 A collection you added under **Papers from** was deleted in Zotero. In Paper
