@@ -13,7 +13,7 @@ All of them are in `src/source.ts`. Paths are under `/api/`, and
 | Path | Used for |
 | --- | --- |
 | `<library>/items/top?since=<v>` | What changed since library version `v`, paged. The catch-up on focus, per library under **Papers from** |
-| `<library>/collections` | Collection names and nesting, for **Papers from** and subcollections. Only when a source names a collection, and again when the library version moves |
+| `<library>/collections` | Collection names and nesting, for **Papers from**, subcollections and the collection filter. When a source names a collection or the filter shows one, again when the library version moves, and for every library read when the filter's list opens |
 | `users/0/groups` | The groups you are in, for **Papers from**, and to notice one you have left. Once a session, and when the settings tab opens |
 | `<library>/items/<key>` | One item's metadata, for writing a note. Also an annotation's, whose `parentItem` is the attachment **Show in Zotero** opens |
 | `<library>/items/<key>/children` | An item's attachments |

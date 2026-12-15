@@ -19,6 +19,7 @@
 // vault's, and the worst a stale copy costs is a paper missing from the queue
 // until the next look.
 import { allCollections, allGroups, changedSince, libraryState } from './source';
+import { shownCollection } from './filter';
 import type { ApiCollection } from './core/collections';
 import { MY_LIBRARY, type ApiGroup, type Contents, type LibraryChoice, type Source } from './core/sources';
 import type { ApiItem } from './core/zotero';
@@ -153,6 +154,10 @@ export function refreshLibrary(sources: Source[]): Promise<boolean> {
 	// only those need the collection list.
 	const wanted = new Map<number | null, boolean>();
 	for (const source of sources) wanted.set(source.group, (wanted.get(source.group) ?? false) || source.collection !== '');
+	// The collection the queue is narrowed to needs its library's collection
+	// list as well, for the collections inside it.
+	const shown = shownCollection();
+	if (shown !== null && wanted.has(shown.group)) wanted.set(shown.group, true);
 
 	const asked = JSON.stringify([...wanted]);
 	if (pending?.asked === asked) return pending.answer;

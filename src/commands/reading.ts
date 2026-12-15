@@ -38,6 +38,7 @@ import { pendingRef, type Pending } from '../core/pending';
 import { prompt, suggest } from '../ui/prompt';
 import { askDeferral, type Waitable } from '../ui/defer-modal';
 import { fileOf, nextTriage, paperNote, queue } from '../outstanding';
+import { shownCollection } from '../filter';
 import { refreshLibrary } from '../library';
 import { placeWord, taskFor, unread, withHeading, type Row } from '../core/stages';
 import type { Context } from '../context';
@@ -332,7 +333,7 @@ async function advance(context: Context, decided: TFile, key: string | null): Pr
 	}
 
 	open?.close();
-	say(context, 'Nothing left to triage.');
+	say(context, shownCollection() === null ? 'Nothing left to triage.' : "Nothing left to triage in the collection you're showing.");
 }
 
 /**

@@ -27,7 +27,9 @@ import { unwrittenPaper } from './core/links';
 import { place, sourceIndex, sourceProblem } from './core/sources';
 import { storedKey, type ItemRef } from './core/zotero';
 import { workflowOf } from './core/settings';
-import { contents, groups } from './library';
+import { contents, groups, libraryChoices } from './library';
+import { isGone, narrowQueue, shownKeys, shownLabel } from './core/collection-filter';
+import { shownCollection, showCollection } from './filter';
 import type { Context } from './context';
 import { today } from './today';
 
@@ -129,6 +131,29 @@ export function queue(context: Context): {
 	};
 }
 
+/**
+ * The queue as the pane shows it: narrowed to the collection the filter names,
+ * if any. `shown` is what to call that collection. `gone` names one Zotero
+ * no longer has, which clears the filter, so the pane can say why it went.
+ *
+ * Next and the triage dialog use this, so they go through what you see. The
+ * papers a deferral can wait for don't: you may wait for one outside it.
+ */
+export function shownQueue(context: Context): ReturnType<typeof queue> & { shown: string | null; gone: string | null } {
+	const all = queue(context);
+	const shown = shownCollection();
+	if (shown === null) return { ...all, shown: null, gone: null };
+
+	const libraries = contents();
+	const label = shownLabel(shown, libraryChoices()) ?? 'A collection';
+	if (isGone(shown, libraries)) {
+		showCollection(context.app, null);
+		return { ...all, shown: null, gone: label };
+	}
+	const placed = place(libraries, context.settings.sources, context.settings.subcollections);
+	return { ...narrowQueue(all, shownKeys(shown, libraries, placed)), shown: label, gone: null };
+}
+
 /** Why the queue is not showing everything the sources ask for, or null. */
 export function sourcesProblem(context: Context): string | null {
 	return sourceProblem(context.settings.sources, contents(), groups());
@@ -150,7 +175,7 @@ export function papersInSources(context: Context): Pickable[] {
 
 /** The next paper waiting to be assessed, skipping one you have just ruled on. */
 export function nextTriage(context: Context, decided: string | null): Row | null {
-	return nextAfter(queue(context).rows.get('triage') ?? [], decided);
+	return nextAfter(shownQueue(context).rows.get('triage') ?? [], decided);
 }
 
 /** Whether a link resolves to a file, so following it opens that file. */

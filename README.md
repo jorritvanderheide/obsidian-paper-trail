@@ -325,6 +325,14 @@ before a new paper, and triage last. A paper you read yesterday fades from
 memory quickly, while one you haven't opened yet will triage just as well in
 March.
 
+The filter button shows one collection at a time, like the one for a chapter,
+with the collections inside it. You can pick any collection in the libraries
+under **Papers from**, even one that isn't a source itself. While it's on, a
+line under the buttons says which collection you're looking at, and **Show
+all** turns it off. Every section and count shows only that collection, and
+**Next** and the triage dialog stay inside it too. The filter is never saved,
+so it's off again when you close and reopen the pane.
+
 The search button opens a box that filters the pane to papers whose title, file
 name (the citation key, with Better BibTeX), or deferral or drop reason contains
 every word you type. Every section with a match opens, including Deferred and
@@ -754,8 +762,8 @@ doesn't send anything anywhere.
 - **When:** When Obsidian starts, when the queue opens, when Obsidian comes back
   into focus (a single request asking what changed since last time), when you
   open a paper note or Paper Trail's settings, when you follow a link to a note
-  that doesn't exist before your library could be read, and when a command
-  needs it.
+  that doesn't exist before your library could be read, when you open the
+  list of collections to show in the queue, and when a command needs it.
 - **Storage:** What Zotero returns is kept in memory while Obsidian runs, and
   never written to disk.
 

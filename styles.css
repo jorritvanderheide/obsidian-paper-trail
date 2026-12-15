@@ -334,6 +334,34 @@
 	flex-shrink: 0;
 }
 
+/*
+ * The queue narrowed to one collection, with the way back. Laid out like the
+ * offline line, without its warning colour: nothing is wrong, you asked.
+ */
+.paper-trail-shown {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-4-2);
+	padding: var(--size-4-1) var(--size-4-2);
+	margin-bottom: var(--size-4-2);
+	border-left: var(--size-2-1) solid var(--interactive-accent);
+	background-color: var(--background-secondary);
+}
+
+.paper-trail-shown-label {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.paper-trail-shown button {
+	flex-shrink: 0;
+}
+
 /* A chooser that says what each option will do, under the option. */
 .paper-trail-suggestion-desc {
 	display: block;

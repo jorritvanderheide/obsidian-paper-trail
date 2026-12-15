@@ -56,6 +56,8 @@ A few things to check:
 - **Is it under Papers from?** Only papers in the libraries and collections
   listed there show up. With **Include subcollections** off, a paper that is
   only in a subcollection doesn't.
+- **Is a collection filter on?** A line under the pane's buttons says
+  "Only papers in" and the collection. Click **Show all**.
 - **Is it in Triage?** If the dropdown next to where it came from, under
   **Papers from**, says Triage first, it waits there instead of in Read.
 - **Is it in a group library?** Add the group, or a collection in it, under

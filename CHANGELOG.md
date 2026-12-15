@@ -15,6 +15,12 @@ breaking is in [Compatibility](docs/compatibility.md).
   sources were mixed, oldest first.
 - Right-click a source's group in Triage to switch it between Triage first
   and Straight to Read, or to stop taking papers from there.
+- The queue can show one collection at a time, with the collections inside
+  it. Click the filter button at the top of the pane and pick any collection
+  in the libraries under **Papers from**. A line under the buttons says which
+  one is on, with **Show all** to turn it off. **Next** and the triage dialog
+  stay inside the collection while it's on. The filter isn't saved, and it's
+  off again when you reopen the pane.
 - The FAQ says how to bring in papers from a Zotero feed. Paper Trail can't
   read feeds, because Zotero doesn't share them with other programs.
 

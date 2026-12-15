@@ -21,7 +21,7 @@ import { pendingRef } from '../core/pending';
 import { selectUrl } from '../core/paper-note';
 import { currentAttachment, lastContact } from '../source';
 import { decideOn, openTriage, targetOf, writeTriage } from './reading';
-import { fileOf, paperNote, queue } from '../outstanding';
+import { fileOf, paperNote, shownQueue } from '../outstanding';
 import { refreshLibrary } from '../library';
 import { iconOf, landing, PASS_PROGRESS, passTwo, resumed } from '../core/triage';
 import { headingsOf, workflowOf } from '../core/settings';
@@ -363,12 +363,12 @@ export async function next(context: Context): Promise<void> {
 	// block kept current. With both closed, Next skipped them and could say
 	// nothing was left while Triage was full.
 	await refreshLibrary(context.settings.sources);
-	const buckets = queue(context).rows;
+	const { rows: buckets, shown } = shownQueue(context);
 	const outstanding = [...buckets.values()].reduce((sum, list) => sum + list.length, 0);
 
 	const up = nextUp(buckets, workflowOf(context.settings));
 	if (up === null) {
-		say(context, 'Nothing left to do.');
+		say(context, shown === null ? 'Nothing left to do.' : `Nothing left to do in ${shown}.`);
 		return;
 	}
 

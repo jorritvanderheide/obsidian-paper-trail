@@ -826,7 +826,7 @@ export function unread(rows: ReadonlyMap<Task, Row[]>, except: string | null): {
 }
 
 /** The Zotero item a row is about, which is the one name both kinds share. */
-function rowKey(row: Row): string | null {
+export function rowKey(row: Row): string | null {
 	return row.kind === 'note' ? row.note.key : row.item.key;
 }
 

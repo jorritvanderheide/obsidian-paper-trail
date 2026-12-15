@@ -37,12 +37,15 @@ import {
 import { DEFAULT_ROWS, fit, fitGroups, groupedLines, type Group } from '../core/fit';
 import { act, finish, next, openNote } from '../commands/workflow';
 import { iconOf } from '../core/triage';
-import { queue, sourcesProblem } from '../outstanding';
+import { shownQueue, sourcesProblem } from '../outstanding';
+import { collectionChoices, type ShownChoice } from '../core/collection-filter';
+import { onShownChanged, showCollection, shownCollection } from '../filter';
 import { WhileWriting } from './editing';
 import { attempt, say } from './notify';
 import { paperMenu } from './paper-menu';
+import { suggest } from './prompt';
 import { lastContact } from '../source';
-import { libraryChoices, onLibraryChange, refreshLibrary } from '../library';
+import { contents, libraryChoices, onLibraryChange, refreshCollections, refreshLibrary } from '../library';
 import { canRemove, sameSource, sourceName, withTriage, type Source } from '../core/sources';
 import { workflowOf } from '../core/settings';
 import { onSettingsChanged, settingsChanged, type Context } from '../context';
@@ -58,7 +61,8 @@ export const QUEUE_VIEW = 'paper-trail-queue';
  * living in the sidebar. Neither wants to inherit from the other.
  */
 export function renderQueue(root: HTMLElement, context: Context): void {
-	const { notes, rows: all, waiting: allWaiting, done: allDone, source } = queue(context);
+	const { notes, rows: all, waiting: allWaiting, done: allDone, source, shown, gone } = shownQueue(context);
+	if (gone !== null) new Notice(`${gone} isn't in Zotero anymore, so the queue shows all your papers again.`);
 
 	// Which host this is, for the handful of things that differ. A pane has a
 	// height to fill and controls to carry; a block is a view on somebody's note.
@@ -97,6 +101,7 @@ export function renderQueue(root: HTMLElement, context: Context): void {
 	// itself at home: the pane is where it lives, and the palette has Next in it
 	// for anywhere else. The list still acts, because the rows still do.
 	if (sidebar) toolbar(root, context, all, buckets, visible, searching, box, typing);
+	if (shown !== null) shownLine(root, context, shown);
 
 	// The tree inside the scroller, rather than the scroller itself, and it is
 	// stretched to the pane's full height. That is what lets the record below
@@ -130,9 +135,11 @@ export function renderQueue(root: HTMLElement, context: Context): void {
 			text:
 				searching && !found
 					? 'No papers match.'
-					: started
-						? 'Nothing left to do.'
-						: "No papers yet. Add some to Zotero, and they'll show up here.",
+					: shown !== null
+						? 'Nothing left to do in this collection.'
+						: started
+							? 'Nothing left to do.'
+							: "No papers yet. Add some to Zotero, and they'll show up here.",
 		});
 		if (sidebar) foot(tree, context, waiting, done, searching);
 		root.style.setProperty('--paper-trail-clearance', `${clearance(root, files)}px`);
@@ -235,6 +242,17 @@ function toolbar(
 		`nav-action-button${query === null ? '' : ' is-active'}`,
 	);
 
+	// One collection at a time, like a chapter's. Highlighted while it is on,
+	// and the line under the buttons says which.
+	const showing = shownCollection() !== null;
+	iconButton(
+		buttons,
+		'list-filter',
+		showing ? 'Show another collection, or all papers' : 'Show one collection',
+		() => void pickCollection(context),
+		`nav-action-button${showing ? ' is-active' : ''}`,
+	);
+
 	// Only where there is something to fold. Four sections is few enough that
 	// this is a convenience rather than a necessity, but it is the affordance
 	// every other tree in the app has, and its absence is what you notice.
@@ -308,6 +326,39 @@ function searchBox(header: HTMLElement, context: Context, kept: HTMLElement | nu
 		renderQueue(paneOf(box), context);
 	});
 	search.inputEl.focus();
+}
+
+/**
+ * Pick the collection to show, from every collection in the libraries the
+ * queue reads. Their collection lists are asked for first, since a library
+ * read as a whole hasn't needed them until now.
+ */
+async function pickCollection(context: Context): Promise<void> {
+	const read = contents().map((library) => library.group);
+	await Promise.all(read.map((group) => refreshCollections(group)));
+	const choices = collectionChoices(libraryChoices().filter((library) => read.includes(library.group)));
+	if (choices.length === 0) {
+		new Notice("Zotero doesn't have any collections in the libraries the queue reads. Make one in Zotero, then try again.");
+		return;
+	}
+
+	const all: ShownChoice = { shown: { group: null, collection: '' }, label: 'All papers' };
+	const offered = shownCollection() === null ? choices : [all, ...choices];
+	const picked = await suggest(context.app, offered, (choice) => choice.label, 'A collection to show, with the collections in it');
+	if (!picked) return;
+	showCollection(context.app, picked === all ? null : picked.shown);
+	// Its library's collection list is now kept current, for the collections inside it.
+	void refreshLibrary(context.settings.sources);
+}
+
+/**
+ * The line saying the queue is narrowed, with the way back. In the block too,
+ * so a queue in a note never looks quietly short.
+ */
+function shownLine(root: HTMLElement, context: Context, label: string): void {
+	const line = root.createDiv({ cls: 'paper-trail-shown' });
+	line.createDiv({ cls: 'paper-trail-shown-label', text: `Only papers in ${label}` });
+	line.createEl('button', { text: 'Show all' }).addEventListener('click', () => showCollection(context.app, null));
 }
 
 /** Ask Zotero now, and say what it said: always when it is not there, and what it found unless told to be quiet. */
@@ -1101,6 +1152,11 @@ export class QueueView extends ItemView {
 		return 'file-stack';
 	}
 
+	/** The filter goes with the pane, so Next can't follow one nobody can see. */
+	async onClose(): Promise<void> {
+		showCollection(this.app, null);
+	}
+
 	/**
 	 * Drawing reads every note in the vault, which is cheap once and wasteful a
 	 * hundred times in a row. One save fires one event, but a sync or a git pull
@@ -1134,6 +1190,7 @@ export class QueueView extends ItemView {
 		expanded.clear();
 		collapsed.clear();
 		shutSources.clear();
+		showCollection(this.app, null);
 		openWaiting = false;
 		openDecided = false;
 		query = null;
@@ -1153,6 +1210,7 @@ export class QueueView extends ItemView {
 		this.registerEvent(this.app.vault.on('delete', this.redraw));
 		this.registerEvent(this.app.vault.on('rename', this.redraw));
 		this.registerEvent(onSettingsChanged(this.app, this.redraw));
+		this.registerEvent(onShownChanged(this.app, this.redraw));
 
 		// Leaving the note is what lets the held change land, and clicking this
 		// pane counts as leaving. The same two events move the highlight, which
