@@ -377,7 +377,7 @@ export async function next(context: Context): Promise<void> {
 	// so announcing the paper a beat before either of those was the first of
 	// two notices for one keypress.
 	if (!TASKS[up.task].announces) {
-		say(context, `${TASKS[up.section].label}: ${rowTitle(up.row)}${outstanding > 1 ? ` · ${outstanding} to do` : ''}`);
+		say(context, `Next: ${rowTitle(up.row)}${outstanding > 1 ? ` · ${outstanding} to do` : ''}`);
 	}
 	await act(context, up.task, up.row);
 }

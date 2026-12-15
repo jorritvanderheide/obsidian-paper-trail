@@ -378,7 +378,7 @@ export class SettingsTab extends PluginSettingTab {
 					},
 					{
 						name: 'Written passes',
-						desc: "What you write after reading a paper. With claim and assessment, every paper you read gets a claim, and the ones you promote get an assessment too. With claim only, papers get a claim and there's no third pass. With none, a paper is filed as read as soon as you've read it, which suits you if you write by theme. Your notes stay as they are when you change this. A paper you already promoted still needs its assessment, and papers you've read go back to Claim if you switch claims back on.",
+						desc: "What you write after reading a paper. With claim and assessment, every paper you read gets a claim, and the ones you promote get an assessment too. With claim only, papers get a claim and there's no third pass. With none, a paper is filed as read as soon as you've read it, which suits you if you write by theme. Your notes stay as they are when you change this. A paper you already promoted still needs its assessment, and papers you've read go back to Write claim if you switch claims back on.",
 						control: { type: 'dropdown', key: 'passes', options: PASS_OPTIONS },
 					},
 					{

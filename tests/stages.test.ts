@@ -34,8 +34,6 @@ import {
 	TASKS,
 	trailOf,
 	trailWords,
-	claimAge,
-	ageWords,
 	visibleStages,
 	withHeading,
 	writtenUnder,
@@ -1418,39 +1416,5 @@ describe('trailWords', () => {
 
 	it('says when the step is the last one', () => {
 		expect(trailWords([{ pass: 'reading', at: 'now' }])).toBe('Now: Read. This is the last step.');
-	});
-});
-
-describe('claimAge', () => {
-	const claimRow = (over: Partial<NoteState> = {}): Row => ({
-		kind: 'note',
-		note: paper({ state: { reading: 'queued', progress: 'read' }, decided: '2026-12-06', ...over }),
-	});
-
-	it('counts the days since the paper was read', () => {
-		expect(claimAge(claimRow(), 'claim', '2026-12-15')).toBe(9);
-	});
-
-	it('reads a date with a time on it by its day', () => {
-		expect(claimAge(claimRow({ decided: '2026-12-14T23:30' }), 'claim', '2026-12-15')).toBe(1);
-	});
-
-	it('says nothing on the day itself, or without a date it can read', () => {
-		expect(claimAge(claimRow({ decided: '2026-12-15' }), 'claim', '2026-12-15')).toBeNull();
-		expect(claimAge(claimRow({ decided: null }), 'claim', '2026-12-15')).toBeNull();
-		expect(claimAge(claimRow({ decided: 'someday' }), 'claim', '2026-12-15')).toBeNull();
-	});
-
-	it('says nothing outside Write claim, or for a paper back from Deferred', () => {
-		expect(claimAge(claimRow(), 'assessment', '2026-12-15')).toBeNull();
-		expect(claimAge(claimRow({ due: true }), 'claim', '2026-12-15')).toBeNull();
-		expect(claimAge(pendingRow(), 'claim', '2026-12-15')).toBeNull();
-	});
-});
-
-describe('ageWords', () => {
-	it('says yesterday for one day, and the number otherwise', () => {
-		expect(ageWords(1)).toBe("You read this yesterday, and its claim isn't written yet.");
-		expect(ageWords(9)).toBe("You read this 9 days ago, and its claim isn't written yet.");
 	});
 });

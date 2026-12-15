@@ -257,7 +257,7 @@ export function label({ reading, progress }: State): string {
  *
  * Every name is checked against the set Obsidian bundles rather than the Lucide
  * catalogue, because an icon Obsidian does not ship renders as nothing and says
- * nothing about why. `Read` and the Reading section still share `book-open`,
+ * nothing about why. `Read` and the Read section still share `book-open`,
  * which is the one collision left and wants a running app to fix safely.
  */
 const ICONS: Record<string, string> = {

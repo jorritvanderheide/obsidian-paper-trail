@@ -201,13 +201,14 @@
  *
  * A fixed width for three bars on every row, also where there are fewer or
  * none, so the titles start on one column and the trails read down it by
- * position. Centred like the buttons, since it has no text to take a baseline
- * from.
+ * position. As tall as the row, with the bars centred in it, so its tooltip
+ * has something bigger than four pixels to hover over.
  */
 .paper-trail-trail {
 	display: flex;
 	flex-shrink: 0;
-	align-self: center;
+	align-self: stretch;
+	align-items: center;
 	gap: 2px;
 	width: calc(3 * 10px + 2 * 2px);
 	margin-inline-end: var(--size-4-2);
@@ -229,18 +230,14 @@
 	box-shadow: inset 0 0 0 1px var(--text-normal);
 }
 
-/* How long a read paper has waited for its claim, quiet beside the buttons. */
-.paper-trail-age {
-	padding-inline: var(--size-2-2);
-	color: var(--text-faint);
-	font-size: var(--font-ui-smaller);
-	font-variant-numeric: tabular-nums;
-}
-
 /* The state a menu line lands in, after its words. */
 .menu-item-title:has(.paper-trail-menu-state) {
 	display: flex;
 	gap: var(--size-4-4);
+}
+
+.paper-trail-menu-sep {
+	display: none;
 }
 
 .paper-trail-menu-state {
@@ -264,9 +261,8 @@
 }
 
 /*
- * A deferral that has come back. Its clock is faint where the same clock in
- * Deferred is not: there the icon is the row's state, and here it is a remark
- * about where the paper has been. The title is what the row is for, and the
+ * A deferral that has come back. Its clock is faint, because here it is a
+ * remark about where the paper has been and not the row's state. The title is what the row is for, and the
  * words are in the tooltip.
  */
 .paper-trail-returned .tree-item-icon {

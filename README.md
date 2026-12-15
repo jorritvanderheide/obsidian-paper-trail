@@ -144,8 +144,7 @@ If you want to work on the plugin, or build something on top of its notes:
 - **Four stages** - Triage, Read, Write claim and Write assessment, based on S. Keshav's
   [*How to Read a Paper*](https://doi.org/10.1145/1273445.1273458).
 - **Where each paper is** - A short trail before each title shows which passes
-  are done and what's left. A paper waiting for its claim shows how many days
-  ago you read it.
+  are done and what's left.
 - **A row for every paper** - Every paper under **Papers from** that doesn't
   have a note yet shows up as a row. Import four hundred search results, and
   you get four hundred rows without a single new file in your vault.
@@ -298,7 +297,7 @@ decide something new: read it, defer it again, or drop it.
 
 Clicking a row takes you to the work itself: Zotero for a reading, the heading
 for a claim or an assessment, the triage dialog, or the paper's note from
-Deferred or Filed. The icon at the end of each row does the same, and it's
+Deferred or Filed. In the four stages, the icon at the end of each row does the same, and it's
 there so you know beforehand where a click will take you. It's faint until you
 hover over the row, and then the tick for finishing the step shows up beside
 it. The row of the note you're in is highlighted. Clicking it never moves your
@@ -310,8 +309,7 @@ filled when it's done, outlined where the paper is now, and dim for what's
 still to come. Hover over it to read it in words. The first bar is always Read,
 because Triage decides whether a paper comes in at all and isn't on the trail.
 An assessment shows up on the trail once you promote the paper, since most
-papers end at the claim. A paper in Write claim also shows how many days ago
-you read it, like "9d", because that's what fades.
+papers end at the claim.
 
 **Next** opens whatever will go stale first: a claim before an assessment, both
 before a new paper, and triage last. A paper you read yesterday fades from

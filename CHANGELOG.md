@@ -16,15 +16,14 @@ breaking is in [Compatibility](docs/compatibility.md).
   and dim for what's still to come. Hover over it to read it. An assessment
   shows up on the trail once you promote the paper, and Triage isn't on it,
   so the first bar always means Read.
-- A paper waiting for its claim shows how many days ago you read it, like
-  "9d". What a paper argues fades from memory quickly, and the number says
-  which claims are fading.
 - The icon that says where a row takes you is always there, faint until you
   hover over the row. The tick still only shows on hover. The tick for
   reading is now called **Finished reading…**, with the dots saying that a
   question follows.
-- Rows in Deferred and Filed no longer have an icon each. The section's
-  heading has it, and the outcome is in the row's tooltip.
+- Rows in Deferred and Filed no longer have an icon each. Hover over a row in
+  Filed to see whether you read, summarised, assessed or dropped the paper.
+- Titles in the queue are a little shorter again, to make room for the trail
+  and the icon at the end of each row.
 - The right-click menu says what each line does first, like "Come back to it
   later…", and the status it leads to after it, in grey. Before, a line on a
   paper you hadn't read started with the status, like "Deferred: come back to

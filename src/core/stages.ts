@@ -272,7 +272,7 @@ export const RESTING: Record<'deferred' | 'filed', { label: string; icon: string
  *
  * A stage keeps its place when it empties. A section that vanished meant the
  * list moved under the cursor as you worked it, and you could never learn
- * where Reading sits; a zero is also worth reading, because "nothing to write
+ * where Read sits; a zero is also worth reading, because "nothing to write
  * up" is different from not being told.
  *
  * A stage the vault does not work is the exception: Triage with triage turned
@@ -952,35 +952,6 @@ export function trailWords(trail: TrailStep[]): string {
 	return [done ? `Done: ${done}.` : '', `Now: ${names('now')}.`, left ? `Still to come: ${left}.` : 'This is the last step.']
 		.filter(Boolean)
 		.join(' ');
-}
-
-/**
- * How many days a read paper has waited for its claim, or null when there's
- * nothing worth showing.
- *
- * The reason `next` puts claims first, shown on the row where you choose for
- * yourself: what a paper argues fades from memory within days, and a number
- * that grows says so without picking the paper for you. Counted from
- * `reading-date`, which on a paper in Write claim is the day you finished
- * reading it.
- *
- * Only on a claim row that hasn't come back from Deferred. A returned paper's
- * date is the day you deferred it, which would make the number a lie, and its
- * row already carries the deferral's own mark. Nothing on the day itself,
- * because "0 days" is noise on the paper you just finished.
- */
-export function claimAge(row: Row, task: Task, today: string): number | null {
-	if (task !== 'claim' || row.kind !== 'note' || row.note.due || row.note.decided === null) return null;
-	const from = Date.parse(row.note.decided.slice(0, 10));
-	const to = Date.parse(today);
-	if (Number.isNaN(from) || Number.isNaN(to)) return null;
-	const days = Math.floor((to - from) / 86_400_000);
-	return days >= 1 ? days : null;
-}
-
-/** A claim's age in words, for the tooltip on the number. */
-export function ageWords(days: number): string {
-	return `You read this ${days === 1 ? 'yesterday' : `${days} days ago`}, and its claim isn't written yet.`;
 }
 
 /**

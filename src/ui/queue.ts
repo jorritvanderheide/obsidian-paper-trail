@@ -15,8 +15,6 @@
 // note disagree, the note is right.
 import { ItemView, Menu, Notice, SearchComponent, debounce, setIcon, type App, type WorkspaceLeaf } from 'obsidian';
 import {
-	ageWords,
-	claimAge,
 	decidedWords,
 	matchesQuery,
 	rowTask,
@@ -541,6 +539,9 @@ function trailCell(self: HTMLElement, trail: TrailStep[] | null): void {
 	if (trail === null) return;
 	const cell = self.createDiv({ cls: 'paper-trail-trail' });
 	if (trail.length === 0) return;
+	// An image with a label, which is how a screen reader is told what a row of
+	// bars means. A plain div's label is ignored.
+	cell.setAttribute('role', 'img');
 	cell.setAttribute('aria-label', trailWords(trail));
 	for (const step of trail) cell.createDiv({ cls: `paper-trail-step is-${step.at}` });
 }
@@ -728,10 +729,6 @@ function sectionRows(
 		const actions = row.createDiv({ cls: 'paper-trail-workflow-actions' });
 		// The task's own end first, where it is reachable: a row you are
 		// coming back to is more often finished than started again.
-		// The days a claim has waited, first, so it stays put when the tick
-		// appears beside it.
-		const days = claimAge(entry, task, today());
-		if (days !== null) actions.createSpan({ cls: 'paper-trail-age', text: `${days}d`, attr: { 'aria-label': ageWords(days) } });
 		if (done && doneIcon) {
 			iconButton(actions, doneIcon, done, () => attempt(finish(context, task, entry), task), 'paper-trail-done');
 		}
@@ -869,9 +866,10 @@ function resting(
 			undefined,
 			[],
 		);
-		// No icon of its own: the section's header carries it, and one on every
-		// row repeated it down the list. The outcome and its reason are in the
-		// tooltip, which is also what a screen reader reads.
+		// No icon of its own, which on Deferred repeated the header's clock down
+		// the list. On Filed the icon was the one thing telling a dropped paper
+		// from an assessed one at a glance, and that is given up on purpose: the
+		// outcome and its reason are in the tooltip, which a screen reader reads.
 		row.dataset.path = entry.note.path;
 		row.setAttribute('aria-label', decidedWords(entry.note));
 		row.addEventListener('contextmenu', (event) => rowMenu(context, { kind: 'note', note: entry.note }, row, event));

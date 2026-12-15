@@ -62,6 +62,9 @@ export function paperMenu(menu: Menu, context: Context, row: Row): boolean {
 				.setTitle(
 					createFragment((title) => {
 						title.appendText(offer.choice.label);
+						// Hidden in Obsidian's own menus, where the state sits apart in grey.
+						// Native menus show only the text, and there it keeps the two apart.
+						title.createSpan({ cls: 'paper-trail-menu-sep', text: ' · ' });
 						title.createSpan({ cls: 'paper-trail-menu-state', text: label(offer.lands) });
 					}),
 				)
