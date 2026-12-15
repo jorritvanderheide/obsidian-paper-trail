@@ -181,7 +181,7 @@ describe('sources', () => {
 
 		await refreshLibrary(thesis);
 		expect(changedSince).toHaveBeenCalledWith(0, null);
-		expect(contents()).toEqual([{ group: null, items: [item('A')], collections: [collection('THESIS00')] }]);
+		expect(contents()).toEqual([{ group: null, items: [item('A')], collections: [collection('THESIS00')], collectionsRead: true }]);
 	});
 
 	it('reads nothing again when the sources change and the library has not', async () => {

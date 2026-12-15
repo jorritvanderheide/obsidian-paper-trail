@@ -66,6 +66,12 @@ describe('isGone', () => {
 		expect(isGone({ group: 5, collection: 'READING0' }, [mine])).toBe(false);
 		expect(isGone({ group: null, collection: 'CHAPTER1' }, [{ ...mine, collections: [] }])).toBe(false);
 	});
+
+	// The library's last collection deleted: its list comes back empty.
+	it('is gone when the list was read and came back empty', () => {
+		expect(isGone({ group: null, collection: 'CHAPTER1' }, [{ ...mine, collections: [], collectionsRead: true }])).toBe(true);
+		expect(isGone({ group: null, collection: 'CHAPTER1' }, [{ ...mine, collections: [], collectionsRead: false }])).toBe(false);
+	});
 });
 
 describe('shownKeys', () => {

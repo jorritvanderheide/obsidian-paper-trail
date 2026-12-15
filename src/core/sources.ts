@@ -29,6 +29,8 @@ export interface Contents {
 	group: number | null;
 	items: ApiItem[];
 	collections: ApiCollection[];
+	/** Whether the collection list has been read, so an empty one means none rather than not asked. */
+	collectionsRead?: boolean;
 }
 
 /** A Zotero group, as the local API lists them. */

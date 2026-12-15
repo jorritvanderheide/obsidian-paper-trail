@@ -61,8 +61,7 @@ export const QUEUE_VIEW = 'paper-trail-queue';
  * living in the sidebar. Neither wants to inherit from the other.
  */
 export function renderQueue(root: HTMLElement, context: Context): void {
-	const { notes, rows: all, waiting: allWaiting, done: allDone, source, shown, gone } = shownQueue(context);
-	if (gone !== null) new Notice(`${gone} isn't in Zotero anymore, so the queue shows all your papers again.`);
+	const { notes, rows: all, waiting: allWaiting, done: allDone, source, shown } = shownQueue(context);
 
 	// Which host this is, for the handful of things that differ. A pane has a
 	// height to fill and controls to carry; a block is a view on somebody's note.
@@ -334,8 +333,17 @@ function searchBox(header: HTMLElement, context: Context, kept: HTMLElement | nu
  * read as a whole hasn't needed them until now.
  */
 async function pickCollection(context: Context): Promise<void> {
-	const read = contents().map((library) => library.group);
+	// Only the libraries the sources read now: one whose source was taken off
+	// is still held, but no longer kept current.
+	const read = contents()
+		.map((library) => library.group)
+		.filter((group) => context.settings.sources.some((source) => source.group === group));
 	await Promise.all(read.map((group) => refreshCollections(group)));
+	const contact = lastContact();
+	if (contact !== null && !contact.reachable) {
+		new Notice(contact.reason);
+		return;
+	}
 	const choices = collectionChoices(libraryChoices().filter((library) => read.includes(library.group)));
 	if (choices.length === 0) {
 		new Notice("Zotero doesn't have any collections in the libraries the queue reads. Make one in Zotero, then try again.");

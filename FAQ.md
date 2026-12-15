@@ -81,6 +81,18 @@ bottom of the list. Drag it back to where it was, and set its dropdown to what
 it was before, Triage first or Straight to Read. Then its papers without a
 note are back where they were.
 
+### "The collection you were showing isn't in Zotero anymore, so the queue shows all your papers again."
+
+The pane's filter was showing one collection, and that collection was deleted
+in Zotero, or moved to another library. The filter is off now, and nothing in
+your notes changed. Click the filter button to pick another collection.
+
+### "Zotero doesn't have any collections in the libraries the queue reads. Make one in Zotero, then try again."
+
+The filter can only show a collection from a library under **Papers from**,
+and those libraries have no collections yet. Make one in Zotero and put papers
+in it, then click the filter button again.
+
 ### "A collection under Papers from isn't in Zotero anymore"
 
 A collection you added under **Papers from** was deleted in Zotero. In Paper

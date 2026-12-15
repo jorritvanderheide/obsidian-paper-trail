@@ -7,7 +7,7 @@
 // A paper is a note that names a Zotero item, not a note in a particular
 // folder, so keying off the frontmatter rather than the path keeps the rules
 // independent of the vault's layout.
-import { TFile, type App } from 'obsidian';
+import { Notice, TFile, type App } from 'obsidian';
 import { inTemplates } from './core/paper-note';
 import {
 	isDue,
@@ -133,25 +133,27 @@ export function queue(context: Context): {
 
 /**
  * The queue as the pane shows it: narrowed to the collection the filter names,
- * if any. `shown` is what to call that collection. `gone` names one Zotero
- * no longer has, which clears the filter, so the pane can say why it went.
+ * if any. `shown` is what to call that collection. One Zotero no longer has
+ * clears the filter, and says so here, whichever of Next, the triage dialog or
+ * a view noticed first.
  *
  * Next and the triage dialog use this, so they go through what you see. The
  * papers a deferral can wait for don't: you may wait for one outside it.
  */
-export function shownQueue(context: Context): ReturnType<typeof queue> & { shown: string | null; gone: string | null } {
+export function shownQueue(context: Context): ReturnType<typeof queue> & { shown: string | null } {
 	const all = queue(context);
 	const shown = shownCollection();
-	if (shown === null) return { ...all, shown: null, gone: null };
+	if (shown === null) return { ...all, shown: null };
 
 	const libraries = contents();
 	const label = shownLabel(shown, libraryChoices()) ?? 'A collection';
 	if (isGone(shown, libraries)) {
 		showCollection(context.app, null);
-		return { ...all, shown: null, gone: label };
+		new Notice(`The collection you were showing isn't in Zotero anymore, so the queue shows all your papers again.`);
+		return { ...all, shown: null };
 	}
 	const placed = place(libraries, context.settings.sources, context.settings.subcollections);
-	return { ...narrowQueue(all, shownKeys(shown, libraries, placed)), shown: label, gone: null };
+	return { ...narrowQueue(all, shownKeys(shown, libraries, placed)), shown: label };
 }
 
 /** Why the queue is not showing everything the sources ask for, or null. */

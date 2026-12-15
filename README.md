@@ -224,8 +224,9 @@ decide whether the next one is worth it.
 yet. Every paper under **Papers from** that doesn't have a note in your vault
 shows up here, unless you turned on triage for where it came from. Those rows
 come straight from Zotero, and no file is made for them until you decide
-something, or pick the paper with **Add paper from Zotero**. Clicking a row opens the PDF in Zotero's reader, and reading doesn't
-write anything to your vault. When you're done, the tick, **Finished reading…**,
+something, or pick the paper with **Add paper from Zotero**. Clicking a row
+opens the PDF in Zotero's reader, and reading doesn't write anything to your
+vault. When you're done, the tick, **Finished reading…**,
 asks what came of it:
 
 - *Worth summarising*: a second pass is enough.

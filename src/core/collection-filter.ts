@@ -44,12 +44,15 @@ export function sameShown(a: Shown, b: Shown): boolean {
 
 /**
  * Whether Zotero has said the collection is gone: its library has been read,
- * its collections are known, and this one isn't among them. A list not read
- * yet says nothing either way.
+ * its collection list has been read, and this one isn't on it. A list not
+ * read yet says nothing either way. Without `collectionsRead`, a list with
+ * something on it counts as read.
  */
 export function isGone(shown: Shown, contents: Contents[]): boolean {
 	const library = contents.find((entry) => entry.group === shown.group);
-	return library !== undefined && library.collections.length > 0 && !library.collections.some((entry) => entry.key === shown.collection);
+	if (!library) return false;
+	const read = library.collectionsRead ?? library.collections.length > 0;
+	return read && !library.collections.some((entry) => entry.key === shown.collection);
 }
 
 /**

@@ -32,6 +32,8 @@ interface Held {
 	collections: ApiCollection[];
 	/** The library version the collection list was read at, or null before it was. */
 	collectionsAt: number | null;
+	/** Whether the collection list has been read at all this session. */
+	collectionsRead: boolean;
 }
 
 /** Your own library under null, and each group under its id. */
@@ -70,7 +72,7 @@ export function library(group: number | null = null): ApiItem[] {
 /** Every library that has been read, as `place` wants them. */
 export function contents(): Contents[] {
 	return [...held].flatMap(([group, entry]) =>
-		entry.read ? [{ group, items: entry.items, collections: entry.collections }] : [],
+		entry.read ? [{ group, items: entry.items, collections: entry.collections, collectionsRead: entry.collectionsRead }] : [],
 	);
 }
 
@@ -122,6 +124,7 @@ export async function refreshCollections(group: number | null = null): Promise<v
 		const entry = entryOf(group);
 		entry.collections = await allCollections(group);
 		entry.collectionsAt = null;
+		entry.collectionsRead = true;
 	} catch {
 		// `source` has already recorded why, and the settings tab says so.
 	}
@@ -130,7 +133,7 @@ export async function refreshCollections(group: number | null = null): Promise<v
 function entryOf(group: number | null): Held {
 	let entry = held.get(group);
 	if (!entry) {
-		entry = { items: [], version: 0, read: false, collections: [], collectionsAt: null };
+		entry = { items: [], version: 0, read: false, collections: [], collectionsAt: null, collectionsRead: false };
 		held.set(group, entry);
 	}
 	return entry;
@@ -240,6 +243,7 @@ async function look(group: number | null, scoped: boolean): Promise<boolean> {
 		const before = JSON.stringify(entry.collections);
 		entry.collections = await allCollections(group);
 		entry.collectionsAt = state.version;
+		entry.collectionsRead = true;
 		moved = JSON.stringify(entry.collections) !== before;
 	}
 
