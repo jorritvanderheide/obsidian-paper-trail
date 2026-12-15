@@ -365,6 +365,20 @@ dashboard. The block only shows what's outstanding, without the toolbar and
 without Deferred and Filed, so your note doesn't fill up with everything you've
 already finished.
 
+A block can also show one collection, with the collections inside it, like a
+chapter's. Write the collection's path on a line inside the block:
+
+````markdown
+```paper-trail
+collection: Thesis / Chapter 3
+```
+````
+
+The path is the one Zotero shows, and capitals don't matter. You only need the
+library's name in front, like `My library / Thesis`, when two libraries have
+a collection with the same path. A block with a collection always shows that
+collection, whatever the pane's filter shows.
+
 <br/>
 
 ## 7 The paper note
@@ -768,7 +782,9 @@ doesn't send anything anywhere.
   into focus (a single request asking what changed since last time), when you
   open a paper note or Paper Trail's settings, when you follow a link to a note
   that doesn't exist before your library could be read, when you open the
-  list of collections to show in the queue, and when a command needs it.
+  list of collections to show in the queue, when a queue block that names a
+  collection is shown or Obsidian comes back into focus with one on screen,
+  and when a command needs it.
 - **Storage:** What Zotero returns is kept in memory while Obsidian runs, and
   never written to disk.
 

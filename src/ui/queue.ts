@@ -38,7 +38,7 @@ import {
 import { DEFAULT_ROWS, fit, fitGroups, groupedLines, type Group } from '../core/fit';
 import { act, finish, next, openNote } from '../commands/workflow';
 import { iconOf } from '../core/triage';
-import { shownQueue, sourcesProblem } from '../outstanding';
+import { collectionQueue, shownQueue, sourcesProblem } from '../outstanding';
 import { collectionChoices, type ShownChoice } from '../core/collection-filter';
 import { onShownChanged, showCollection, shownCollection } from '../filter';
 import { WhileWriting } from './editing';
@@ -60,9 +60,17 @@ export const QUEUE_VIEW = 'paper-trail-queue';
  * A free function rather than a method, because two very different hosts need
  * it: a `MarkdownRenderChild` living inside someone's note, and an `ItemView`
  * living in the sidebar. Neither wants to inherit from the other.
+ *
+ * A block that names a collection hands it over as `only`, and it is kept on
+ * the element, so a fold or a more link that redraws from the element alone
+ * still draws that collection. Such a block ignores the pane's filter.
  */
-export function renderQueue(root: HTMLElement, context: Context): void {
-	const { notes, rows: all, waiting: allWaiting, done: allDone, source, shown } = shownQueue(context);
+export function renderQueue(root: HTMLElement, context: Context, only?: ShownChoice): void {
+	if (only !== undefined) fixed.set(root, only);
+	const own = fixed.get(root);
+	const { notes, rows: all, waiting: allWaiting, done: allDone, source, shown } = own
+		? { ...collectionQueue(context, own.shown), shown: own.label }
+		: shownQueue(context);
 
 	// Which host this is, for the handful of things that differ. A pane has a
 	// height to fill and controls to carry; a block is a view on somebody's note.
@@ -101,7 +109,7 @@ export function renderQueue(root: HTMLElement, context: Context): void {
 	// itself at home: the pane is where it lives, and the palette has Next in it
 	// for anywhere else. The list still acts, because the rows still do.
 	if (sidebar) toolbar(root, context, all, buckets, visible, searching, box, typing);
-	if (shown !== null) shownLine(root, context, shown);
+	if (shown !== null) shownLine(root, context, shown, own === undefined);
 
 	// The tree inside the scroller, rather than the scroller itself, and it is
 	// stretched to the pane's full height. That is what lets the record below
@@ -362,13 +370,30 @@ async function pickCollection(context: Context): Promise<void> {
 }
 
 /**
- * The line saying the queue is narrowed, with the way back. In the block too,
- * so a queue in a note never looks quietly short.
+ * The line saying the queue is narrowed, with the way back when there is one.
+ * In the block too, so a queue in a note never looks quietly short. A block
+ * that names its collection has no way back here: the note says what it shows.
  */
-function shownLine(root: HTMLElement, context: Context, label: string): void {
+function shownLine(root: HTMLElement, context: Context, label: string, undo: boolean): void {
 	const line = root.createDiv({ cls: 'paper-trail-shown' });
 	line.createDiv({ cls: 'paper-trail-shown-label', text: `Only papers in ${label}` });
-	line.createEl('button', { text: 'Show all' }).addEventListener('click', () => showCollection(context.app, null));
+	if (undo) line.createEl('button', { text: 'Show all' }).addEventListener('click', () => showCollection(context.app, null));
+}
+
+/** The collection each block that names one shows, by the element it draws into. */
+const fixed = new WeakMap<HTMLElement, ShownChoice>();
+
+/**
+ * A block that can't show its queue yet, or at all, says why in its place: a
+ * line it doesn't understand, a collection Zotero doesn't have, or a wait for
+ * Zotero's collection list.
+ */
+export function renderBlockMessage(root: HTMLElement, text: string, problem: boolean): void {
+	fixed.delete(root);
+	root.empty();
+	root.addClass('paper-trail', 'paper-trail-block');
+	if (problem) root.createDiv({ cls: 'paper-trail-offline' }).createDiv({ cls: 'paper-trail-offline-reason', text });
+	else root.createDiv({ cls: 'pane-empty', text });
 }
 
 /** Ask Zotero now, and say what it said: always when it is not there, and what it found unless told to be quiet. */

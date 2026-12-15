@@ -28,7 +28,7 @@ import { place, sourceIndex, sourceProblem } from './core/sources';
 import { storedKey, type ItemRef } from './core/zotero';
 import { workflowOf } from './core/settings';
 import { contents, groups, libraryChoices } from './library';
-import { isGone, narrowQueue, shownKeys, shownLabel } from './core/collection-filter';
+import { isGone, narrowQueue, shownKeys, shownLabel, type Shown } from './core/collection-filter';
 import { shownCollection, showCollection } from './filter';
 import type { Context } from './context';
 import { today } from './today';
@@ -152,8 +152,18 @@ export function shownQueue(context: Context): ReturnType<typeof queue> & { shown
 		new Notice(`The collection you were showing isn't in Zotero anymore, so the queue shows all your papers again.`);
 		return { ...all, shown: null };
 	}
+	return { ...narrowed(context, all, shown), shown: label };
+}
+
+/** The queue with only one collection's papers, for a block that names one. */
+export function collectionQueue(context: Context, shown: Shown): ReturnType<typeof queue> {
+	return narrowed(context, queue(context), shown);
+}
+
+function narrowed(context: Context, all: ReturnType<typeof queue>, shown: Shown): ReturnType<typeof queue> {
+	const libraries = contents();
 	const placed = place(libraries, context.settings.sources, context.settings.subcollections);
-	return { ...narrowQueue(all, shownKeys(shown, libraries, placed)), shown: label };
+	return narrowQueue(all, shownKeys(shown, libraries, placed));
 }
 
 /** Why the queue is not showing everything the sources ask for, or null. */

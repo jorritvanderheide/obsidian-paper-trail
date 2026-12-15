@@ -1,0 +1,74 @@
+// What a ```paper-trail``` block asks for, from the lines inside it.
+//
+// One option, `collection:`, naming a Zotero collection by its path, like
+// `collection: Thesis / Chapter 3`. That block then shows only that collection,
+// whatever the pane's filter is. An empty block is the whole queue, as before.
+//
+// By name rather than by Zotero's key, because a person writes and reads it.
+// The cost is that renaming the collection in Zotero leaves the block asking
+// for one that isn't there, which the block says.
+//
+// Pure: the caller hands over the block's text and what Zotero has.
+import type { ShownChoice } from './collection-filter';
+
+/** What a block's lines ask for: a collection by name, or nothing. */
+export type BlockOptions = { collection: string | null } | { problem: string };
+
+/** The example every message about the block gives. */
+const EXAMPLE = 'collection: Thesis / Chapter 3';
+
+/** Read a block's lines. Blank lines are fine; anything else has to be an option it knows. */
+export function blockOptions(source: string): BlockOptions {
+	let collection: string | null = null;
+	for (const raw of source.split(/\r?\n/)) {
+		const line = raw.trim();
+		if (line === '') continue;
+		const match = /^([^:]+):(.*)$/.exec(line);
+		const name = match?.[1]?.trim().toLowerCase();
+		const value = match?.[2]?.trim() ?? '';
+		if (name !== 'collection' || value === '') {
+			return {
+				problem: `This queue block has a line Paper Trail doesn't understand: "${line}". A block can name one collection, like ${EXAMPLE}, or be empty for the whole queue.`,
+			};
+		}
+		collection = value;
+	}
+	return { collection };
+}
+
+/** A path, compared the way people write it: any case, any spaces around the slashes. */
+function normal(path: string): string {
+	return path
+		.split('/')
+		.map((part) => part.trim().toLowerCase())
+		.join('/');
+}
+
+/** The path without the library's name in front. */
+function inLibrary(label: string): string {
+	return label.slice(label.indexOf(' / ') + 3);
+}
+
+/**
+ * The collection a block names, from the collections the queue's libraries
+ * have. Its path can start with the library's name, like `My library / Thesis`,
+ * or leave it out when only one library has a collection by that path.
+ *
+ * `read` says whether every library's collection list has been read, so a name
+ * not found yet is "not known yet" rather than "not there". Null is that wait.
+ */
+export function findCollection(name: string, choices: ShownChoice[], read: boolean): ShownChoice | { problem: string } | null {
+	const wanted = normal(name);
+	const full = choices.filter((choice) => normal(choice.label) === wanted);
+	const matches = full.length > 0 ? full : choices.filter((choice) => normal(inLibrary(choice.label)) === wanted);
+	if (matches.length === 1) return matches[0] ?? null;
+	if (matches.length > 1) {
+		return {
+			problem: `More than one library has a collection called "${name}". Put the library's name in front, like ${matches[0]?.label ?? EXAMPLE}.`,
+		};
+	}
+	if (!read) return null;
+	return {
+		problem: `Zotero has no collection called "${name}" in the libraries under Papers from. Check the name in this block against Zotero, like ${EXAMPLE}.`,
+	};
+}

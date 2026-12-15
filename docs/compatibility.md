@@ -99,7 +99,9 @@ are in [Zotero](zotero.md).
 - **The queue's view type** `paper-trail-queue` is saved in the workspace
   layout. Renaming it breaks the pane people have open.
 - **The queue block** is a `paper-trail` code block in people's notes.
-  Renaming it is breaking.
+  Renaming it is breaking, and so is renaming or removing its `collection:`
+  option, or changing how a collection's path is matched so a block that
+  found one finds none. Adding an option is not.
 - There are no `obsidian://` URIs to keep.
 
 ## Due Credit and In the Open

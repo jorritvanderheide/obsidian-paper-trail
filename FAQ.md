@@ -93,6 +93,25 @@ The filter can only show a collection from a library under **Papers from**,
 and those libraries have no collections yet. Make one in Zotero and put papers
 in it, then click the filter button again.
 
+### "This queue block has a line Paper Trail doesn't understand: …"
+
+A queue block can be empty, for the whole queue, or have one line naming a
+collection, like `collection: Thesis / Chapter 3`. The message quotes the
+line it didn't understand. Fix it or delete it in the note.
+
+### "Zotero has no collection called "…" in the libraries under Papers from. …"
+
+The collection a queue block names wasn't found. It may have been renamed or
+deleted in Zotero, or it's in a library that isn't under **Papers from**.
+Check the path in the block against Zotero's collection list, with a slash
+between a collection and the one inside it.
+
+### "More than one library has a collection called "…". …"
+
+Two libraries under **Papers from** have a collection with that path, for
+example your own and a group's. Put the library's name in front in the block,
+like `collection: My library / Thesis`.
+
 ### "A collection under Papers from isn't in Zotero anymore"
 
 A collection you added under **Papers from** was deleted in Zotero. In Paper

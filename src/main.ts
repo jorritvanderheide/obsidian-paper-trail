@@ -74,8 +74,8 @@ export default class PaperTrail extends Plugin {
 		// A [[citekey]] link to a paper with no note goes to Zotero, so that
 		// following it doesn't leave an empty note behind.
 		this.register(guardLinks(this));
-		this.registerMarkdownCodeBlockProcessor(WORKFLOW_BLOCK, (_source, el, ctx) => {
-			ctx.addChild(new WorkflowBlock(el, this));
+		this.registerMarkdownCodeBlockProcessor(WORKFLOW_BLOCK, (source, el, ctx) => {
+			ctx.addChild(new WorkflowBlock(el, this, source));
 		});
 
 		this.command('open-queue', 'Open queue', () => openQueue(this.app));

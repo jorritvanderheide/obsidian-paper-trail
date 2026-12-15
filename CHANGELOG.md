@@ -9,6 +9,9 @@ breaking is in [Compatibility](docs/compatibility.md).
   the papers you're reading and writing about get the room. Click it to open
   it, and it stays open until you close the queue. When Triage is the only
   section with papers in it, it starts open. **Next** works as before.
+- A queue block can show one collection, with the collections inside it. Put
+  a line like `collection: Thesis / Chapter 3` inside the block. A block
+  without one shows the whole queue, as before.
 
 ## 2.5.0
 
