@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_ROWS, fit } from '../src/core/fit';
+import { DEFAULT_ROWS, fit, fitGroups, groupedLines } from '../src/core/fit';
 
 /** What a section actually occupies: its rows, plus the line hiding the rest. */
 const used = (shown: number[], counts: number[]) =>
@@ -98,5 +98,38 @@ describe('fit shares between sections', () => {
 
 	it('copes with no sections', () => {
 		expect(fit([], 10)).toEqual([]);
+	});
+});
+
+describe('groupedLines', () => {
+	it('counts a header per group and the rows of the open ones', () => {
+		expect(groupedLines([{ count: 5, open: true }, { count: 40, open: false }, { count: 2, open: true }])).toBe(3 + 5 + 2);
+	});
+});
+
+describe('fitGroups', () => {
+	it('shows every row when the share holds them all', () => {
+		const groups = [{ count: 2, open: true }, { count: 3, open: true }];
+		expect(fitGroups(groups, groupedLines(groups))).toEqual([2, 3]);
+	});
+
+	it('shares what is left after the headers, with no row left empty', () => {
+		// Seven lines given, out of 2 + 4 + 20 wanted, so the section was cut
+		// short and its own "and N more" line came with the share. Two headers
+		// leave six lines: two rows and an "and N more" for each group, shared
+		// fairly as `fit` shares the pane.
+		const groups = [{ count: 4, open: true }, { count: 20, open: true }];
+		const shown = fitGroups(groups, 7);
+		expect(shown).toEqual([2, 2]);
+		const lines = groups.length + shown.reduce((sum, n, i) => sum + n + (n < groups[i]!.count ? 1 : 0), 0);
+		expect(lines).toBe(7 + 1);
+	});
+
+	it('shows nothing of a shut group', () => {
+		expect(fitGroups([{ count: 4, open: false }, { count: 2, open: true }], 10)).toEqual([0, 2]);
+	});
+
+	it('gives each group the fixed cap when nothing is measured', () => {
+		expect(fitGroups([{ count: 10, open: true }, { count: 2, open: true }], null)).toEqual([DEFAULT_ROWS, 2]);
 	});
 });

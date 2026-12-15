@@ -162,7 +162,8 @@ If you want to work on the plugin, or build something on top of its notes:
 - **One click to the PDF** - A row in Read opens the paper in Zotero's
   reader.
 - **Nothing is written until you decide** - Reading a paper leaves your vault
-  alone.
+  alone. The one exception is **Add paper from Zotero**, which writes the
+  note of the paper you pick.
 - **New papers show up by themselves** - When you come back to Obsidian, the
   queue picks up whatever you saved to Zotero in the meantime.
 - **One collection or the whole library** - Limit the queue to the collection
@@ -223,7 +224,7 @@ decide whether the next one is worth it.
 yet. Every paper under **Papers from** that doesn't have a note in your vault
 shows up here, unless you turned on triage for where it came from. Those rows
 come straight from Zotero, and no file is made for them until you decide
-something. Clicking a row opens the PDF in Zotero's reader, and reading doesn't
+something, or pick the paper with **Add paper from Zotero**. Clicking a row opens the PDF in Zotero's reader, and reading doesn't
 write anything to your vault. When you're done, the tick, **Finished reading…**,
 asks what came of it:
 
@@ -774,7 +775,8 @@ doesn't send anything anywhere.
 ### 13.4 Files it writes
 
 - **Paper notes:** One per paper, in the papers folder, created when you make a
-  decision about a paper. In an existing note, Paper Trail only writes the
+  decision about a paper, or when you pick a paper that has no note with **Add
+  paper from Zotero**. In an existing note, Paper Trail only writes the
   fields from [What a decision writes](#91-what-a-decision-writes), the fields
   that come from Zotero (`title`, `aliases`, `authors`, `year`, `citekey`,
   `zotero` and the item key property), the status tag if you set one, the

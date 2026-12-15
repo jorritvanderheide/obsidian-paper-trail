@@ -75,3 +75,34 @@ export function fit(counts: readonly number[], budget: number | null): number[] 
 
 	return shown;
 }
+
+/** A group of rows inside a section: how many it holds, and whether it's open. */
+export interface Group {
+	count: number;
+	open: boolean;
+}
+
+/** The lines a grouped section wants: a header per group, and the rows of the open ones. */
+export function groupedLines(groups: readonly Group[]): number {
+	return groups.reduce((sum, group) => sum + 1 + (group.open ? group.count : 0), 0);
+}
+
+/**
+ * How many rows each group shows, from the lines its section was given by
+ * `fit`, after a line for each group's header. A shut group shows none.
+ *
+ * Split between the open groups the way `fit` splits the pane between
+ * sections, each with its own "and N more". A section cut short was given a
+ * line for its own "and N more" on top of its share, which a grouped section
+ * doesn't draw, so that line goes to the groups. A null share is a queue with
+ * nothing to measure, where each group gets the fixed cap a section gets.
+ */
+export function fitGroups(groups: readonly Group[], share: number | null): number[] {
+	const open = groups.filter((group) => group.open);
+	const budget = share === null ? null : Math.max(0, share + (share < groupedLines(groups) ? 1 : 0) - groups.length);
+	const shares = fit(
+		open.map((group) => group.count),
+		budget,
+	);
+	return groups.map((group) => (group.open ? (shares[open.indexOf(group)] ?? 0) : 0));
+}

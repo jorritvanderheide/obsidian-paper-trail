@@ -34,7 +34,7 @@ import {
 	type TaskDefinition,
 	type TrailStep,
 } from '../core/stages';
-import { DEFAULT_ROWS, fit } from '../core/fit';
+import { DEFAULT_ROWS, fit, fitGroups, groupedLines, type Group } from '../core/fit';
 import { act, finish, next, openNote } from '../commands/workflow';
 import { iconOf } from '../core/triage';
 import { queue, sourcesProblem } from '../outstanding';
@@ -43,7 +43,7 @@ import { attempt, say } from './notify';
 import { paperMenu } from './paper-menu';
 import { lastContact } from '../source';
 import { libraryChoices, onLibraryChange, refreshLibrary } from '../library';
-import { sourceName, withTriage, type Source } from '../core/sources';
+import { canRemove, sameSource, sourceName, withTriage, type Source } from '../core/sources';
 import { workflowOf } from '../core/settings';
 import { onSettingsChanged, settingsChanged, type Context } from '../context';
 import { today } from '../today';
@@ -161,7 +161,7 @@ export function renderQueue(root: HTMLElement, context: Context): void {
 
 	// Grouped Triage asks for a line per group as well, and only for the rows of
 	// the groups that are open.
-	const wanted = open.map((entry) => (entry.groups ? grouped(entry.groups, context.settings.sources, searching) : entry.rows.length));
+	const wanted = open.map((entry) => (entry.groups ? groupedLines(sizes(entry.groups, context.settings.sources, searching)) : entry.rows.length));
 	const budget = capacity(root, files, open.length + pinned);
 	const shares = fit(wanted, budget);
 	open.forEach((entry, index) => {
@@ -711,37 +711,33 @@ function isShut(group: SourceGroup, sources: Source[]): boolean {
 	return shutSources.has(foldKey(sourceOf(group, sources)));
 }
 
-/** The lines grouped Triage wants: a header per group, and the rows of the open ones. */
-function grouped(groups: SourceGroup[], sources: Source[], searching: boolean): number {
-	return groups.reduce((sum, group) => sum + 1 + (searching || !isShut(group, sources) ? group.rows.length : 0), 0);
+/** Each group's size and whether it's open, for `fit`. A search opens them all. */
+function sizes(groups: SourceGroup[], sources: Source[], searching: boolean): Group[] {
+	return groups.map((group) => ({ count: group.rows.length, open: searching || !isShut(group, sources) }));
 }
 
 /**
- * Triage, a folding group per source, in the order of Papers from.
- *
- * The section's share of the pane is split between the open groups the way
- * `fit` splits the pane between sections, after a line for each group's own
- * header. An opened section shows every row, as it does without groups. A
- * null share is a queue with nothing to measure, like a block in a note,
- * where each group gets the fixed cap a section gets.
+ * Triage, a folding group per source, in the order of Papers from, with the
+ * rows `fitGroups` gives each. An opened section shows every row, as it does
+ * without groups.
  */
 function groupRows(children: HTMLElement, context: Context, groups: SourceGroup[], shown: number | null, searching: boolean): void {
 	const sources = context.settings.sources;
 	const libraries = libraryChoices();
-	const open = groups.filter((group) => searching || !isShut(group, sources));
 	const all = searching || expanded.has('triage');
-	const counts = open.map((group) => group.rows.length);
-	const shares = all ? counts : fit(counts, shown === null ? null : Math.max(0, shown - groups.length));
+	const shares = all ? groups.map((group) => group.rows.length) : fitGroups(sizes(groups, sources, searching), shown);
 
-	for (const group of groups) {
+	for (const [n, group] of groups.entries()) {
 		const source = sourceOf(group, sources);
 		const index = group.source;
-		const name = source ? sourceName(source, libraries) : 'Not under Papers from';
+		const name = source ? sourceName(source, libraries) : 'Other papers';
 		const key = foldKey(source);
 		const rows = folder(children, {
 			label: name,
 			icon: !source ? 'file-question' : source.collection ? 'folder' : source.group === null ? 'library' : 'users',
-			hint: source ? `Papers from ${name}. Right-click to change where its new papers go.` : "Papers with a note that aren't in any source under Papers from.",
+			hint: source
+				? `Papers from ${name}. Right-click to change where its new papers go.`
+				: "Papers with a note that Paper Trail can't match to a source under Papers from. Zotero may not have sent their library yet, or they aren't in any of your sources.",
 			count: group.rows.length,
 			open: !shutSources.has(key),
 			toggle: searching
@@ -751,10 +747,10 @@ function groupRows(children: HTMLElement, context: Context, groups: SourceGroup[
 						else shutSources.add(key);
 						renderQueue(paneOf(children), context);
 					},
-			menu: source && index !== null ? (event, header) => sourceMenu(context, index, header, event) : undefined,
+			menu: source && index !== null ? (event, header) => sourceMenu(context, source, header, event) : undefined,
 		});
 		if (!rows) continue;
-		sectionRows(rows, context, 'triage', group.rows, shares[open.indexOf(group)] ?? DEFAULT_ROWS);
+		sectionRows(rows, context, 'triage', group.rows, shares[n] ?? DEFAULT_ROWS);
 	}
 }
 
@@ -766,11 +762,14 @@ function groupRows(children: HTMLElement, context: Context, groups: SourceGroup[
  * because you decide them while you're going through the source's papers.
  * Switching moves only the papers you haven't decided on, since a decision is
  * in the paper's note. Taking a source off loses nothing: a paper with a note
- * stays, and adding the source again brings the rest back. The last source
- * can't be taken off here, since that would empty the queue.
+ * stays, and adding the source again brings the rest back (`canRemove`).
+ *
+ * Found again by where it is rather than by its place in the list, which the
+ * settings or another view may have changed since this was drawn.
  */
-function sourceMenu(context: Context, index: number, header: HTMLElement, event: MouseEvent): void {
+function sourceMenu(context: Context, drawn: Source, header: HTMLElement, event: MouseEvent): void {
 	const sources = context.settings.sources;
+	const index = sources.findIndex((entry) => sameSource(entry, drawn));
 	const source = sources[index];
 	if (!source) return;
 	event.preventDefault();
@@ -793,7 +792,7 @@ function sourceMenu(context: Context, index: number, header: HTMLElement, event:
 				}),
 		);
 	}
-	if (sources.length > 1) {
+	if (canRemove(sources)) {
 		menu.addSeparator();
 		menu.addItem((item) =>
 			item

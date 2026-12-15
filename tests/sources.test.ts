@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { place, sameSource, sourceChoices, sourceIndex, sourceLabel, sourceName, sourceProblem, withTriage, type Contents, type LibraryChoice, type Source } from '../src/core/sources';
+import { canRemove, place, sameSource, sourceChoices, sourceIndex, sourceLabel, sourceName, sourceProblem, withTriage, type Contents, type LibraryChoice, type Source } from '../src/core/sources';
 import type { ApiCollection } from '../src/core/collections';
 import type { ApiItem } from '../src/core/zotero';
 
@@ -222,5 +222,12 @@ describe('the source picker', () => {
 		expect(sourceName(source({ group: 5, collection: 'NOTREAD0' }), libraries)).toBe('Lab');
 		expect(sourceName(source({ group: 9 }), [])).toBe('Group 9');
 		expect(sourceName(source(), [])).toBe('My library');
+	});
+});
+
+describe('canRemove', () => {
+	it('lets any source go but the last', () => {
+		expect(canRemove([source(), source({ group: 5 })])).toBe(true);
+		expect(canRemove([source()])).toBe(false);
 	});
 });

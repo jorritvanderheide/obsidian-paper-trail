@@ -73,6 +73,14 @@ export function withTriage(sources: Source[], index: number, triage: boolean): S
 	return sources.map((source, n) => (n === index ? { ...source, triage } : source));
 }
 
+/**
+ * Whether a source can be taken off the list from the queue. Not the last one,
+ * since that would leave the queue with no papers from Zotero at all.
+ */
+export function canRemove(sources: Source[]): boolean {
+	return sources.length > 1;
+}
+
 /** Whether two sources name the same place, whatever each says about triage. */
 export function sameSource(a: Pick<Source, 'group' | 'collection'>, b: Pick<Source, 'group' | 'collection'>): boolean {
 	return a.group === b.group && a.collection === b.collection;

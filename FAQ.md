@@ -63,9 +63,9 @@ A few things to check:
 
 ### Can Paper Trail read my Zotero feeds?
 
-No. Zotero doesn't share its feeds with other programs: its local API only
-reaches your own library and your groups. Zotero's feed reader makes a good
-first triage, though. Skim the titles and abstracts there, and add the papers
+No. Zotero only lets other programs read your own library and your groups,
+and feeds aren't part of either. Zotero's feed reader makes a good first
+triage, though. Skim the titles and abstracts there, and add the papers
 you want to a collection like Inbox with **Add to My Library**. Add that
 collection under **Papers from**, with Triage first or Straight to Read. A
 paper that comes in this way also has its PDF, its annotations and a citation
@@ -74,8 +74,10 @@ key, which a feed item doesn't have.
 ### I stopped taking papers from a source by accident
 
 Add it again under Settings → Paper Trail → **Papers from**. Nothing was
-deleted: Zotero and your notes didn't change, and the papers without a note
-come back as they were.
+deleted, and Zotero and your notes didn't change. A source you add goes to the
+bottom of the list. Drag it back to where it was, and set its dropdown to what
+it was before, Triage first or Straight to Read. Then its papers without a
+note are back where they were.
 
 ### "A collection under Papers from isn't in Zotero anymore"
 
