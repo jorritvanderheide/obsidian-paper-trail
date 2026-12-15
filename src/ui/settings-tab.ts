@@ -23,10 +23,20 @@ const PASS_OPTIONS: Record<Passes, string> = {
 	none: 'None',
 };
 
+/**
+ * Where a source's new papers go, in the order the dropdown offers them: the
+ * default first. A dropdown and not a switch, because a switch next to a
+ * source's name reads as whether the source is used at all.
+ */
+const TRIAGE_OPTIONS = {
+	reading: 'Straight to Reading',
+	triage: 'Triage first',
+};
+
 /** What your own library is called in the source list, as Zotero calls it. */
 const MY_LIBRARY = 'My library';
 
-/** The control key for one source's triage switch, which is not a settings key. */
+/** The control key for one source's triage dropdown, which is not a settings key. */
 const TRIAGE_KEY = /^source-triage-(\d+)$/;
 
 export class SettingsTab extends PluginSettingTab {
@@ -39,7 +49,7 @@ export class SettingsTab extends PluginSettingTab {
 
 	getControlValue(key: string): unknown {
 		const triage = TRIAGE_KEY.exec(key);
-		if (triage) return this.plugin.settings.sources[Number(triage[1])]?.triage ?? false;
+		if (triage) return this.plugin.settings.sources[Number(triage[1])]?.triage ? 'triage' : 'reading';
 		return this.plugin.settings[key as Key];
 	}
 
@@ -116,7 +126,7 @@ export class SettingsTab extends PluginSettingTab {
 		const triage = TRIAGE_KEY.exec(key);
 		if (triage) {
 			const index = Number(triage[1]);
-			await this.saveSources(this.plugin.settings.sources.map((source, n) => (n === index ? { ...source, triage: value === true } : source)));
+			await this.saveSources(this.plugin.settings.sources.map((source, n) => (n === index ? { ...source, triage: value === 'triage' } : source)));
 			return;
 		}
 
@@ -185,7 +195,7 @@ export class SettingsTab extends PluginSettingTab {
 	}
 
 	/**
-	 * One row per source, with its triage switch.
+	 * One row per source, with where its new papers go.
 	 *
 	 * A group or collection Zotero no longer has keeps its row, named as
 	 * missing, rather than disappearing: the row is where it is fixed, and a
@@ -202,13 +212,11 @@ export class SettingsTab extends PluginSettingTab {
 			return {
 				name: label ?? `${name}${source.collection ? ` / ${source.collection}` : ''}${missing ? ' (not in Zotero)' : ''}`,
 				desc: !missing
-					? source.triage
-						? "Papers from here that you haven't decided about yet go to Triage first."
-						: "Papers from here go straight to Reading. Turn this on if other people add papers here, like a lab's reading list, so they go to Triage first."
+					? "Where papers from here that you haven't decided about yet go. Choose Triage first if other people add papers here, like a lab's reading list."
 					: library
 						? "⚠ Zotero doesn't have this collection anymore, so no papers come from it. Delete it here, or add the one you meant."
 						: "⚠ You're not in this Zotero group anymore, or it's gone, so no papers come from it. Delete it here.",
-				control: { type: 'toggle', key: `source-triage-${index}` },
+				control: { type: 'dropdown', key: `source-triage-${index}`, options: TRIAGE_OPTIONS },
 			};
 		});
 	}

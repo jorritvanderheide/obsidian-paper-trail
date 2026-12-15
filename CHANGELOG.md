@@ -3,6 +3,12 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- Under **Papers from**, each source has a dropdown, Straight to Reading or
+  Triage first, instead of a switch. The switch looked as if it turned the
+  source on and off. Your choices stay as they were.
+
 ## 2.2.1
 
 - Titles in the sidebar run to the edge of the pane. The buttons at the end of

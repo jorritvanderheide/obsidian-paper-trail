@@ -245,10 +245,10 @@ paper is still fresh in your mind.
 
 ### 6.2 Switching stages off
 
-**Triage** is optional, and you switch it on per source, with the switch next
-to each one under **Papers from**. Leave it off where you skim abstracts in your browser
+**Triage** is optional, and you choose it per source, in the dropdown next
+to each one under **Papers from**. Leave it at Straight to Reading where you skim abstracts in your browser
 and only save what you mean to read. Then saving a paper was already the
-decision, and it goes straight to Reading. Turn it on where papers arrive that
+decision, and it goes straight to Reading. Choose Triage first where papers arrive that
 you haven't made up your mind about, like a lab's shared reading list in a
 group library or a collection you fill from database searches. Each paper from
 there first shows up with its title, venue, year and abstract, and you choose
@@ -634,7 +634,7 @@ BibTeX is installed. Click the arrow to check again.
 | Setting | Default | |
 | --- | --- | --- |
 | **Papers from** | My library | Where the queue gets its papers. That can be your library, a group library, or collections in them, if your library holds more than the papers for this thesis. Add them, delete them, or drag them into order. If a paper is in more than one, it counts for the first. Papers that already have a note stay in the queue, even outside these. |
-| The switch next to each source | Off, on for a group | Under **Papers from**: on, papers from there that you haven't decided about go to Triage first. Off, they go straight to Reading. |
+| The dropdown next to each source | Straight to Reading, Triage first for a group | Under **Papers from**: where papers from there that you haven't decided about go. Triage first, or straight to Reading. |
 | **Include subcollections** | On | Also bring in the papers from the collections inside each collection under **Papers from**. |
 | **Include underlines** | On | Show underlines in a paper's annotations. Turn it off if you underline terms and highlight passages. An underline you've commented on still shows up. |
 
