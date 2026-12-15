@@ -121,7 +121,13 @@ export const NEXT_ORDER: readonly Task[] = ['claim', 'assessment', 'reading', 't
 export interface TaskDefinition {
 	/** Which task this is, so an entry taken out of the table still knows. */
 	task: Task;
-	/** The section heading in the queue. */
+	/**
+	 * The section heading in the queue, as the next thing to do with its papers.
+	 *
+	 * Verbs, because a section is a to-do list: "Claim" read as a thing you
+	 * were claiming, and not as the claim you still had to write. The two written
+	 * passes share "Write", because they are the same work under two headings.
+	 */
 	label: string;
 	/** The task as an icon, at the head of its section. */
 	stageIcon: string;
@@ -195,19 +201,19 @@ export const TASKS: Record<Task, TaskDefinition> = {
 	},
 	reading: {
 		task: 'reading',
-		label: 'Reading',
+		label: 'Read',
 		stageIcon: 'book-open',
 		hint: "Worth an hour of reading, in Zotero, where your annotations go. Tick it off when you're done, and say what came of it.",
 		action: 'Open in Zotero',
 		icon: 'external-link',
-		done: 'Reading finished',
+		done: 'Finished reading…',
 		doneIcon: 'check',
 		inNote: true,
 		announces: false,
 	},
 	claim: {
 		task: 'claim',
-		label: 'Claim',
+		label: 'Write claim',
 		stageIcon: 'pencil',
 		hint: 'Read, but not summarised yet. Write what the paper argues and why, then tick it off.',
 		action: 'Write the claim',
@@ -219,7 +225,7 @@ export const TASKS: Record<Task, TaskDefinition> = {
 	},
 	assessment: {
 		task: 'assessment',
-		label: 'Assessment',
+		label: 'Write assessment',
 		stageIcon: 'book-open-check',
 		hint: 'You said this one is worth a third pass. Argue with it under the heading, then tick it off.',
 		action: 'Write the assessment',
@@ -894,6 +900,87 @@ export function rowClick(row: Row, task: Task, showing: boolean): 'nothing' | 'o
 	if (row.kind === 'note' && task !== 'reading' && showing) return 'nothing';
 	if (row.kind === 'note' && task === 'triage') return 'open';
 	return 'act';
+}
+
+/** A pass a paper goes through, as one segment of its row's trail. */
+export type Pass = 'reading' | 'claim' | 'assessment';
+
+/** One segment of a row's trail: a pass, and whether it is done, where the paper is, or still to come. */
+export interface TrailStep {
+	pass: Pass;
+	at: 'done' | 'now' | 'left';
+}
+
+/**
+ * The passes a row's paper goes through, for the trail before its title, or
+ * null for a row in Triage.
+ *
+ * Only passes that are certain. An assessment is on the trail once the paper
+ * is promoted, and not before: most papers end at the claim, and a segment for
+ * a step a paper may never get would be a status that isn't true. Promoting
+ * it later adds the segment at the end, where it moves nothing in front of it.
+ *
+ * Triage is left out for the same reason the trail exists, comparing rows down
+ * a column. Only papers from a source that triages pass through it, so a
+ * segment for it would make the first one mean Triage on some rows and Read on
+ * the others. It is a gate, deciding whether a paper comes in at all, and its
+ * section already says where those papers are.
+ */
+export function trailOf(row: Row, task: Task, workflow: Workflow): TrailStep[] | null {
+	if (task === 'triage') return null;
+
+	const promoted = row.kind === 'note' && row.note.state.reading === 'promoted';
+	const passes: Pass[] = ['reading'];
+	// The row's own task is always on it, in a vault that has since switched its
+	// pass off as much as anywhere: the paper still owes it.
+	if (works('claim', workflow) || promoted || task === 'claim' || task === 'assessment') passes.push('claim');
+	if (promoted || task === 'assessment') passes.push('assessment');
+
+	const now = passes.indexOf(task);
+	return passes.map((pass, index) => ({ pass, at: index < now ? 'done' : index === now ? 'now' : 'left' }));
+}
+
+/** A trail in words, for its tooltip and for a screen reader. */
+export function trailWords(trail: TrailStep[]): string {
+	const names = (at: TrailStep['at']) =>
+		trail
+			.filter((step) => step.at === at)
+			.map((step) => TASKS[step.pass].label)
+			.join(', ');
+	const done = names('done');
+	const left = names('left');
+	return [done ? `Done: ${done}.` : '', `Now: ${names('now')}.`, left ? `Still to come: ${left}.` : 'This is the last step.']
+		.filter(Boolean)
+		.join(' ');
+}
+
+/**
+ * How many days a read paper has waited for its claim, or null when there's
+ * nothing worth showing.
+ *
+ * The reason `next` puts claims first, shown on the row where you choose for
+ * yourself: what a paper argues fades from memory within days, and a number
+ * that grows says so without picking the paper for you. Counted from
+ * `reading-date`, which on a paper in Write claim is the day you finished
+ * reading it.
+ *
+ * Only on a claim row that hasn't come back from Deferred. A returned paper's
+ * date is the day you deferred it, which would make the number a lie, and its
+ * row already carries the deferral's own mark. Nothing on the day itself,
+ * because "0 days" is noise on the paper you just finished.
+ */
+export function claimAge(row: Row, task: Task, today: string): number | null {
+	if (task !== 'claim' || row.kind !== 'note' || row.note.due || row.note.decided === null) return null;
+	const from = Date.parse(row.note.decided.slice(0, 10));
+	const to = Date.parse(today);
+	if (Number.isNaN(from) || Number.isNaN(to)) return null;
+	const days = Math.floor((to - from) / 86_400_000);
+	return days >= 1 ? days : null;
+}
+
+/** A claim's age in words, for the tooltip on the number. */
+export function ageWords(days: number): string {
+	return `You read this ${days === 1 ? 'yesterday' : `${days} days ago`}, and its claim isn't written yet.`;
 }
 
 /**

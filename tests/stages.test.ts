@@ -32,6 +32,10 @@ import {
 	taskOf,
 	unread,
 	TASKS,
+	trailOf,
+	trailWords,
+	claimAge,
+	ageWords,
 	visibleStages,
 	withHeading,
 	writtenUnder,
@@ -206,7 +210,7 @@ describe('STAGES', () => {
 	// Named for what it ends, like the other two. "Finished" on its own was the
 	// one tick that did not say what it was finishing.
 	it('gives reading a way to end, because nothing in the vault records that it happened', () => {
-		expect(TASKS.reading.done).toBe('Reading finished');
+		expect(TASKS.reading.done).toBe('Finished reading…');
 	});
 
 	// The two passes that end in prose end when you say so. The plugin used to
@@ -1352,5 +1356,101 @@ describe('unread', () => {
 			['claim', [noted('READ2345', 'claim')]],
 		]);
 		expect(unread(rows, 'SELF2345').map((entry) => entry.key)).toEqual(['PEND2345']);
+	});
+});
+
+describe('trailOf', () => {
+	const row = (state: State, over: Partial<NoteState> = {}): Row => ({ kind: 'note', note: paper({ state, ...over }) });
+	const shape = (steps: ReturnType<typeof trailOf>) => steps?.map((step) => `${step.pass}:${step.at}`);
+
+	it('draws none for a row in Triage, because triage is a gate and not a pass', () => {
+		const triaging: Row = {
+			kind: 'pending',
+			item: { key: 'AAAA1111', title: 'A', abstract: null, venue: null, year: null, added: '2026-01-01', triage: true },
+		};
+		expect(trailOf(row({ reading: 'untriaged', progress: null }), 'triage', FULL)).toBeNull();
+		expect(trailOf(triaging, 'triage', FULL)).toBeNull();
+	});
+
+	it('starts every trail at Read, whether the paper came through triage or not', () => {
+		expect(shape(trailOf(pendingRow(), 'reading', FULL))).toEqual(['reading:now', 'claim:left']);
+		expect(shape(trailOf(row({ reading: 'queued', progress: null }), 'reading', FULL))).toEqual(['reading:now', 'claim:left']);
+	});
+
+	it('marks what is done, where the paper is, and what is left', () => {
+		expect(shape(trailOf(row({ reading: 'queued', progress: 'read' }), 'claim', FULL))).toEqual(['reading:done', 'claim:now']);
+	});
+
+	it('shows an assessment only once the paper is promoted', () => {
+		expect(shape(trailOf(row({ reading: 'promoted', progress: 'read' }), 'claim', FULL))).toEqual([
+			'reading:done',
+			'claim:now',
+			'assessment:left',
+		]);
+		expect(shape(trailOf(row({ reading: 'promoted', progress: 'summarised' }), 'assessment', FULL))).toEqual([
+			'reading:done',
+			'claim:done',
+			'assessment:now',
+		]);
+	});
+
+	it('leaves the claim off where no pass is written, unless the paper still owes one', () => {
+		const none: Workflow = { triage: false, passes: 'none' };
+		expect(shape(trailOf(row({ reading: 'queued', progress: null }), 'reading', none))).toEqual(['reading:now']);
+		expect(shape(trailOf(row({ reading: 'promoted', progress: 'read' }), 'claim', none))).toEqual([
+			'reading:done',
+			'claim:now',
+			'assessment:left',
+		]);
+	});
+});
+
+describe('trailWords', () => {
+	it('says what is done, what is now and what is left, by the section names', () => {
+		expect(
+			trailWords([
+				{ pass: 'reading', at: 'done' },
+				{ pass: 'claim', at: 'now' },
+				{ pass: 'assessment', at: 'left' },
+			]),
+		).toBe('Done: Read. Now: Write claim. Still to come: Write assessment.');
+	});
+
+	it('says when the step is the last one', () => {
+		expect(trailWords([{ pass: 'reading', at: 'now' }])).toBe('Now: Read. This is the last step.');
+	});
+});
+
+describe('claimAge', () => {
+	const claimRow = (over: Partial<NoteState> = {}): Row => ({
+		kind: 'note',
+		note: paper({ state: { reading: 'queued', progress: 'read' }, decided: '2026-12-06', ...over }),
+	});
+
+	it('counts the days since the paper was read', () => {
+		expect(claimAge(claimRow(), 'claim', '2026-12-15')).toBe(9);
+	});
+
+	it('reads a date with a time on it by its day', () => {
+		expect(claimAge(claimRow({ decided: '2026-12-14T23:30' }), 'claim', '2026-12-15')).toBe(1);
+	});
+
+	it('says nothing on the day itself, or without a date it can read', () => {
+		expect(claimAge(claimRow({ decided: '2026-12-15' }), 'claim', '2026-12-15')).toBeNull();
+		expect(claimAge(claimRow({ decided: null }), 'claim', '2026-12-15')).toBeNull();
+		expect(claimAge(claimRow({ decided: 'someday' }), 'claim', '2026-12-15')).toBeNull();
+	});
+
+	it('says nothing outside Write claim, or for a paper back from Deferred', () => {
+		expect(claimAge(claimRow(), 'assessment', '2026-12-15')).toBeNull();
+		expect(claimAge(claimRow({ due: true }), 'claim', '2026-12-15')).toBeNull();
+		expect(claimAge(pendingRow(), 'claim', '2026-12-15')).toBeNull();
+	});
+});
+
+describe('ageWords', () => {
+	it('says yesterday for one day, and the number otherwise', () => {
+		expect(ageWords(1)).toBe("You read this yesterday, and its claim isn't written yet.");
+		expect(ageWords(9)).toBe("You read this 9 days ago, and its claim isn't written yet.");
 	});
 });

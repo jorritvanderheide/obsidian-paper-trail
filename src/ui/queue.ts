@@ -15,6 +15,8 @@
 // note disagree, the note is right.
 import { ItemView, Menu, Notice, SearchComponent, debounce, setIcon, type App, type WorkspaceLeaf } from 'obsidian';
 import {
+	ageWords,
+	claimAge,
 	decidedWords,
 	matchesQuery,
 	rowTask,
@@ -23,11 +25,14 @@ import {
 	RESTING,
 	rowClick,
 	TASKS,
+	trailOf,
+	trailWords,
 	visibleStages,
 	type Row,
 	type Settled,
 	type Task,
 	type TaskDefinition,
+	type TrailStep,
 } from '../core/stages';
 import { DEFAULT_ROWS, fit } from '../core/fit';
 import { act, finish, next, openNote } from '../commands/workflow';
@@ -491,15 +496,22 @@ function iconButton(parent: HTMLElement, icon: string, label: string, onClick: (
  * colour all arrive from whatever theme is installed, and keep arriving when it
  * changes.
  */
-function treeRow(parent: HTMLElement, text: string, onClick: () => void, icon?: string): HTMLElement {
+function treeRow(
+	parent: HTMLElement,
+	text: string,
+	onClick: () => void,
+	icon?: string,
+	trail: TrailStep[] | null = null,
+): HTMLElement {
 	const item = parent.createDiv({ cls: 'tree-item nav-file' });
 	const self = item.createDiv({
 		cls: 'tree-item-self nav-file-title is-clickable',
 		attr: { tabindex: '0' },
 	});
-	// Before the title, on the column the stage icons use, so a list of
-	// decisions scans down one edge the way the stages above it do.
+	// Before the title, in the row's own padding, so the title stays in line
+	// with the rows around it.
 	if (icon) setIcon(self.createDiv({ cls: 'tree-item-icon paper-trail-decided-icon' }), icon);
+	trailCell(self, trail);
 	self.createDiv({
 		cls: 'tree-item-inner nav-file-title-content',
 		text,
@@ -515,6 +527,22 @@ function treeRow(parent: HTMLElement, text: string, onClick: () => void, icon?: 
 		onClick();
 	});
 	return self;
+}
+
+/**
+ * The trail before a row's title: one short bar per pass, filled for done,
+ * outlined for where the paper is, and dim for what's still to come.
+ *
+ * Drawn on every row, empty where there's no trail (Triage, the more link,
+ * Deferred and Filed), so every title starts on one column and a trail is
+ * read by position down the list. Its words are its tooltip.
+ */
+function trailCell(self: HTMLElement, trail: TrailStep[] | null): void {
+	if (trail === null) return;
+	const cell = self.createDiv({ cls: 'paper-trail-trail' });
+	if (trail.length === 0) return;
+	cell.setAttribute('aria-label', trailWords(trail));
+	for (const step of trail) cell.createDiv({ cls: `paper-trail-step is-${step.at}` });
 }
 
 /**
@@ -682,6 +710,7 @@ function sectionRows(
 				else if (click === 'act') attempt(act(context, task, entry), task);
 			},
 			returned ? iconOf(entry.note.state) : undefined,
+			trailOf(entry, task, workflowOf(context.settings)) ?? [],
 		);
 
 		if (entry.kind === 'note') row.dataset.path = entry.note.path;
@@ -699,15 +728,19 @@ function sectionRows(
 		const actions = row.createDiv({ cls: 'paper-trail-workflow-actions' });
 		// The task's own end first, where it is reachable: a row you are
 		// coming back to is more often finished than started again.
+		// The days a claim has waited, first, so it stays put when the tick
+		// appears beside it.
+		const days = claimAge(entry, task, today());
+		if (days !== null) actions.createSpan({ cls: 'paper-trail-age', text: `${days}d`, attr: { 'aria-label': ageWords(days) } });
 		if (done && doneIcon) {
-			iconButton(actions, doneIcon, done, () => attempt(finish(context, task, entry), task));
+			iconButton(actions, doneIcon, done, () => attempt(finish(context, task, entry), task), 'paper-trail-done');
 		}
 		// The same thing the row click does, and kept for that reason rather than in
 		// spite of it: it is what says in advance where the click goes, and the
 		// sections differ, so a row that gave no sign would have to be tried to be
 		// known. It also still acts on the row you are already in, where the click
 		// does nothing: from further down a note, it is the way back to the heading.
-		iconButton(actions, icon, action, () => attempt(act(context, task, entry), task));
+		iconButton(actions, icon, action, () => attempt(act(context, task, entry), task), 'paper-trail-go');
 	}
 
 	// The count is honest even when the list is not, because a backlog you
@@ -719,10 +752,16 @@ function sectionRows(
 	// paper behind it costs exactly what showing the paper would and tells you
 	// less; `fit` counts that cost, so the last row is always given away.
 	if (rows.length > shown) {
-		treeRow(children, `and ${rows.length - shown} more`, () => {
-			expanded.add(stage);
-			renderQueue(paneOf(children), context);
-		}).addClass('paper-trail-more');
+		treeRow(
+			children,
+			`and ${rows.length - shown} more`,
+			() => {
+				expanded.add(stage);
+				renderQueue(paneOf(children), context);
+			},
+			undefined,
+			[],
+		).addClass('paper-trail-more');
 	}
 }
 
@@ -827,10 +866,12 @@ function resting(
 			() => {
 				if (!showing(context.app, entry.note)) void openNote(context.app, entry.note);
 			},
-			iconOf(entry.note.state),
+			undefined,
+			[],
 		);
-		// The state in words as well as in the icon, because the icon is the only
-		// thing distinguishing the outcomes and an icon cannot be read aloud.
+		// No icon of its own: the section's header carries it, and one on every
+		// row repeated it down the list. The outcome and its reason are in the
+		// tooltip, which is also what a screen reader reads.
 		row.dataset.path = entry.note.path;
 		row.setAttribute('aria-label', decidedWords(entry.note));
 		row.addEventListener('contextmenu', (event) => rowMenu(context, { kind: 'note', note: entry.note }, row, event));

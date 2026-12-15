@@ -18,6 +18,7 @@ import { paperNote } from '../outstanding';
 import { workflowOf } from '../core/settings';
 import type { Context } from '../context';
 import { attempt } from './notify';
+import { label } from '../core/triage';
 
 /**
  * Put a paper's items in a menu. False when there is no paper to act on,
@@ -29,9 +30,9 @@ import { attempt } from './notify';
  *
  * Then the statuses themselves, only those that would move this paper, rather
  * than one item that opened the chooser: that was a menu of one line spent on
- * getting to a second list. What a menu cannot carry is the line under each
- * option saying where the paper lands. The notice after a decision says it,
- * and the chooser, from the pill and the palette, still shows it beforehand.
+ * getting to a second list. Each says what you want to do first, and where the
+ * paper lands after it, in grey: the whole sentence the chooser has under each
+ * line doesn't fit in a menu, and the state it lands in does.
  *
  * One group, fenced by a separator at each end. In the explorer the items
  * share Obsidian's unsectioned group with every other plugin's, and without
@@ -58,7 +59,12 @@ export function paperMenu(menu: Menu, context: Context, row: Row): boolean {
 	for (const offer of offersFor(context, target).offers) {
 		menu.addItem((item) =>
 			item
-				.setTitle(offer.choice.label)
+				.setTitle(
+					createFragment((title) => {
+						title.appendText(offer.choice.label);
+						title.createSpan({ cls: 'paper-trail-menu-state', text: label(offer.lands) });
+					}),
+				)
 				.setIcon(offer.choice.icon)
 				.onClick(() => attempt(takeOffer(context, target, rowTitle(row), offer.choice), 'reading')),
 		);

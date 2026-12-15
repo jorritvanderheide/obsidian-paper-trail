@@ -29,7 +29,7 @@ const PASS_OPTIONS: Record<Passes, string> = {
  * source's name reads as whether the source is used at all.
  */
 const TRIAGE_OPTIONS = {
-	reading: 'Straight to Reading',
+	reading: 'Straight to Read',
 	triage: 'Triage first',
 };
 

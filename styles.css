@@ -134,7 +134,8 @@
  * own margin edge instead and hangs low, and the row grows to fit it.
  */
 .paper-trail-workflow-actions {
-	display: none;
+	display: flex;
+	align-items: center;
 	align-self: center;
 	flex-shrink: 0;
 	gap: var(--size-2-1);
@@ -162,27 +163,90 @@
 }
 
 /*
- * Absent until the row is under the cursor: the list is for reading titles,
- * and a title should reach the edge of the pane when nothing is hovered.
- * Merely transparent, the buttons kept their width on every row and cut every
- * title short of it.
+ * Where a click goes is on every row, faintly, all the time: Zotero, a
+ * heading, or the triage question. Hidden until hover, a click was a guess on
+ * every row you hadn't pointed at yet. Faint, it stays out of the way of the
+ * titles, and the row under the cursor brings it up to full strength.
  *
- * The cost is on the hovered row alone. Titles wrap, so one that filled its
- * last line moves its last word down a line while the buttons are there.
+ * The tick is the other way round, absent until the row is under the cursor or
+ * focused. It's the one you use on the paper you came back to, and on every
+ * row at once it would turn the list into a column of checkboxes.
  *
  * Focus too, never hover alone. A control a keyboard cannot reach is not one:
- * the row takes focus, and focusing it brings the buttons back to tab to.
+ * the row takes focus, and focusing it brings the tick back to tab to.
  */
-.paper-trail .nav-file-title:hover .paper-trail-workflow-actions,
-.paper-trail .nav-file-title:focus-within .paper-trail-workflow-actions {
+.paper-trail .nav-file-title:not(:hover):not(:focus-within) .paper-trail-go {
+	--icon-opacity: 0.4;
+}
+
+.paper-trail-workflow-actions .paper-trail-done {
+	display: none;
+}
+
+.paper-trail .nav-file-title:hover .paper-trail-done,
+.paper-trail .nav-file-title:focus-within .paper-trail-done {
 	display: flex;
 }
 
-/* A touch screen has no hover, so nothing would ever appear. */
+/* A touch screen has no hover, so the tick would never appear. */
 @media (hover: none) {
-	.paper-trail-workflow-actions {
+	.paper-trail-workflow-actions .paper-trail-done {
 		display: flex;
 	}
+}
+
+/*
+ * The trail before a title: one bar per pass the paper goes through. Filled
+ * is done, outlined is where the paper is, dim is still to come.
+ *
+ * A fixed width for three bars on every row, also where there are fewer or
+ * none, so the titles start on one column and the trails read down it by
+ * position. Centred like the buttons, since it has no text to take a baseline
+ * from.
+ */
+.paper-trail-trail {
+	display: flex;
+	flex-shrink: 0;
+	align-self: center;
+	gap: 2px;
+	width: calc(3 * 10px + 2 * 2px);
+	margin-inline-end: var(--size-4-2);
+}
+
+.paper-trail-step {
+	width: 10px;
+	height: 4px;
+	border-radius: 2px;
+	background-color: var(--background-modifier-border);
+}
+
+.paper-trail-step.is-done {
+	background-color: var(--text-muted);
+}
+
+.paper-trail-step.is-now {
+	background-color: transparent;
+	box-shadow: inset 0 0 0 1px var(--text-normal);
+}
+
+/* How long a read paper has waited for its claim, quiet beside the buttons. */
+.paper-trail-age {
+	padding-inline: var(--size-2-2);
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+	font-variant-numeric: tabular-nums;
+}
+
+/* The state a menu line lands in, after its words. */
+.menu-item-title:has(.paper-trail-menu-state) {
+	display: flex;
+	gap: var(--size-4-4);
+}
+
+.paper-trail-menu-state {
+	margin-inline-start: auto;
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
 }
 
 /*
@@ -191,8 +255,8 @@
  * that restyles it expects to win. Colouring this one to taste would make it
  * the single button that ignores the theme.
  *
- * What is the plugin's to decide is above: where the icons sit, when they
- * appear, and that they take no room until then.
+ * What is the plugin's to decide is above: where the icons sit, and when
+ * they're faint or absent.
  */
 
 .paper-trail-more .tree-item-inner {

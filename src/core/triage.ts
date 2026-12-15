@@ -445,12 +445,12 @@ export function firstPass(workflow: Workflow): FirstPassChoice[] {
 			progress: 'read',
 			label: 'Already read',
 			// Not "this one is done", which the paper is not: it skips the
-			// reading list and lands in Claim, still owing a summary. Where no
+			// reading list and lands in Write claim, still owing a summary. Where no
 			// claim is written it is done, and says so.
 			hint:
 				workflow.passes === 'none'
 					? "You've read it already, so it skips the reading list and is filed as read."
-					: "You've read it already, so it skips the reading list and goes straight to Claim.",
+					: "You've read it already, so it skips the reading list and goes straight to Write claim.",
 		},
 	];
 }
@@ -580,16 +580,19 @@ export function landsAt(now: State, choice: Pick<Choice, 'reading' | 'progress'>
 }
 
 /**
- * How each judgement reads on a paper nobody has read: the state first and
- * what it means after it, because there the five are what they say, decisions
- * about whether the paper is worth your time.
+ * How each judgement reads on a paper nobody has read: what you want to do
+ * with the paper. Where it lands is said beside the line, in the menu and in
+ * the chooser, so the word for the state doesn't have to lead.
+ *
+ * An ellipsis on the two that ask a question before they're written, the
+ * usual sign that a line opens a dialog.
  */
 const UNREAD_LABELS: Record<Reading, string> = {
-	untriaged: 'Untriaged: triage it again',
-	queued: 'Queued: worth an hour',
-	promoted: 'Promoted: worth a third pass',
-	deferred: 'Deferred: come back to it later',
-	dropped: 'Dropped: not worth reading',
+	untriaged: 'Triage it again',
+	queued: 'Read it',
+	promoted: 'Worth a third pass',
+	deferred: 'Come back to it later…',
+	dropped: 'Not worth reading…',
 };
 
 /**
@@ -608,8 +611,8 @@ function judgementLabel(reading: Reading, now: State): string {
 	const parked = now.reading !== 'queued' && now.reading !== 'promoted';
 	if (reading === 'queued') return parked ? 'Pick it back up' : 'Skip the assessment';
 	if (reading === 'promoted') return parked ? 'Pick it back up and assess it' : 'Assess it too';
-	if (reading === 'deferred') return 'Come back to it later';
-	if (reading === 'dropped') return 'Leave it out';
+	if (reading === 'deferred') return 'Come back to it later…';
+	if (reading === 'dropped') return 'Leave it out…';
 	return UNREAD_LABELS[reading];
 }
 

@@ -66,7 +66,7 @@ whether Zotero is answering. If it isn't, the queue tells you so instead of
 showing an empty list. Then:
 
 1. **Save a paper to Zotero.** When you come back to Obsidian, it's in
-   **Reading**.
+   **Read**.
 2. **Click the row.** The PDF opens in Zotero's reader, where you highlight and
    comment as usual. Reading doesn't write anything to your vault.
 3. **Tick the paper off when you're done.** Paper Trail asks what came of it.
@@ -78,7 +78,7 @@ showing an empty list. Then:
 
 Not sure where to start? **Next** opens the task that will go stale first.
 
-<!-- SCREENSHOT images/getting-started.gif: a short loop. Click a Reading row, Zotero opens; back in Obsidian, tick it, pick "Worth summarising", the note opens with the cursor under Claim. -->
+<!-- SCREENSHOT images/getting-started.gif: a short loop. Click a Read row, Zotero opens; back in Obsidian, tick it, pick "Worth summarising", the note opens with the cursor under Claim. -->
 
 <br/>
 
@@ -141,8 +141,11 @@ If you want to work on the plugin, or build something on top of its notes:
 
 ### 5.1 The queue
 
-- **Four stages** - Triage, Reading, Claim and Assessment, based on S. Keshav's
+- **Four stages** - Triage, Read, Write claim and Write assessment, based on S. Keshav's
   [*How to Read a Paper*](https://doi.org/10.1145/1273445.1273458).
+- **Where each paper is** - A short trail before each title shows which passes
+  are done and what's left. A paper waiting for its claim shows how many days
+  ago you read it.
 - **A row for every paper** - Every paper under **Papers from** that doesn't
   have a note yet shows up as a row. Import four hundred search results, and
   you get four hundred rows without a single new file in your vault.
@@ -157,7 +160,7 @@ If you want to work on the plugin, or build something on top of its notes:
 
 ### 5.2 Reading in Zotero
 
-- **One click to the PDF** - A row in Reading opens the paper in Zotero's
+- **One click to the PDF** - A row in Read opens the paper in Zotero's
   reader.
 - **Nothing is written until you decide** - Reading a paper leaves your vault
   alone.
@@ -212,14 +215,16 @@ The reading model comes from S. Keshav's
 paper in passes that each cost more time than the last, and after each pass you
 decide whether the next one is worth it.
 
-![The queue as a block in a note: Triage, Reading, Claim and Assessment, with the right-click menu of a row open](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/queue.png)
+<!-- SCREENSHOT images/queue.png: the queue with Triage, Read, Write claim and Write assessment, the trails before the titles, a claim's age, and the right-click menu of a row open -->
+![The queue as a block in a note: Triage, Read, Write claim and Write assessment, with the right-click menu of a row open](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/queue.png)
 
-**Reading** holds the papers that are worth an hour and that you haven't read
+**Read** holds the papers that are worth an hour and that you haven't read
 yet. Every paper under **Papers from** that doesn't have a note in your vault
 shows up here, unless you turned on triage for where it came from. Those rows
 come straight from Zotero, and no file is made for them until you decide
 something. Clicking a row opens the PDF in Zotero's reader, and reading doesn't
-write anything to your vault. When you're done, the tick asks what came of it:
+write anything to your vault. When you're done, the tick, **Finished reading…**,
+asks what came of it:
 
 - *Worth summarising*: a second pass is enough.
 - *Worth a third pass*: the paper will also need an assessment.
@@ -231,14 +236,14 @@ The first two take you to the paper's note, which is created at that moment if
 it doesn't exist yet. The cursor is under the Claim heading, with your
 annotations right below it.
 
-**Claim** is the other half of Keshav's second pass. His test is that *you
+**Write claim** is the other half of Keshav's second pass. His test is that *you
 should be able to summarize the main thrust of the paper, with supporting
 evidence, to someone else*, and this is where you do that: one or two sentences
 in your own words about what the paper argues, and which other work it agrees or
 disagrees with. Tick it off when you've written it. If the heading is still
 empty, the tick offers to take you there first.
 
-**Assessment** is the third pass, for the few papers you promote. Now that you
+**Write assessment** is the third pass, for the few papers you promote. Now that you
 can summarise the paper, you argue with it. When you tick off the claim of a
 promoted paper, Paper Trail takes you straight to its assessment, while the
 paper is still fresh in your mind.
@@ -246,9 +251,9 @@ paper is still fresh in your mind.
 ### 6.2 Switching stages off
 
 **Triage** is optional, and you choose it per source, in the dropdown next
-to each one under **Papers from**. Leave it at Straight to Reading where you skim abstracts in your browser
+to each one under **Papers from**. Leave it at Straight to Read where you skim abstracts in your browser
 and only save what you mean to read. Then saving a paper was already the
-decision, and it goes straight to Reading. Choose Triage first where papers arrive that
+decision, and it goes straight to Read. Choose Triage first where papers arrive that
 you haven't made up your mind about, like a lab's shared reading list in a
 group library or a collection you fill from database searches. Each paper from
 there first shows up with its title, venue, year and abstract, and you choose
@@ -282,8 +287,8 @@ counts toward what's left to do.
 A deferred paper comes back by itself. When you defer a paper, you say what has
 to happen first and choose when to look at it again: once you've read another
 paper that's still unread, in two weeks, in one, three or six months, or never.
-When that moment comes, the paper goes back to the stage it left, Reading or
-Claim, with a clock before its title and your condition in its tooltip, and
+When that moment comes, the paper goes back to the stage it left, Read or
+Write claim, with a clock before its title and your condition in its tooltip, and
 **Next** can offer it to you. Its note keeps saying it's deferred until you
 decide something new: read it, defer it again, or drop it.
 
@@ -293,11 +298,20 @@ decide something new: read it, defer it again, or drop it.
 
 Clicking a row takes you to the work itself: Zotero for a reading, the heading
 for a claim or an assessment, the triage dialog, or the paper's note from
-Deferred or Filed. The button at the end of each row, which appears when you
-hover over it, does the same and tells you beforehand where it will take you.
-The row of the note you're in is highlighted. Clicking it never moves your
-cursor away from what you're writing, but its button still takes you back to
-the heading.
+Deferred or Filed. The icon at the end of each row does the same, and it's
+there so you know beforehand where a click will take you. It's faint until you
+hover over the row, and then the tick for finishing the step shows up beside
+it. The row of the note you're in is highlighted. Clicking it never moves your
+cursor away from what you're writing, but its icon still takes you back to the
+heading.
+
+The short trail before each title shows where the paper is: one bar per pass,
+filled when it's done, outlined where the paper is now, and dim for what's
+still to come. Hover over it to read it in words. The first bar is always Read,
+because Triage decides whether a paper comes in at all and isn't on the trail.
+An assessment shows up on the trail once you promote the paper, since most
+papers end at the claim. A paper in Write claim also shows how many days ago
+you read it, like "9d", because that's what fades.
 
 **Next** opens whatever will go stale first: a claim before an assessment, both
 before a new paper, and triage last. A paper you read yesterday fades from
@@ -311,8 +325,10 @@ Filed, and shows all its matches. **Next** still works from the whole queue.
 Press Escape to close the search.
 
 Right-click a row, or a paper's note in the file explorer, and you get the same
-menu: first what the row's buttons do, such as **Reading finished** and **Open
-in Zotero**, then the reading statuses you can move the paper to. **Set reading
+menu: first what the row's buttons do, such as **Finished reading…** and **Open
+in Zotero**, then the reading statuses you can move the paper to. Each line says
+what it does, like *Come back to it later…*, with the status it leads to after
+it in grey. A line that ends in dots asks you something first. **Set reading
 status** offers the same statuses from the command palette and from the status at
 the top of every paper, and tells you where each choice will put it. On a paper
 you've already read, the choices say what they do: assess it too, skip the
@@ -634,7 +650,7 @@ BibTeX is installed. Click the arrow to check again.
 | Setting | Default | |
 | --- | --- | --- |
 | **Papers from** | My library | Where the queue gets its papers. That can be your library, a group library, or collections in them, if your library holds more than the papers for this thesis. Add them, delete them, or drag them into order. If a paper is in more than one, it counts for the first. Papers that already have a note stay in the queue, even outside these. |
-| The dropdown next to each source | Straight to Reading, Triage first for a group | Under **Papers from**: where papers from there that you haven't decided about go. Triage first, or straight to Reading. |
+| The dropdown next to each source | Straight to Read, Triage first for a group | Under **Papers from**: where papers from there that you haven't decided about go. Triage first, or straight to Read. |
 | **Include subcollections** | On | Also bring in the papers from the collections inside each collection under **Papers from**. |
 | **Include underlines** | On | Show underlines in a paper's annotations. Turn it off if you underline terms and highlight passages. An underline you've commented on still shows up. |
 

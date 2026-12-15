@@ -260,11 +260,11 @@ describe('firstPass', () => {
 
 	// The hint says beforehand what the landing says a second later, so the two
 	// must agree about where a paper already read goes.
-	it('says an already read paper goes to Claim only where claims are written', () => {
+	it('says an already read paper goes to Write claim only where claims are written', () => {
 		const hint = (passes: Workflow['passes']) => firstPass({ triage: true, passes })[2]?.hint;
-		expect(hint('both')).toContain('Claim');
-		expect(hint('claim')).toContain('Claim');
-		expect(hint('none')).not.toContain('Claim');
+		expect(hint('both')).toContain('Write claim');
+		expect(hint('claim')).toContain('Write claim');
+		expect(hint('none')).not.toContain('Write claim');
 	});
 });
 
@@ -765,8 +765,8 @@ describe('choices', () => {
 			'Assess it too',
 			'Reopen the claim',
 			READ_AGAIN.label,
-			'Come back to it later',
-			'Leave it out',
+			'Come back to it later…',
+			'Leave it out…',
 		]);
 	});
 
@@ -798,11 +798,11 @@ describe('choices', () => {
 		expect(labels({ reading: 'queued', progress: 'summarised' }, { triage: false, passes: 'none' })).not.toContain('Reopen the claim');
 	});
 
-	it('keeps the words a paper nobody has read has always had', () => {
+	it('words a paper nobody has read by what you want to do with it', () => {
 		expect(labels({ reading: 'queued', progress: null }, wf(true))).toEqual([
-			'Untriaged: triage it again',
-			'Deferred: come back to it later',
-			'Dropped: not worth reading',
+			'Triage it again',
+			'Come back to it later…',
+			'Not worth reading…',
 		]);
 	});
 
@@ -813,7 +813,7 @@ describe('choices', () => {
 	});
 
 	it('offers a dropped paper you had written up one way back to each place', () => {
-		expect(labels({ reading: 'dropped', progress: 'assessed' })).toEqual(['Pick it back up', READ_AGAIN.label, 'Come back to it later']);
+		expect(labels({ reading: 'dropped', progress: 'assessed' })).toEqual(['Pick it back up', READ_AGAIN.label, 'Come back to it later…']);
 	});
 
 	it('defers a deferral that has come back again', () => {

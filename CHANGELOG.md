@@ -5,9 +5,30 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
-- Under **Papers from**, each source has a dropdown, Straight to Reading or
+- Under **Papers from**, each source has a dropdown, Straight to Read or
   Triage first, instead of a switch. The switch looked as if it turned the
   source on and off. Your choices stay as they were.
+- The queue's sections say what to do next: Triage, Read, Write claim and
+  Write assessment. Before, they were Triage, Reading, Claim and Assessment,
+  and "Claim" read as something you were claiming.
+- Each row in the queue starts with a short trail, one bar per pass the
+  paper goes through: filled when it's done, outlined where the paper is now,
+  and dim for what's still to come. Hover over it to read it. An assessment
+  shows up on the trail once you promote the paper, and Triage isn't on it,
+  so the first bar always means Read.
+- A paper waiting for its claim shows how many days ago you read it, like
+  "9d". What a paper argues fades from memory quickly, and the number says
+  which claims are fading.
+- The icon that says where a row takes you is always there, faint until you
+  hover over the row. The tick still only shows on hover. The tick for
+  reading is now called **Finished reading…**, with the dots saying that a
+  question follows.
+- Rows in Deferred and Filed no longer have an icon each. The section's
+  heading has it, and the outcome is in the row's tooltip.
+- The right-click menu says what each line does first, like "Come back to it
+  later…", and the status it leads to after it, in grey. Before, a line on a
+  paper you hadn't read started with the status, like "Deferred: come back to
+  it later". The lines that ask a question end in dots.
 
 ## 2.2.1
 

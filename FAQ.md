@@ -57,7 +57,7 @@ A few things to check:
   listed there show up. With **Include subcollections** off, a paper that is
   only in a subcollection doesn't.
 - **Is it in Triage?** If the dropdown next to where it came from, under
-  **Papers from**, says Triage first, it waits there instead of in Reading.
+  **Papers from**, says Triage first, it waits there instead of in Read.
 - **Is it in a group library?** Add the group, or a collection in it, under
   **Papers from**. Groups aren't read until you do.
 
