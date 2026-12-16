@@ -36,7 +36,7 @@ flowchart LR
 | `src/source.ts` | Every request to Zotero, and whether the last one was answered. |
 | `src/library.ts` | What Zotero said, kept for the session and brought up to date by asking what changed. |
 | `src/outstanding.ts` | Joins the library to the vault. Composes rules from `core/stages.ts` and adds none of its own. |
-| `src/filter.ts` | The collection the queue is narrowed to, for as long as the pane is open. Outside `ui/` because Next and the triage dialog follow it too. What it means is `core/collection-filter.ts`. |
+| `src/filter.ts` | The collection the queue is narrowed to, for as long as the pane is open. Outside `ui/` because Next and the triage dialog opened from the pane follow it too. What it means is `core/collection-filter.ts`. |
 | `src/today.ts` | Today's date as the vault writes it, in local time. Its own file because it reads the clock, which `core/` may not. |
 | `src/context.ts` | `Context`: app, settings and `saveSettings`, which is all a command gets. |
 | `src/main.ts` | Registers the view, the commands, the menus and the events. |

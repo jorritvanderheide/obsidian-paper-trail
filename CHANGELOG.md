@@ -8,6 +8,10 @@ breaking is in [Compatibility](docs/compatibility.md).
 - A queue block without a collection keeps showing your whole queue when you
   pick a collection in the pane's filter. Before, it switched along with the
   pane.
+- The triage dialog goes through the list you opened it from. Start it from a
+  queue block, and after each paper it offers the next one in that block, the
+  whole queue or the block's collection. Started from the pane or with
+  **Next**, it follows the pane's filter as before.
 - A queue block with a collection no longer starts with an "Only papers in"
   line, so it fits into your note the way a block for the whole queue does.
   The pane still shows the line while its filter is on.

@@ -14,7 +14,7 @@ import { TFile, type Menu, type TAbstractFile } from 'obsidian';
 import { rowTask, rowTitle, TASKS, type Row } from '../core/stages';
 import { act, finish } from '../commands/workflow';
 import { offersFor, takeOffer, targetOf } from '../commands/reading';
-import { paperNote } from '../outstanding';
+import { paperNote, type Scope } from '../outstanding';
 import { workflowOf } from '../core/settings';
 import type { Context } from '../context';
 import { attempt } from './notify';
@@ -41,7 +41,7 @@ import { label } from '../core/triage';
  * Delete. The fences cost nothing where they are not needed: Obsidian hides a
  * separator at either end of a menu and one directly after another.
  */
-export function paperMenu(menu: Menu, context: Context, row: Row): boolean {
+export function paperMenu(menu: Menu, context: Context, row: Row, scope: Scope = 'pane'): boolean {
 	const target = targetOf(context.app, row);
 	if (!target) return false;
 
@@ -53,7 +53,7 @@ export function paperMenu(menu: Menu, context: Context, row: Row): boolean {
 		if (done && doneIcon) {
 			menu.addItem((item) => item.setTitle(done).setIcon(doneIcon).onClick(() => attempt(finish(context, task, row), task)));
 		}
-		menu.addItem((item) => item.setTitle(action).setIcon(icon).onClick(() => attempt(act(context, task, row), task)));
+		menu.addItem((item) => item.setTitle(action).setIcon(icon).onClick(() => attempt(act(context, task, row, scope), task)));
 	}
 
 	for (const offer of offersFor(context, target).offers) {

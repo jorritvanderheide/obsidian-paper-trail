@@ -355,9 +355,10 @@ The filter button shows one collection at a time, like the one for a chapter,
 with the collections inside it. You can pick any collection in the libraries
 under **Papers from**, even one that isn't a source itself. While it's on, a
 line under the buttons says which collection you're looking at, and **Show
-all** turns it off. Every section and count shows only that collection, and
-**Next** and the triage dialog stay inside it too. The filter is never saved,
-so it's off again when you close and reopen the pane.
+all** turns it off. Every section and count shows only that collection.
+**Next** stays inside it too, and so does the triage dialog when you start it
+from the pane. The filter is never saved, so it's off again when you close and
+reopen the pane.
 
 The search button opens a box that filters the pane to papers whose title, file
 name (the citation key, with Better BibTeX), or deferral or drop reason contains
@@ -389,7 +390,8 @@ The queue lives in the sidebar: click the ribbon icon or use **Open queue**.
 dashboard. The block only shows what's outstanding, without the toolbar and
 without Deferred and Filed, so your note doesn't fill up with everything you've
 already finished. The block keeps showing your whole queue when you pick a
-collection in the pane's filter.
+collection in the pane's filter. The triage dialog follows the block too. Start
+it from a row there, and after each paper it offers the next one in the block.
 
 A block can also show one collection, with the collections inside it, like a
 chapter's. Write the collection's path on a line inside the block:

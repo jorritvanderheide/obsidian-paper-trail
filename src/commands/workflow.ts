@@ -21,7 +21,7 @@ import { pendingRef } from '../core/pending';
 import { selectUrl } from '../core/paper-note';
 import { currentAttachment, lastContact } from '../source';
 import { decideOn, openTriage, targetOf, writeTriage } from './reading';
-import { fileOf, paperNote, shownQueue } from '../outstanding';
+import { fileOf, paperNote, shownQueue, type Scope } from '../outstanding';
 import { refreshLibrary } from '../library';
 import { iconOf, landing, PASS_PROGRESS, passTwo, resumed } from '../core/triage';
 import { headingsOf, workflowOf } from '../core/settings';
@@ -137,14 +137,18 @@ export async function openInZotero(context: Context, note: NoteState): Promise<v
 	else new Notice(`${note.title} doesn't say which Zotero item it is, so there's nothing to open in Zotero. Check its ${context.settings.keyField} property.`);
 }
 
-export async function act(context: Context, task: Task, row: Row): Promise<void> {
+/**
+ * Do a row's step. `scope` is the list the row was in, which a triage sitting
+ * started here goes on through: the pane's, unless the row is in a block.
+ */
+export async function act(context: Context, task: Task, row: Row, scope: Scope = 'pane'): Promise<void> {
 	const app = context.app;
 
 	if (row.kind === 'pending') {
 		// Triaging is what gives a pending paper a note, so it must not have one
 		// yet: the dialog writes it along with the decision, or writes nothing.
 		if (task === 'triage') {
-			await openTriage(context, { kind: 'pending', item: row.item });
+			await openTriage(context, { kind: 'pending', item: row.item }, scope);
 			return;
 		}
 
@@ -169,7 +173,7 @@ export async function act(context: Context, task: Task, row: Row): Promise<void>
 
 	switch (task) {
 		case 'triage':
-			await openTriage(context, { kind: 'note', file });
+			await openTriage(context, { kind: 'note', file }, scope);
 			return;
 		case 'reading': {
 			const url = await readingUrl(context, file);

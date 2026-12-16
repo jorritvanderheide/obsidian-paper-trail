@@ -41,7 +41,7 @@ import { DEFAULT_ROWS, fit, fitGroups, groupedLines, type Group } from '../core/
 import { act, finish, next, openInZotero, openNote } from '../commands/workflow';
 import { makeNote, setPriority } from '../commands/papers';
 import { iconOf } from '../core/triage';
-import { collectionQueue, queue, shownQueue, sourcesProblem } from '../outstanding';
+import { collectionQueue, queue, shownQueue, sourcesProblem, type Scope } from '../outstanding';
 import { collectionChoices, type ShownChoice } from '../core/collection-filter';
 import { onShownChanged, showCollection, shownCollection } from '../filter';
 import { WhileWriting } from './editing';
@@ -390,6 +390,12 @@ function shownLine(root: HTMLElement, context: Context, label: string): void {
 
 /** The collection each block that names one shows, by the element it draws into. */
 const fixed = new WeakMap<HTMLElement, ShownChoice>();
+
+/** The list a row is in, which a triage sitting started from it goes on through. */
+function scopeOf(el: HTMLElement): Scope {
+	const root = paneOf(el);
+	return inSidebar(root) ? 'pane' : { only: fixed.get(root) ?? null };
+}
 
 /**
  * A block that can't show its queue yet, or at all, says why in its place: a
@@ -970,7 +976,7 @@ function sectionRows(
 			() => {
 				const click = rowClick(entry, task, entry.kind === 'note' && showing(context.app, entry.note));
 				if (click === 'open' && entry.kind === 'note') void openNote(context.app, entry.note);
-				else if (click === 'act') attempt(act(context, task, entry), task);
+				else if (click === 'act') attempt(act(context, task, entry, scopeOf(children)), task);
 			},
 			returned ? iconOf(entry.note.state) : undefined,
 			trailOf(entry, task, workflowOf(context.settings)) ?? [],
@@ -999,7 +1005,7 @@ function sectionRows(
 		// sections differ, so a row that gave no sign would have to be tried to be
 		// known. It also still acts on the row you are already in, where the click
 		// does nothing: from further down a note, it is the way back to the heading.
-		iconButton(actions, icon, action, () => attempt(act(context, task, entry), task), 'paper-trail-go');
+		iconButton(actions, icon, action, () => attempt(act(context, task, entry, scopeOf(children)), task), 'paper-trail-go');
 	}
 
 	// The count is honest even when the list is not, because a backlog you
@@ -1178,7 +1184,7 @@ function rowMenu(context: Context, row: Row, el: HTMLElement, event: MouseEvent)
 	// A paper that has no note yet is offered the statuses as well, and gets one
 	// written by the decision, exactly as it would from the chooser.
 	const menu = new Menu();
-	if (!paperMenu(menu, context, row)) return;
+	if (!paperMenu(menu, context, row, scopeOf(el))) return;
 	event.preventDefault();
 
 	// What a row offers that its note in the file explorer doesn't: the other

@@ -37,7 +37,7 @@ import { createPaperNote, paperFile } from './papers';
 import { pendingRef, type Pending } from '../core/pending';
 import { prompt, suggest } from '../ui/prompt';
 import { askDeferral, type Waitable } from '../ui/defer-modal';
-import { fileOf, nextTriage, paperNote, queue } from '../outstanding';
+import { fileOf, nextTriage, paperNote, queue, type Scope } from '../outstanding';
 import { shownCollection } from '../filter';
 import { refreshLibrary } from '../library';
 import { placeWord, taskFor, unread, withHeading, type Row } from '../core/stages';
@@ -320,20 +320,21 @@ export interface Written {
  * it has, a paper that had no note still looks like one that has none and would
  * be handed straight back.
  */
-async function advance(context: Context, decided: TFile, key: string | null): Promise<void> {
+async function advance(context: Context, decided: TFile, key: string | null, scope: Scope): Promise<void> {
 	const app = context.app;
 	await indexed(app, decided);
 
-	const next = nextTriage(context, key);
+	const next = nextTriage(context, key, scope);
 	const target = next ? targetOf(app, next) : null;
 
 	if (target) {
-		await openTriage(context, target);
+		await openTriage(context, target, scope);
 		return;
 	}
 
 	open?.close();
-	say(context, shownCollection() === null ? 'Nothing left to triage.' : "Nothing left to triage in the collection you're showing.");
+	const where = scope === 'pane' ? (shownCollection() === null ? null : "the collection you're showing") : (scope.only?.label ?? null);
+	say(context, where === null ? 'Nothing left to triage.' : `Nothing left to triage in ${where}.`);
 }
 
 /**
@@ -347,7 +348,7 @@ async function advance(context: Context, decided: TFile, key: string | null): Pr
  * Nothing else is opened. The note is not worth showing beside a decision made
  * from the abstract, and most papers reaching triage have no note to show.
  */
-export async function openTriage(context: Context, target: TriageTarget): Promise<void> {
+export async function openTriage(context: Context, target: TriageTarget, scope: Scope): Promise<void> {
 	const app = context.app;
 	const settings = context.settings;
 
@@ -414,7 +415,7 @@ export async function openTriage(context: Context, target: TriageTarget): Promis
 		// can reach Triage again with progress on it, and a judgement leaves that
 		// alone: queue a summarised paper here and it goes to Filed.
 		say(context, `${title}\n${written.landing}`);
-		await advance(context, written.file, key);
+		await advance(context, written.file, key, scope);
 	};
 
 	// One dialog for the whole sitting. Pointing the open one at the next paper

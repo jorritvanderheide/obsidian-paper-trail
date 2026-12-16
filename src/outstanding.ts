@@ -28,7 +28,7 @@ import { place, sourceIndex, sourceProblem } from './core/sources';
 import { storedKey, type ItemRef } from './core/zotero';
 import { workflowOf } from './core/settings';
 import { contents, groups, libraryChoices } from './library';
-import { isGone, narrowQueue, shownKeys, shownLabel, type Shown } from './core/collection-filter';
+import { isGone, narrowQueue, shownKeys, shownLabel, type Shown, type ShownChoice } from './core/collection-filter';
 import { shownCollection, showCollection } from './filter';
 import type { Context } from './context';
 import { today } from './today';
@@ -137,8 +137,10 @@ export function queue(context: Context): {
  * clears the filter, and says so here, whichever of Next, the triage dialog or
  * a view noticed first.
  *
- * Next and the triage dialog use this, so they go through what you see. The
- * papers a deferral can wait for don't: you may wait for one outside it.
+ * Next uses this, and so does the triage dialog opened from the pane, so they
+ * go through what you see. Opened from a block, the dialog goes through the
+ * block's list instead (`Scope`). The papers a deferral can wait for don't:
+ * you may wait for one outside it.
  */
 export function shownQueue(context: Context): ReturnType<typeof queue> & { shown: string | null } {
 	const all = queue(context);
@@ -185,9 +187,18 @@ export function papersInSources(context: Context): Pickable[] {
 	return pickable(place(contents(), context.settings.sources, context.settings.subcollections), notes);
 }
 
-/** The next paper waiting to be assessed, skipping one you have just ruled on. */
-export function nextTriage(context: Context, decided: string | null): Row | null {
-	return nextAfter(shownQueue(context).rows.get('triage') ?? [], decided);
+/**
+ * Which list a sitting in the triage dialog goes through: the pane's, as its
+ * filter has it, or a block's, which is the whole queue or the one collection
+ * the block names. The list you opened it from, so the next paper is the next
+ * row you can see.
+ */
+export type Scope = 'pane' | { only: ShownChoice | null };
+
+/** The next paper waiting to be assessed in a scope, skipping one you have just ruled on. */
+export function nextTriage(context: Context, decided: string | null, scope: Scope): Row | null {
+	const { rows } = scope === 'pane' ? shownQueue(context) : scope.only === null ? queue(context) : collectionQueue(context, scope.only.shown);
+	return nextAfter(rows.get('triage') ?? [], decided);
 }
 
 /** Whether a link resolves to a file, so following it opens that file. */

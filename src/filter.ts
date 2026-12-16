@@ -1,7 +1,8 @@
 // The collection the queue is narrowed to, for as long as the pane is open.
 //
 // Its own module, outside the pane, because Next and the triage dialog follow
-// it too, and both are commands. What it means is `core/collection-filter.ts`.
+// it too, and both are commands. The dialog follows it when it was opened from
+// the pane: from a block, it goes through the block's list. What it means is `core/collection-filter.ts`.
 //
 // Never saved. The pane clears it when it opens and when it closes, so Next
 // from the palette can't follow a filter nobody can see.
