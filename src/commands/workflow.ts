@@ -124,12 +124,17 @@ export async function toZotero(url: string | null): Promise<void> {
 }
 
 /**
- * Open a paper in Zotero by what its note stores under the item key property:
- * its PDF, or the item itself when it has none.
+ * Open a paper that has a note in Zotero, the way its row in Read does: its
+ * PDF, or the item when it has none. A note that doesn't say which item it is
+ * has nothing to open, and that is said, since a press that opens nothing
+ * looks like a broken button.
  */
-export async function openInZotero(key: string): Promise<void> {
-	const ref = pendingRef({ key });
-	await toZotero(await attachmentUrl(ref, selectUrl(ref)));
+export async function openInZotero(context: Context, note: NoteState): Promise<void> {
+	const file = fileOf(context.app, note);
+	if (!file) return;
+	const url = await readingUrl(context, file);
+	if (url) await toZotero(url);
+	else new Notice(`${note.title} doesn't say which Zotero item it is, so there's nothing to open in Zotero. Check its ${context.settings.keyField} property.`);
 }
 
 export async function act(context: Context, task: Task, row: Row): Promise<void> {
@@ -153,7 +158,8 @@ export async function act(context: Context, task: Task, row: Row): Promise<void>
 		// what writes a note. From a source that triages the deciding has happened
 		// and the note exists; from one that does not, nothing has been decided
 		// until you say what came of the reading, and that is what writes it.
-		await openInZotero(row.item.key);
+		const ref = pendingRef(row.item);
+		await toZotero(await attachmentUrl(ref, selectUrl(ref)));
 		return;
 	}
 

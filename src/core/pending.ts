@@ -2,8 +2,9 @@
 //
 // Triage is what Zotero holds that the vault has no note for, worked out rather
 // than stored. Nothing is written until you decide something, and the decision
-// is what makes the note. Picking a paper with Add paper from Zotero is the
-// one other way a note is made.
+// is what makes the note. The other ways a note is made decide nothing:
+// picking a paper with Add paper from Zotero, Make note on a row in Read, and
+// Move to the top.
 //
 // That matters because a library does not carry uniform intent. One item was a
 // deliberate click in the browser; the next four hundred matched a search

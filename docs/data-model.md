@@ -9,9 +9,9 @@ A note is a paper when its frontmatter has a string under the **item key
 property** (`zotero-key` by default). Not its folder, its tags or its template.
 `isPaper` in `src/core/paper-note.ts` is the one test, and everything asks it.
 
-Four things write that property: a decision about a paper with no note,
-which makes the note; **Add paper from Zotero** and **Move to the top**, which
-make it with the `reading` the paper's source gives a new paper
+Five things write that property: a decision about a paper with no note,
+which makes the note; **Add paper from Zotero**, **Make note** on a row in Read
+(both through `makeNote`) and **Move to the top**, which make it with the `reading` the paper's source gives a new paper
 (`arrivalReading`); and
 **Link existing notes to Zotero**, which writes it on
 notes another plugin made and nothing else (`planAdoption` in
@@ -128,7 +128,7 @@ both, and a test writes a region and reads it back to keep them together.
 ## Headings
 
 The Summary and Assessment headings (names from settings, `claimHeading` and
-`assessmentHeading`; the first defaulted to Claim before 2.7.0) are written in
+`assessmentHeading`, with the first defaulting to Claim before 2.7.0) are written in
 above the region when a paper comes to need them, one at a time. They are not
 in the template. The prompts under them are drawn by an editor extension and
 written into no file.

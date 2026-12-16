@@ -6,6 +6,7 @@ import {
 	bySource,
 	decidedWords,
 	headingCoverage,
+	formerHeadingCount,
 	headingLineIn,
 	questionLine,
 	headingSlot,
@@ -890,6 +891,24 @@ describe('headingCoverage', () => {
 
 	it('is empty on a vault with no papers, which is what makes the tab say nothing', () => {
 		expect(headingCoverage([], 'Claim')).toEqual({ found: 0, total: 0 });
+	});
+});
+
+describe('formerHeadingCount', () => {
+	const withHeadings = (...names: string[]) =>
+		({ headings: names.map((name, index) => heading(name, index)) }) as unknown as CachedMetadata;
+
+	// A reinstall brings the new default, Summary, to a vault whose notes say Claim.
+	it('counts the papers with Claim when none has the heading set now', () => {
+		expect(formerHeadingCount([withHeadings('Claim'), withHeadings('Claim'), null], 'Summary')).toBe(2);
+	});
+
+	it('says nothing once any paper has the heading set now', () => {
+		expect(formerHeadingCount([withHeadings('Claim'), withHeadings('Summary')], 'Summary')).toBe(0);
+	});
+
+	it('says nothing when the setting is Claim, however it is typed', () => {
+		expect(formerHeadingCount([withHeadings('Claim')], ' claim ')).toBe(0);
 	});
 });
 

@@ -1,5 +1,5 @@
 import { PluginSettingTab, type App, type SettingDefinition, type SettingDefinitionItem } from 'obsidian';
-import { headingCoverage, works } from '../core/stages';
+import { FORMER_SUMMARY_HEADING, formerHeadingCount, headingCoverage, works } from '../core/stages';
 import { MY_LIBRARY, sourceChoices, sourceLabel, withTriage, type Source } from '../core/sources';
 import { loadSettings, retireStatusTag, workflowOf } from '../core/settings';
 import { readTags, retiredTagCount, type Passes } from '../core/triage';
@@ -214,13 +214,22 @@ export class SettingsTab extends PluginSettingTab {
 	 * comes to owe it. What the number is worth saying for is renaming this after
 	 * papers exist. The old heading is not found any more, so a paper that needs
 	 * the section again gets a second heading, and the note ends up with both.
+	 *
+	 * The summary's heading also says when your notes use Claim, its name before
+	 * 2.7.0, and none use the name set here.
 	 */
-	private headingStatus(setting: string): string {
+	private headingStatus(setting: string, summary = false): string {
 		const keyField = this.plugin.settings.keyField;
 
 		const papers = vaultNotes(this.app, this.plugin.settings.templateFolder)
 			.map((file) => this.app.metadataCache.getFileCache(file))
 			.filter((cache) => isPaper(cache?.frontmatter, keyField));
+
+		const former = summary ? formerHeadingCount(papers, setting) : 0;
+		if (former > 0) {
+			const use = former === 1 ? '1 paper uses' : `${former} papers use`;
+			return ` None of your papers use this heading, but ${use} ${FORMER_SUMMARY_HEADING}, its name before 2.7.0. Change this to ${FORMER_SUMMARY_HEADING} to keep using the headings in those notes.`;
+		}
 
 		const { found, total } = headingCoverage(papers, setting);
 		if (total === 0 || found === 0) return '';
@@ -368,7 +377,7 @@ export class SettingsTab extends PluginSettingTab {
 					},
 					{
 						name: 'Summary heading',
-						desc: `The heading your summary goes under. It's only added to a note once the paper needs a summary, so a paper you drop never has an empty section.${this.headingStatus(this.plugin.settings.claimHeading)}`,
+						desc: `The heading your summary goes under. It's only added to a note once the paper needs a summary, so a paper you drop never has an empty section.${this.headingStatus(this.plugin.settings.claimHeading, true)}`,
 						control: { type: 'text', key: 'claimHeading' },
 						visible: () => this.writes('claim'),
 					},

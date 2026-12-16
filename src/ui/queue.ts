@@ -22,7 +22,6 @@ import {
 	rowTitle,
 	canPrioritise,
 	asideOf,
-	rowKey,
 	startsShut,
 	type NoteState,
 	RESTING,
@@ -1200,16 +1199,13 @@ function rowMenu(context: Context, row: Row, el: HTMLElement, event: MouseEvent)
 				.setIcon('file-text')
 				.onClick(() => attempt(openNote(context.app, row.note), 'note')),
 		);
-	} else if (aside === 'open-pdf') {
-		const key = rowKey(row);
-		if (key !== null) {
-			menu.addItem((item) =>
-				item
-					.setTitle('Open in Zotero')
-					.setIcon('external-link')
-					.onClick(() => attempt(openInZotero(key), 'zotero')),
-			);
-		}
+	} else if (aside === 'open-pdf' && row.kind === 'note') {
+		menu.addItem((item) =>
+			item
+				.setTitle('Open in Zotero')
+				.setIcon('external-link')
+				.onClick(() => attempt(openInZotero(context, row.note), 'zotero')),
+		);
 	}
 	if (task && canPrioritise(task, row)) {
 		const first = row.kind === 'note' && row.note.priority;

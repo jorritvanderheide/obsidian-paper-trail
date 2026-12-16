@@ -361,6 +361,21 @@ export function headingCoverage(papers: (CachedMetadata | null)[], heading: stri
 	return { found, total: papers.length };
 }
 
+/** What the summary's heading was called by default before 2.7.0, which notes written then carry. */
+export const FORMER_SUMMARY_HEADING = 'Claim';
+
+/**
+ * How many papers carry the summary's old heading when none carry the one set
+ * now, or zero. A vault set up before 2.7.0 keeps Claim in its settings, but a
+ * reinstall or a cleared field brings the new default, and the notes then have
+ * a heading the setting no longer names.
+ */
+export function formerHeadingCount(papers: (CachedMetadata | null)[], heading: string): number {
+	if (heading.trim().toLowerCase() === FORMER_SUMMARY_HEADING.toLowerCase()) return 0;
+	if (headingCoverage(papers, heading).found > 0) return 0;
+	return headingCoverage(papers, FORMER_SUMMARY_HEADING).found;
+}
+
 /**
  * What a note is waiting on, or null when nothing is outstanding.
  *

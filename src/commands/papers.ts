@@ -1,9 +1,10 @@
 // Making a paper's note, and keeping it level with Zotero afterwards.
 //
-// A note is written by a triage decision, or by picking the paper by name with
-// Add paper from Zotero, so every file in the vault stands for something
-// somebody did about that paper. Picking it is the same act as the connector
-// button: the paper arrives where its source sends it, and nothing is decided.
+// A note is written by a triage decision, by picking the paper by name with Add
+// paper from Zotero, by Make note on a row in Read, or by Move to the top, so
+// every file in the vault stands for something somebody did about that paper.
+// Picking it is the same act as the connector button: the paper arrives where
+// its source sends it, and nothing is decided.
 //
 // The plugin owns the note from there on, which is what lets it know the shape
 // instead of asking: where the claim heading is, which region a sync may
@@ -166,24 +167,26 @@ export async function addPaper(context: Context): Promise<void> {
 	);
 	if (!paper) return;
 
-	const existing = paper.note === null ? null : context.app.vault.getFileByPath(paper.note);
+	await makeNote(context, paper);
+}
+
+/**
+ * Open a paper's note, writing it first when it has none, and then say where
+ * the paper is. A new note arrives in the state its source gives a new paper,
+ * which is where the queue already showed it, so nothing is decided.
+ *
+ * Add paper from Zotero ends here, and so does Make note on a row in Read,
+ * which is for the notes you take while you read. Asked again here, because
+ * the row may be older than a note written since.
+ */
+export async function makeNote(context: Context, paper: Pick<Pending, 'key' | 'triage'>): Promise<void> {
+	const known = papersInSources(context).find((entry) => entry.key === paper.key)?.note ?? null;
+	const existing = known === null ? null : context.app.vault.getFileByPath(known);
 	if (existing) {
 		await reveal(context.app, existing);
 		return;
 	}
 
-	await makeNote(context, paper);
-}
-
-/**
- * Write the note for a paper that has none, open it, and say where the paper
- * is. It arrives in the state its source gives a new paper, which is where the
- * queue already showed it, so nothing is decided.
- *
- * Add paper from Zotero ends here, and so does Make note on a row in Read,
- * which is for the notes you take while you read.
- */
-export async function makeNote(context: Context, paper: Pick<Pending, 'key' | 'triage'>): Promise<void> {
 	const ref = pendingRef(paper);
 	const arriving = arrivalReading(paper.triage);
 	const file = await createPaperNote(context, await itemMetadata(ref), ref, arriving);

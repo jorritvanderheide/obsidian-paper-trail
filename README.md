@@ -162,8 +162,9 @@ If you want to work on the plugin, or build something on top of its notes:
 - **One click to the PDF** - A row in Read opens the paper in Zotero's
   reader.
 - **Nothing is written until you decide** - Reading a paper leaves your vault
-  alone. The exceptions are **Add paper from Zotero** and **Make note**, which
-  write a paper's note without deciding anything about it.
+  alone. The exceptions are **Add paper from Zotero**, **Make note** and
+  **Move to the top**, which write a paper's note without deciding anything
+  about it.
 - **Notes while you read** - Right-click a row in Read for its note, to write
   down what you think while the PDF is open.
 - **New papers show up by themselves** - When you come back to Obsidian, the
@@ -226,7 +227,8 @@ decide whether the next one is worth it.
 yet. Every paper under **Papers from** that doesn't have a note in your vault
 shows up here, unless you turned on triage for where it came from. Those rows
 come straight from Zotero, and no file is made for them until you decide
-something, or pick the paper with **Add paper from Zotero**. Clicking a row
+something, pick the paper with **Add paper from Zotero**, or choose **Make
+note** in its right-click menu. Clicking a row
 opens the PDF in Zotero's reader, and reading doesn't write anything to your
 vault. When you're done, the tick, **Finished reading…**,
 asks what came of it:
@@ -363,17 +365,21 @@ every word you type. Every section with a match opens, including Deferred and
 Filed, and shows all its matches. **Next** still works from the whole queue.
 Press Escape to close the search.
 
-Right-click a row, or a paper's note in the file explorer, and you get the same
-menu: first what the row's buttons do, such as **Finished reading…** and **Open
-in Zotero**, then the reading statuses you can move the paper to. Each line says
-what it does, like *Come back to it later…*, with the status it leads to after
-it in grey. A line that ends in dots asks you something first. **Set reading
+Right-click a row, or a paper's note in the file explorer, and you get nearly
+the same menu: first what the row's buttons do, such as **Finished reading…**
+and **Open in Zotero**, then the reading statuses you can move the paper to.
+Each line says what it does, like *Come back to it later…*, with the status it
+leads to after it in grey. A line that ends in dots asks you something first. **Set reading
 status** offers the same statuses from the command palette and from the status at
 the top of every paper, and tells you where each choice will put it. On a paper
 you've already read, the choices say what they do: assess it too, skip the
 assessment, reopen a summary or assessment you ticked off too early, read it
 again, come back to it later, or leave it out. Whatever you pick, everything
 you wrote stays.
+
+A row's menu has a few more items than the file explorer's. There's **Move to
+the top**, **Open note** or **Make note** in Read, and **Open in Zotero** in
+Write summary and Write assessment.
 
 Paper Trail never blocks you: there's no fixed order, and no stage stays locked
 until you've finished an earlier one.
@@ -733,14 +739,15 @@ BibTeX is installed. Click the arrow to check again.
 | **Show reading status on papers** | On | Show where a paper is in the queue, in the title bar while you edit and at the top of the note in reading view. Click it to change the status. Turn it off if the properties panel tells you enough. |
 | **Quieter notifications** | Off | Only show failures and warnings. |
 | **Written passes** | Summary and assessment | What comes after reading: both passes, only the summary, or none, which files a paper as soon as you've read it. |
-| **Summary heading**, **Assessment heading** | `Summary`, `Assessment` | The headings the two written passes go under. In a vault set up before 2.7.0, the first is `Claim`. Only shown for the passes you use. |
+| **Summary heading**, **Assessment heading** | `Summary`, `Assessment` | The headings the two written passes go under. Before 2.7.0 the first one was `Claim` by default. Only shown for the passes you use. |
 | **Summary prompt**, **Assessment prompt** | A question | The faint text under each empty heading. Leave it empty to turn it off. |
 
 A setting that has to agree with your vault or Zotero says so right under it:
 a source under **Papers from** that Zotero doesn't have anymore is marked "(not
 in Zotero)", the Summary and Assessment headings say how many papers already use
-them before you rename one, and **Status tag** says how many papers still have
-the old tag after you change it.
+them before you rename one, the Summary heading says when your notes still use
+Claim instead, and **Status tag** says how many papers still have the old tag
+after you change it.
 
 <br/>
 
@@ -829,7 +836,8 @@ doesn't send anything anywhere.
 
 - **Paper notes:** One per paper, in the papers folder, created when you make a
   decision about a paper, when you pick a paper that has no note with **Add
-  paper from Zotero**, or when you move one to the top of its section. In an
+  paper from Zotero**, when you choose **Make note** on a paper in Read, or
+  when you move one to the top of its section. In an
   existing note, Paper Trail only writes the fields from
   [What a decision writes](#91-what-a-decision-writes) and `reading-priority`,
   the fields that come from Zotero (`title`, `aliases`, `authors`, `year`,
