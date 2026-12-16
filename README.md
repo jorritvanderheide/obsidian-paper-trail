@@ -233,11 +233,11 @@ opens the PDF in Zotero's reader, and reading doesn't write anything to your
 vault. When you're done, the tick, **Finished reading…**,
 asks what came of it:
 
-- *Worth summarising*: a second pass is enough.
-- *Worth a third pass*: the paper will also need an assessment.
-- *Worth another hour, but not now*: it asks what has to happen first, and when
-  the paper should come back.
-- *Not worth finishing*: it asks why.
+- *Worth summarising*: a summary is all it needs.
+- *Worth summarising and assessing*: the paper also gets an assessment.
+- *Worth finishing later…*: it asks what has to happen first, and when the
+  paper should come back. When it does, it's in Read again.
+- *Not worth finishing…*: it asks why.
 
 The first two take you to the paper's note, which is created at that moment if
 it doesn't exist yet. The cursor is under the Summary heading, with your
@@ -289,7 +289,7 @@ papers you've already decided on stay where they are.
 ![The triage dialog for How to Read a Paper, with its venue, year and abstract, and the answers Drop, Queue and Already read](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/triage.png)
 
 You can also switch off **Summary** and **Assessment**, under **Written passes**.
-With only the summary, there's no third pass to promote a paper to. With neither,
+With only the summary, there's no assessment to promote a paper to. With neither,
 *Worth summarising* becomes *Done with it*, and a paper you've read is filed as
 read. That suits you if you write by theme, and your annotations are all the
 note you need. Switching a pass off only changes what Paper Trail offers you.

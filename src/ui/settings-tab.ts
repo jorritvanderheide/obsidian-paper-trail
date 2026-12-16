@@ -367,12 +367,12 @@ export class SettingsTab extends PluginSettingTab {
 					{
 						name: 'Quieter notifications',
 						desc:
-							"Only show failures and warnings. You won't be told where a decision put a paper, that a pass is finished, what a refresh found, or that there's nothing left to do.",
+							"Only show failures and warnings. You won't be told where a decision put a paper, that a summary or assessment is done, what a refresh found, or that there's nothing left to do.",
 						control: { type: 'toggle', key: 'quietNotices' },
 					},
 					{
 						name: 'Written passes',
-						desc: "What you write after reading a paper. With summary and assessment, every paper you read gets a summary, and the ones you promote get an assessment too. With summary only, papers get a summary and there's no third pass. With none, a paper is filed as read as soon as you've read it, which suits you if you write by theme. Your notes stay as they are when you change this. A paper you already promoted still needs its assessment, and papers you've read go back to Write summary if you switch summaries back on.",
+						desc: "What you write after reading a paper. With summary and assessment, every paper you read gets a summary, and the ones you promote get an assessment too. With summary only, papers get a summary and nothing else. With none, a paper is filed as read as soon as you've read it, which suits you if you write by theme. Your notes stay as they are when you change this. A paper you already promoted still needs its assessment, and papers you've read go back to Write summary if you switch summaries back on.",
 						control: { type: 'dropdown', key: 'passes', options: PASS_OPTIONS },
 					},
 					{

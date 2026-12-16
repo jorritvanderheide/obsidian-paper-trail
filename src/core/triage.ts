@@ -256,19 +256,18 @@ export const PASS_PROGRESS: Record<'claim' | 'assessment', Progress> = {
  * insisting on: unlike a drop it is a promise to come back, and a promise with
  * no condition attached is how the queue quietly becomes a graveyard.
  *
- * Worded for how far the paper has got, as the chooser's lines are. Asking
- * why a paper you have summarised is not worth reading is asking about a
- * reading that happened: what a drop means there is leaving it out.
+ * A drop is worded for how far the paper has got, as the chooser's lines are.
+ * Asking why a paper you have summarised is not worth reading is asking about
+ * a reading that happened: what a drop means there is leaving it out. A
+ * deferral asks the same at any stage, since coming back is what it promises.
+ * It asked an unread paper what would make it "worth another hour", which
+ * named a stage only the Read section's tooltip explained.
  */
 export function asks(reading: Reading, progress: Progress | null = null): { question: string; cta: string } | null {
-	const read = progress !== null;
 	if (reading === 'dropped') {
-		return read ? { question: 'Why are you leaving it out?', cta: 'Leave it out' } : { question: "Why isn't this worth reading?", cta: 'Drop' };
+		return progress !== null ? { question: 'Why are you leaving it out?', cta: 'Leave it out' } : { question: "Why isn't this worth reading?", cta: 'Drop' };
 	}
-	if (reading === 'deferred') {
-		const question = read ? 'What has to happen before you come back to this?' : 'What has to happen before this is worth another hour?';
-		return { question, cta: 'Defer' };
-	}
+	if (reading === 'deferred') return { question: 'What has to happen before you come back to this?', cta: 'Defer' };
 	return null;
 }
 
@@ -447,9 +446,9 @@ export interface PassTwoChoice {
 
 const PASS_TWO: PassTwoChoice[] = [
 	{ reading: 'queued', progress: 'read', label: 'Worth summarising' },
-	{ reading: 'promoted', progress: 'read', label: 'Worth a third pass' },
-	{ reading: 'deferred', label: 'Worth another hour, but not now' },
-	{ reading: 'dropped', label: 'Not worth finishing' },
+	{ reading: 'promoted', progress: 'read', label: 'Worth summarising and assessing' },
+	{ reading: 'deferred', label: 'Worth finishing later…' },
+	{ reading: 'dropped', label: 'Not worth finishing…' },
 ];
 
 /** One answer to the first pass, and what it means said beforehand. */
@@ -631,7 +630,7 @@ export function landsAt(now: State, choice: Pick<Choice, 'reading' | 'progress'>
 const UNREAD_LABELS: Record<Reading, string> = {
 	untriaged: 'Triage it again',
 	queued: 'Read it',
-	promoted: 'Worth a third pass',
+	promoted: 'Read it and assess it',
 	deferred: 'Come back to it later…',
 	dropped: 'Not worth reading…',
 };

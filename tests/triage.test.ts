@@ -257,14 +257,14 @@ describe('passTwo', () => {
 	//
 	// The first gave up something real: Keshav's own test for the end of a
 	// second pass is that you can summarise the paper to someone else, which is
-	// a claim about you rather than about the paper. It survives in the Claim
+	// a claim about you rather than about the paper. It survives in the Summary
 	// section's tooltip and in the question asked at the heading.
 	it('answers the one question in one grammar', () => {
 		expect(passTwo(FULL).map((entry) => entry.label)).toEqual([
 			'Worth summarising',
-			'Worth a third pass',
-			'Worth another hour, but not now',
-			'Not worth finishing',
+			'Worth summarising and assessing',
+			'Worth finishing later…',
+			'Not worth finishing…',
 		]);
 	});
 
@@ -280,8 +280,8 @@ describe('passTwo, with fewer passes written', () => {
 	it('offers no third pass where only the claim is written', () => {
 		expect(choices('claim').map((entry) => entry.label)).toEqual([
 			'Worth summarising',
-			'Worth another hour, but not now',
-			'Not worth finishing',
+			'Worth finishing later…',
+			'Not worth finishing…',
 		]);
 	});
 

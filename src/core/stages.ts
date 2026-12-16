@@ -278,7 +278,7 @@ export const TASKS: Record<Task, TaskDefinition> = {
 		task: 'assessment',
 		label: 'Write assessment',
 		stageIcon: 'book-open-check',
-		hint: 'You said this one is worth a third pass. Argue with it under the heading, then tick it off.',
+		hint: 'You said this one is worth assessing. Argue with it under the heading, then tick it off.',
 		action: 'Write the assessment',
 		// The same mark as the claim, because it is the same verb: put the cursor
 		// under a heading and write. Which heading is what the section says.

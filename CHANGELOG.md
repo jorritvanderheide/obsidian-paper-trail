@@ -25,6 +25,14 @@ breaking is in [Compatibility](docs/compatibility.md).
   has, usually Claim, so the papers you already wrote about are found as
   before. To use the new name, change the setting and rename the heading in
   your notes too. The FAQ says how. A new vault starts with Summary.
+- The answers after **Finished reading…** say what they do. *Worth a third
+  pass* is *Worth summarising and assessing*, and *Worth another hour, but not
+  now* is *Worth finishing later…*. *Not worth finishing…* has dots now,
+  because it asks why. In the status chooser, an unread paper's *Worth a third
+  pass* is *Read it and assess it*.
+- Deferring a paper asks "What has to happen before you come back to this?"
+  whether you've read it or not. When you pick a paper to wait for and write
+  no reason, the reason saved is "After reading" and its title.
 
 ## 2.6.0
 

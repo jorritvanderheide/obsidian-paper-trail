@@ -128,9 +128,9 @@ export async function askDeferral(
 
 		if (picked.preset.after) {
 			const paper = await suggest(app, waitable, (entry) => entry.title, 'Which paper should you read first?');
-			// "After I have read" that paper is the condition when you have not
+			// "After reading" that paper is the condition when you have not
 			// written your own: asking for it again in words would be asking twice.
-			if (paper) return { reason: written || `After I have read ${paper.title}`, lookAgain: picked.preset, after: paper };
+			if (paper) return { reason: written || `After reading ${paper.title}`, lookAgain: picked.preset, after: paper };
 			continue;
 		}
 
