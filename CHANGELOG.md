@@ -3,6 +3,11 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- The reading status pill in a paper's title bar has room above and below its word
+  again, like the buttons beside it.
+
 ## 2.7.0
 
 - A queue block without a collection keeps showing your whole queue when you

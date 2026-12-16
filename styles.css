@@ -471,12 +471,12 @@
  * Themes size the bar's buttons too, and some do it hard: Border makes every
  * one 32px square with a selector four classes deep, and the word spilled out
  * of that square over the next icon. Only the width and the padding, which
- * are what make it a pill; the height stays the theme's, so it sits in line
+ * are what make it a pill. The vertical padding is the bar's own, so it sits in line
  * with the icons beside it.
  */
 .workspace-leaf .view-header .view-actions .view-action.paper-trail-status {
 	width: auto;
-	padding: 0 var(--size-4-2);
+	padding: var(--size-2-2) var(--size-4-2);
 }
 
 /*
