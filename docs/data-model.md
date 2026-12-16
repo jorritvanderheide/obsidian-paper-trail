@@ -58,7 +58,7 @@ property of that name may not be ours).
 `reading` and `reading-progress` are two different kinds of fact: a judgement
 about the paper, and a report about you. A judgement leaves progress alone. Two
 choices in the status chooser move progress back: sending a read paper back to
-be read again clears it, and reopening a claim or an assessment takes it back
+be read again clears it, and reopening a summary or an assessment takes it back
 one step (`summarised` to `read`, `assessed` to `summarised`, the latter also
 setting `reading` to `promoted`).
 
@@ -127,10 +127,11 @@ both, and a test writes a region and reads it back to keep them together.
 
 ## Headings
 
-The Claim and Assessment headings (names from settings) are written in above the
-region when a paper comes to need them, one at a time. They are not in the
-template. The prompts under them are drawn by an editor extension and written
-into no file.
+The Summary and Assessment headings (names from settings, `claimHeading` and
+`assessmentHeading`; the first defaulted to Claim before 2.7.0) are written in
+above the region when a paper comes to need them, one at a time. They are not
+in the template. The prompts under them are drawn by an editor extension and
+written into no file.
 
 ## The template
 

@@ -65,8 +65,9 @@ made a coverage script report the untested one as tested.
 `reading` values, their order, their icons and their words are written.
 
 **One place a state changes.** `writeTriage` in `src/commands/reading.ts` writes
-every decision, which is why it is also where the Claim and Assessment headings
-are written in.
+every decision, which is why it is also where the Summary and Assessment headings
+are written in. (The code still calls the first one the claim, as the stored
+`passes: claim` and `claimHeading` do.)
 
 ## How the queue is drawn
 

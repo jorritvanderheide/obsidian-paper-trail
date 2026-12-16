@@ -226,7 +226,7 @@ describe('STAGES', () => {
 	// under it, which took one character and left no room to think under a
 	// heading without it being taken for the work.
 	it('gives both written passes a way to end, because prose does not announce itself', () => {
-		expect(TASKS.claim.done).toBe('Claim written');
+		expect(TASKS.claim.done).toBe('Summary written');
 		expect(TASKS.assessment.done).toBe('Assessment written');
 	});
 
@@ -1498,7 +1498,7 @@ describe('trailWords', () => {
 				{ pass: 'claim', at: 'now' },
 				{ pass: 'assessment', at: 'left' },
 			]),
-		).toBe('Done: Read. Now: Write claim. Still to come: Write assessment.');
+		).toBe('Done: Read. Now: Write summary. Still to come: Write assessment.');
 	});
 
 	it('says when the step is the last one', () => {
@@ -1513,8 +1513,8 @@ describe('placeWord', () => {
 	it('names the section a paper waits in', () => {
 		expect(at('untriaged', null)).toBe('Triage');
 		expect(at('queued', null)).toBe('Read');
-		expect(at('queued', 'read')).toBe('Write claim');
-		expect(at('promoted', 'read')).toBe('Write claim');
+		expect(at('queued', 'read')).toBe('Write summary');
+		expect(at('promoted', 'read')).toBe('Write summary');
 		expect(at('promoted', 'summarised')).toBe('Write assessment');
 	});
 
@@ -1528,7 +1528,7 @@ describe('placeWord', () => {
 
 	it('puts a deferral that has come back in the section it came back to', () => {
 		expect(at('deferred', null, true)).toBe('Read');
-		expect(at('deferred', 'read', true)).toBe('Write claim');
+		expect(at('deferred', 'read', true)).toBe('Write summary');
 	});
 
 	it('never says the stored word for a paper in a section', () => {
@@ -1540,7 +1540,7 @@ describe('badgeOf', () => {
 	it('draws a waiting paper with its section and its row\'s trail', () => {
 		const badge = badgeOf(paper({ state: { reading: 'queued', progress: 'read' } }), FULL);
 		expect(badge).toEqual({
-			word: 'Write claim',
+			word: 'Write summary',
 			trail: [
 				{ pass: 'reading', at: 'done' },
 				{ pass: 'claim', at: 'now' },
@@ -1565,7 +1565,7 @@ describe('badgeOf', () => {
 	it('draws a deferral that has come back in its section', () => {
 		const state: State = { reading: 'deferred', progress: 'read' };
 		expect(badgeOf(paper({ state, due: true }), FULL)).toEqual({
-			word: 'Write claim',
+			word: 'Write summary',
 			trail: [
 				{ pass: 'reading', at: 'done' },
 				{ pass: 'claim', at: 'now' },

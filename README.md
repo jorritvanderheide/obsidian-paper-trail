@@ -32,7 +32,7 @@ list of what is left to do for each paper, from the moment you save it to Zotero
 until you have written down what it argues. You read in Zotero, where your
 annotations live. When you finish a paper, you say what came of it, and Paper
 Trail writes its note with your annotations already in it and puts the cursor
-where you write the claim. When you drop a paper or park it for later, it keeps
+where you write the summary. When you drop a paper or park it for later, it keeps
 the reason you gave, and those reasons export as a table for your methods
 section.
 
@@ -72,20 +72,20 @@ showing an empty list. Then:
 3. **Tick the paper off when you're done.** Paper Trail asks what came of it.
    Choose *Worth summarising*, and the paper's note is created with your
    annotations already in it.
-4. **Write the claim.** The cursor is waiting under the Claim heading. Write one
+4. **Write the summary.** The cursor is waiting under the Summary heading. Write one
    or two sentences in your own words about what the paper argues, and tick it
    off.
 
 Not sure where to start? **Next** opens the task that will go stale first.
 
-<!-- SCREENSHOT images/getting-started.gif: a short loop. Click a Read row, Zotero opens; back in Obsidian, tick it, pick "Worth summarising", the note opens with the cursor under Claim. -->
+<!-- SCREENSHOT images/getting-started.gif: a short loop. Click a Read row, Zotero opens; back in Obsidian, tick it, pick "Worth summarising", the note opens with the cursor under Summary. -->
 
 <br/>
 
 ## 3 Safety and quality
 
 In a paper's note, Paper Trail only writes a fixed list of properties, the
-annotations section, and the Claim and Assessment headings. Every other
+annotations section, and the Summary and Assessment headings. Every other
 property and every word you wrote are yours, and a refresh from Zotero leaves
 them alone. There are tests to make sure it stays that way.
 [Section 13](#13-network-and-file-disclosure) lists exactly what it reads and
@@ -141,14 +141,14 @@ If you want to work on the plugin, or build something on top of its notes:
 
 ### 5.1 The queue
 
-- **Four stages** - Triage, Read, Write claim and Write assessment, based on S. Keshav's
+- **Four stages** - Triage, Read, Write summary and Write assessment, based on S. Keshav's
   [*How to Read a Paper*](https://doi.org/10.1145/1273445.1273458).
 - **Where each paper is** - A short trail before each title shows which passes
   are done and what's left.
 - **A row for every paper** - Every paper under **Papers from** that doesn't
   have a note yet shows up as a row. Import four hundred search results, and
   you get four hundred rows without a single new file in your vault.
-- **Next** - Opens whatever will go stale first: a claim before an assessment,
+- **Next** - Opens whatever will go stale first: a summary before an assessment,
   both before a new paper, and triage last.
 - **Deferrals that come back** - Park a paper until a date, or until you've
   read another paper, and it returns to the stage it left.
@@ -176,7 +176,7 @@ If you want to work on the plugin, or build something on top of its notes:
 - **Synced annotations** - Highlights, underlines and comments are refreshed
   when you open the note. Each one keeps the same anchor, so a link to a
   passage still works after a refresh.
-- **Headings when you need them** - The Claim and Assessment headings are only
+- **Headings when you need them** - The Summary and Assessment headings are only
   added once a paper needs them.
 - **Prompts that stay out of your note** - The question under an empty heading
   is drawn in the editor and never written to the file.
@@ -197,7 +197,7 @@ If you want to work on the plugin, or build something on top of its notes:
 - **Insert annotation** - Quote a passage you highlighted, with a citation to
   its page.
 - **See where you cited a paper** - Every citation is a link, so a paper's
-  backlinks show every note that cites it, including the claims of other
+  backlinks show every note that cites it, including the summaries of other
   papers.
 
 ### 5.5 The record
@@ -219,8 +219,8 @@ The reading model comes from S. Keshav's
 paper in passes that each cost more time than the last, and after each pass you
 decide whether the next one is worth it.
 
-<!-- SCREENSHOT images/queue.png: the queue with Triage, Read, Write claim and Write assessment, the trails before the titles, a claim's age, and the right-click menu of a row open -->
-![The queue as a block in a note: Triage, Read, Write claim and Write assessment, with the right-click menu of a row open](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/queue.png)
+<!-- SCREENSHOT images/queue.png: the queue with Triage, Read, Write summary and Write assessment, the trails before the titles, a summary's age, and the right-click menu of a row open -->
+![The queue as a block in a note: Triage, Read, Write summary and Write assessment, with the right-click menu of a row open](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/queue.png)
 
 **Read** holds the papers that are worth an hour and that you haven't read
 yet. Every paper under **Papers from** that doesn't have a note in your vault
@@ -238,15 +238,15 @@ asks what came of it:
 - *Not worth finishing*: it asks why.
 
 The first two take you to the paper's note, which is created at that moment if
-it doesn't exist yet. The cursor is under the Claim heading, with your
+it doesn't exist yet. The cursor is under the Summary heading, with your
 annotations right below it.
 
 To take notes while you read, right-click the row and choose **Open note**. A
 paper without a note has **Make note** instead, which writes the note and
 leaves the paper in Read. Whatever you type outside the annotations section
-stays as you wrote it, and it's there when you write the claim.
+stays as you wrote it, and it's there when you write the summary.
 
-**Write claim** is the other half of Keshav's second pass. His test is that *you
+**Write summary** is the other half of Keshav's second pass. His test is that *you
 should be able to summarize the main thrust of the paper, with supporting
 evidence, to someone else*, and this is where you do that: one or two sentences
 in your own words about what the paper argues, and which other work it agrees or
@@ -254,13 +254,13 @@ disagrees with. Tick it off when you've written it. If the heading is still
 empty, the tick offers to take you there first.
 
 **Write assessment** is the third pass, for the few papers you promote. Now that you
-can summarise the paper, you argue with it. When you tick off the claim of a
+can summarise the paper, you argue with it. When you tick off the summary of a
 promoted paper, Paper Trail takes you straight to its assessment, while the
 paper is still fresh in your mind.
 
 You'll probably want the paper open while you argue with it. Right-click its
 row and choose **Open in Zotero** to get the PDF next to the note. Rows in
-Write claim have it too.
+Write summary have it too.
 
 ### 6.2 Switching stages off
 
@@ -286,8 +286,8 @@ papers you've already decided on stay where they are.
 
 ![The triage dialog for How to Read a Paper, with its venue, year and abstract, and the answers Drop, Queue and Already read](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/triage.png)
 
-You can also switch off **Claim** and **Assessment**, under **Written passes**.
-With only the claim, there's no third pass to promote a paper to. With neither,
+You can also switch off **Summary** and **Assessment**, under **Written passes**.
+With only the summary, there's no third pass to promote a paper to. With neither,
 *Worth summarising* becomes *Done with it*, and a paper you've read is filed as
 read. That suits you if you write by theme, and your annotations are all the
 note you need. Switching a pass off only changes what Paper Trail offers you.
@@ -312,7 +312,7 @@ A deferred paper comes back by itself. When you defer a paper, you say what has
 to happen first and choose when to look at it again: once you've read another
 paper that's still unread, in two weeks, in one, three or six months, or never.
 When that moment comes, the paper goes back to the stage it left, Read or
-Write claim, with a clock before its title and your condition in its tooltip, and
+Write summary, with a clock before its title and your condition in its tooltip, and
 **Next** can offer it to you. Its note keeps saying it's deferred until you
 decide something new: read it, defer it again, or drop it.
 
@@ -321,7 +321,7 @@ decide something new: read it, defer it again, or drop it.
 ### 6.4 Working the list
 
 Clicking a row takes you to the work itself: Zotero for a reading, the heading
-for a claim or an assessment, the triage dialog, or the paper's note from
+for a summary or an assessment, the triage dialog, or the paper's note from
 Deferred or Filed. In the four stages, the icon at the end of each row does
 the same, and it's there so you know beforehand where a click will take you. It's faint until you
 hover over the row, and then the tick for finishing the step shows up beside
@@ -334,15 +334,15 @@ filled when it's done, outlined where the paper is now, and dim for what's
 still to come. Hover over it to read it in words. The first bar is always Read,
 because Triage decides whether a paper comes in at all and isn't on the trail.
 An assessment shows up on the trail once you promote the paper, since most
-papers end at the claim.
+papers end at the summary.
 
-**Next** opens whatever will go stale first: a claim before an assessment, both
+**Next** opens whatever will go stale first: a summary before an assessment, both
 before a new paper, and triage last. A paper you read yesterday fades from
 memory quickly, while one you haven't opened yet will triage just as well in
 March.
 
 To read or write about one paper before the rest, right-click it and choose
-**Move to the top**. It goes to the top of its section, in Read, Write claim
+**Move to the top**. It goes to the top of its section, in Read, Write summary
 or Write assessment, and **Next** offers it first within that section. A paper
 without a note gets one at that moment, because the note is where its place
 is kept. That also means the place stays when you switch collections, and
@@ -371,7 +371,7 @@ it in grey. A line that ends in dots asks you something first. **Set reading
 status** offers the same statuses from the command palette and from the status at
 the top of every paper, and tells you where each choice will put it. On a paper
 you've already read, the choices say what they do: assess it too, skip the
-assessment, reopen a claim or assessment you ticked off too early, read it
+assessment, reopen a summary or assessment you ticked off too early, read it
 again, come back to it later, or leave it out. Whatever you pick, everything
 you wrote stays.
 
@@ -428,15 +428,15 @@ a note you wrote on it
 <!--/paper-trail-->
 ```
 
-The Claim heading is added above the annotations once the paper needs a claim,
-and the Assessment heading once you've ticked off the claim. That way a paper
+The Summary heading is added above the annotations once the paper needs a summary,
+and the Assessment heading once you've ticked off the summary. That way a paper
 you dropped after reading the abstract stays three lines long, instead of
 carrying an outline of work that never happened. Under each empty heading, a
 question is shown faintly, and it disappears as soon as you start typing. It's
 never written to the file.
 
-<!-- SCREENSHOT images/note.png: a paper note with Write claim and its trail in the title bar, the faint question under the empty Claim heading, and annotations from Zotero below -->
-![A paper note with Write claim and its trail in the title bar, the faint question under the empty Claim heading, and annotations from Zotero below](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/note.png)
+<!-- SCREENSHOT images/note.png: a paper note with Write summary and its trail in the title bar, the faint question under the empty Summary heading, and annotations from Zotero below -->
+![A paper note with Write summary and its trail in the title bar, the faint question under the empty Summary heading, and annotations from Zotero below](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/note.png)
 
 A paper that doesn't need anything from you opens in reading view instead of
 the editor. It switches the moment you tick off its last pass, defer it or drop
@@ -494,10 +494,10 @@ PhD, is that you forget them. Two years from now your own reading will feel
 like someone else's, and a note that only made sense while the paper was fresh
 won't help you much by then.
 
-That's why there are two separate headings. **Claim** is what the paper argues,
+That's why there are two separate headings. **Summary** is what the paper argues,
 in your own words. If you can't put it in your own words now, you won't manage
 it later when you're writing either. Keep it to one or two sentences. A
-page-long summary is something you'd have to reread, and then you're back where
+page-long one is something you'd have to reread, and then you're back where
 you started. **Assessment** is where you argue with the paper: what doesn't hold
 up, what it takes for granted, and what the evidence really shows. Nobody else
 can write that part for you. A note with nothing in it to push against tends to
@@ -511,20 +511,20 @@ own without meaning to, or to cite a paper for something it never said.
 
 The rest comes down to time. Four hundred papers at twenty minutes a note is
 over a hundred and thirty hours. That's why an abstract gets about twenty
-seconds in triage and a claim gets two sentences, and why only the papers you
+seconds in triage and a summary gets two sentences, and why only the papers you
 promote ask for an assessment. Whatever else you'd like a note to hold has to
 fit in those hours too.
 
 One thing is worth the time, though. A literature review is more than a list of
 papers. It makes a claim about a field: who agrees with whom, what everyone
 takes for granted, and where the gap is. Those are connections between papers,
-and that's where your own contribution comes from. So the claim asks for two
+and that's where your own contribution comes from. So the summary asks for two
 things, what the paper argues and what it argues with or against. It asks right
 after you've put the paper's argument into words, because that's when the
 second question is easiest. You still remember that it contradicts something
 you read in March.
 
-Write `against [[okafor2019sampling]]` in a claim, and the link does three
+Write `against [[okafor2019sampling]]` in a summary, and the link does three
 things. It reads as a citation, exports as one with Due Credit, and adds this
 paper to the backlinks of Okafor's note. Over time, the backlinks pane shows
 you which papers in your literature answer which, and that's exactly what
@@ -684,7 +684,7 @@ you already use. You can set your own in Settings → Hotkeys.
   name. A paper with no note yet gets one, in the section the queue showed it
   in, and a paper with a note opens it.
 - `Paper Trail: Set reading status` - Queue, promote, defer or drop the open
-  paper, reopen a claim or assessment, or send it back to be read again.
+  paper, reopen a summary or assessment, or send it back to be read again.
 - `Paper Trail: Refresh paper from Zotero` - Refreshes the open paper right away
   and lets you know. Opening a paper already does this quietly.
 - `Paper Trail: Link existing notes to Zotero` - Turns literature notes from
@@ -732,13 +732,13 @@ BibTeX is installed. Click the arrow to check again.
 | **Item key property** | `zotero-key` | The property that holds the Zotero item key. If you already have literature notes, set it to the property they use and Paper Trail recognises them as they are. If you change it later, notes with the old property aren't recognised anymore. |
 | **Show reading status on papers** | On | Show where a paper is in the queue, in the title bar while you edit and at the top of the note in reading view. Click it to change the status. Turn it off if the properties panel tells you enough. |
 | **Quieter notifications** | Off | Only show failures and warnings. |
-| **Written passes** | Claim and assessment | What comes after reading: both passes, only the claim, or none, which files a paper as soon as you've read it. |
-| **Claim heading**, **Assessment heading** | `Claim`, `Assessment` | The headings the two written passes go under. Only shown for the passes you use. |
-| **Claim prompt**, **Assessment prompt** | A question | The faint text under each empty heading. Leave it empty to turn it off. |
+| **Written passes** | Summary and assessment | What comes after reading: both passes, only the summary, or none, which files a paper as soon as you've read it. |
+| **Summary heading**, **Assessment heading** | `Summary`, `Assessment` | The headings the two written passes go under. In a vault set up before 2.7.0, the first is `Claim`. Only shown for the passes you use. |
+| **Summary prompt**, **Assessment prompt** | A question | The faint text under each empty heading. Leave it empty to turn it off. |
 
 A setting that has to agree with your vault or Zotero says so right under it:
 a source under **Papers from** that Zotero doesn't have anymore is marked "(not
-in Zotero)", the Claim and Assessment headings say how many papers already use
+in Zotero)", the Summary and Assessment headings say how many papers already use
 them before you rename one, and **Status tag** says how many papers still have
 the old tag after you change it.
 
@@ -834,7 +834,7 @@ doesn't send anything anywhere.
   [What a decision writes](#91-what-a-decision-writes) and `reading-priority`,
   the fields that come from Zotero (`title`, `aliases`, `authors`, `year`,
   `citekey`, `zotero` and the item key property), the status tag if you set one, the
-  region between `<!--paper-trail-->` and `<!--/paper-trail-->`, and the Claim
+  region between `<!--paper-trail-->` and `<!--/paper-trail-->`, and the Summary
   and Assessment headings once a paper needs them.
 - **Notes from other plugins:** Only when you run **Link existing notes to
   Zotero** and confirm, and only the item key property, on each note it

@@ -20,7 +20,7 @@ describe('loadSettings, the address fields', () => {
 	it('falls back when a field is blanked, rather than pointing at nothing', () => {
 		expect(loadSettings({ papersFolder: '   ', claimHeading: '', assessmentHeading: '  ' })).toMatchObject({
 			papersFolder: 'Literature',
-			claimHeading: 'Claim',
+			claimHeading: 'Summary',
 			assessmentHeading: 'Assessment',
 		});
 	});
@@ -119,11 +119,12 @@ describe('settings saved by released versions', () => {
 	const saved = (version: string): unknown =>
 		JSON.parse(readFileSync(new URL(`./fixtures/settings/${version}.json`, import.meta.url), 'utf8'));
 
-	it('loads 1.0.0, keeping the template folder it was installed with', () => {
+	it('loads 1.0.0, keeping the template folder and heading it was installed with', () => {
 		expect(loadSettings(saved('1.0.0'))).toEqual({
 			...DEFAULT_SETTINGS,
 			// A default changed later reaches only new vaults, since this was saved.
 			templateFolder: 'Templates',
+			claimHeading: 'Claim',
 		});
 	});
 
@@ -134,6 +135,8 @@ describe('settings saved by released versions', () => {
 			papersFolder: 'Papers',
 			statusTag: 'status',
 			retiredStatusTags: ['literature'],
+			// The heading was called Claim then, and the vault keeps it.
+			claimHeading: 'Claim',
 		});
 	});
 

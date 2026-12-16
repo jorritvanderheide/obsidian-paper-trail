@@ -208,7 +208,10 @@ export const DEFAULT_SETTINGS: Settings = {
 	statusTag: '',
 	retiredStatusTags: [],
 	templateFolder: 'Templates/Paper Trail',
-	claimHeading: 'Claim',
+	// Claim until 2.7.0. Only new installs get the new name: settings are saved
+	// whole on the first load, so every vault set up before then holds Claim and
+	// keeps finding the headings already in its notes.
+	claimHeading: 'Summary',
 	assessmentHeading: 'Assessment',
 	// Two questions, because the second is only answerable here. A literature
 	// review is a claim about a field rather than a list of papers: who agrees

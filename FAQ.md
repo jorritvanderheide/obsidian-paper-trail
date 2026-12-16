@@ -193,14 +193,15 @@ the note is the record. A value Paper Trail doesn't recognise counts as
 `untriaged`. Only a decision made in Paper Trail tidies up the fields around it,
 such as the reason and the dates.
 
-### I renamed the Claim heading, and now a paper has two
+### I renamed a heading in the settings, and now a paper has two
 
-Paper Trail finds the heading by its name. When you rename it in the settings,
-notes that already have the old heading keep it, and when one of those papers
-needs the section again, it gets a second heading with the new name. The
-setting warns about this and tells you how many papers use the current name.
-To avoid it, rename the heading in those notes too, for example with Obsidian's
-search and replace.
+Paper Trail finds the Summary and Assessment headings by their names. Vaults
+set up before 2.7.0 call the first one Claim, and keep that name until you
+change it. When you rename a heading in the settings, notes that already have
+the old heading keep it, and when one of those papers needs the section again,
+it gets a second heading with the new name. The setting warns about this and
+tells you how many papers use the current name. To avoid it, rename the
+heading in those notes too, for example with Obsidian's search and replace.
 
 ## Annotations
 
@@ -236,7 +237,7 @@ colour, so it shows them as a plain quote.
 
 You can, but your edits are replaced at the next refresh. Everything between
 `<!--paper-trail-->` and `<!--/paper-trail-->` belongs to Paper Trail. Write
-your thoughts under the Claim or Assessment heading instead, or add a comment
+your thoughts under the Summary or Assessment heading instead, or add a comment
 to the annotation in Zotero, which does come through.
 
 ### "The annotations in … weren't updated, because the lines that mark where they go are missing or doubled."
@@ -327,7 +328,7 @@ them. Write `as shown by [[a]]`, not `as shown by ([[a]])`.
 
 No, and that's on purpose. The stages and statuses are what make the queue
 work, because it knows what each one means and what to do next. You can switch
-Triage, Claim and Assessment off, and keep extra steps of your own in your own
+Triage, Summary and Assessment off, and keep extra steps of your own in your own
 properties next to Paper Trail's. See
 [Your own views](README.md#93-your-own-views).
 

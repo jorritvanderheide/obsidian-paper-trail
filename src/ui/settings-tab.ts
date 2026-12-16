@@ -18,8 +18,8 @@ type Key = keyof Settings;
 
 /** The written passes, in the order the dropdown offers them: the default first. */
 const PASS_OPTIONS: Record<Passes, string> = {
-	both: 'Claim and assessment',
-	claim: 'Claim only',
+	both: 'Summary and assessment',
+	claim: 'Summary only',
 	none: 'None',
 };
 
@@ -363,24 +363,24 @@ export class SettingsTab extends PluginSettingTab {
 					},
 					{
 						name: 'Written passes',
-						desc: "What you write after reading a paper. With claim and assessment, every paper you read gets a claim, and the ones you promote get an assessment too. With claim only, papers get a claim and there's no third pass. With none, a paper is filed as read as soon as you've read it, which suits you if you write by theme. Your notes stay as they are when you change this. A paper you already promoted still needs its assessment, and papers you've read go back to Write claim if you switch claims back on.",
+						desc: "What you write after reading a paper. With summary and assessment, every paper you read gets a summary, and the ones you promote get an assessment too. With summary only, papers get a summary and there's no third pass. With none, a paper is filed as read as soon as you've read it, which suits you if you write by theme. Your notes stay as they are when you change this. A paper you already promoted still needs its assessment, and papers you've read go back to Write summary if you switch summaries back on.",
 						control: { type: 'dropdown', key: 'passes', options: PASS_OPTIONS },
 					},
 					{
-						name: 'Claim heading',
-						desc: `The heading your claim goes under. It's only added to a note once the paper needs a claim, so a paper you drop never has an empty section.${this.headingStatus(this.plugin.settings.claimHeading)}`,
+						name: 'Summary heading',
+						desc: `The heading your summary goes under. It's only added to a note once the paper needs a summary, so a paper you drop never has an empty section.${this.headingStatus(this.plugin.settings.claimHeading)}`,
 						control: { type: 'text', key: 'claimHeading' },
 						visible: () => this.writes('claim'),
 					},
 					{
 						name: 'Assessment heading',
-						desc: `The heading your assessment goes under. Only papers you promote get one, and it's added below the claim when you tick the claim off.${this.headingStatus(this.plugin.settings.assessmentHeading)}`,
+						desc: `The heading your assessment goes under. Only papers you promote get one, and it's added below the summary when you tick the summary off.${this.headingStatus(this.plugin.settings.assessmentHeading)}`,
 						control: { type: 'text', key: 'assessmentHeading' },
 						visible: () => this.writes('assessment'),
 					},
 					{
-						name: 'Claim prompt',
-						desc: "The question shown faintly under an empty Claim heading. It disappears as soon as you start writing. Leave it empty once you don't need the reminder.",
+						name: 'Summary prompt',
+						desc: "The question shown faintly under an empty Summary heading. It disappears as soon as you start writing. Leave it empty once you don't need the reminder.",
 						control: { type: 'textarea', key: 'claimPrompt', rows: 3, placeholder: 'Empty: no question is shown.' },
 						visible: () => this.writes('claim'),
 					},

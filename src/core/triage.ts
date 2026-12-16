@@ -347,10 +347,10 @@ export function judgementIcon(reading: Reading): string {
 const LANDINGS: Record<string, string> = {
 	Untriaged: 'Untriaged, and back in Triage.',
 	Queued: 'Queued, and waiting to be read.',
-	Read: 'Read, and waiting for a claim.',
+	Read: 'Read, and waiting for a summary.',
 	Summarised: 'Summarised. Nothing left to do.',
-	Promoted: 'Promoted. It needs a claim, then an assessment.',
-	Assessing: 'Assessing. The claim is done, so it needs an assessment next.',
+	Promoted: 'Promoted. It needs a summary, then an assessment.',
+	Assessing: 'Assessing. The summary is done, so it needs an assessment next.',
 	Assessed: 'Assessed. Nothing left to do.',
 	Deferred: 'Deferred, with your condition saved on the note.',
 	Dropped: 'Dropped, and off the list.',
@@ -491,7 +491,7 @@ export function firstPass(workflow: Workflow): FirstPassChoice[] {
 			hint:
 				workflow.passes === 'none'
 					? "You've read it already, so it skips the reading list and is filed as read."
-					: "You've read it already, so it skips the reading list and goes straight to Write claim.",
+					: "You've read it already, so it skips the reading list and goes straight to Write summary.",
 		},
 	];
 }
@@ -678,7 +678,7 @@ function reopened(now: State, workflow: Workflow): Choice | null {
 	if (now.reading !== 'queued' && now.reading !== 'promoted') return null;
 	if (now.progress === 'assessed') return { reading: 'promoted', progress: 'summarised', label: 'Reopen the assessment', icon: 'undo-2' };
 	if (now.progress === 'summarised' && (workflow.passes !== 'none' || now.reading === 'promoted')) {
-		return { reading: now.reading, progress: 'read', label: 'Reopen the claim', icon: 'undo-2' };
+		return { reading: now.reading, progress: 'read', label: 'Reopen the summary', icon: 'undo-2' };
 	}
 	return null;
 }

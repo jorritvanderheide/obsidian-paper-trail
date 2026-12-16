@@ -259,14 +259,17 @@ export const TASKS: Record<Task, TaskDefinition> = {
 		inNote: true,
 		announces: false,
 	},
+	// Called the summary wherever you can read it, and the claim in the code and
+	// in what is stored (`passes: claim`, `claimHeading`), which is the name it
+	// had when those were first written and is not worth a migration.
 	claim: {
 		task: 'claim',
-		label: 'Write claim',
+		label: 'Write summary',
 		stageIcon: 'pencil',
 		hint: 'Read, but not summarised yet. Write what the paper argues and why, then tick it off.',
-		action: 'Write the claim',
+		action: 'Write the summary',
 		icon: 'pencil',
-		done: 'Claim written',
+		done: 'Summary written',
 		doneIcon: 'check',
 		inNote: false,
 		announces: true,

@@ -303,11 +303,11 @@ describe('firstPass', () => {
 
 	// The hint says beforehand what the landing says a second later, so the two
 	// must agree about where a paper already read goes.
-	it('says an already read paper goes to Write claim only where claims are written', () => {
+	it('says an already read paper goes to Write summary only where summaries are written', () => {
 		const hint = (passes: Workflow['passes']) => firstPass({ triage: true, passes })[2]?.hint;
-		expect(hint('both')).toContain('Write claim');
-		expect(hint('claim')).toContain('Write claim');
-		expect(hint('none')).not.toContain('Write claim');
+		expect(hint('both')).toContain('Write summary');
+		expect(hint('claim')).toContain('Write summary');
+		expect(hint('none')).not.toContain('Write summary');
 	});
 });
 
@@ -806,7 +806,7 @@ describe('choices', () => {
 	it('words a summarised paper by what each line does', () => {
 		expect(labels({ reading: 'queued', progress: 'summarised' })).toEqual([
 			'Assess it too',
-			'Reopen the claim',
+			'Reopen the summary',
 			READ_AGAIN.label,
 			'Come back to it later…',
 			'Leave it out…',
@@ -821,8 +821,8 @@ describe('choices', () => {
 
 	// Ticking a pass off too early had no way back short of reading the paper again.
 	it('reopens the claim one step back, keeping the judgement', () => {
-		expect(lands({ reading: 'queued', progress: 'summarised' }, 'Reopen the claim')).toEqual({ reading: 'queued', progress: 'read' });
-		expect(lands({ reading: 'promoted', progress: 'summarised' }, 'Reopen the claim')).toEqual({ reading: 'promoted', progress: 'read' });
+		expect(lands({ reading: 'queued', progress: 'summarised' }, 'Reopen the summary')).toEqual({ reading: 'queued', progress: 'read' });
+		expect(lands({ reading: 'promoted', progress: 'summarised' }, 'Reopen the summary')).toEqual({ reading: 'promoted', progress: 'read' });
 	});
 
 	it('reopens the assessment, promoting a paper that had been queued since', () => {
@@ -838,7 +838,7 @@ describe('choices', () => {
 
 	// Where no claim is written, a reopened claim would be owed by nothing.
 	it('does not reopen a claim nothing would ask for', () => {
-		expect(labels({ reading: 'queued', progress: 'summarised' }, { triage: false, passes: 'none' })).not.toContain('Reopen the claim');
+		expect(labels({ reading: 'queued', progress: 'summarised' }, { triage: false, passes: 'none' })).not.toContain('Reopen the summary');
 	});
 
 	it('words a paper nobody has read by what you want to do with it', () => {

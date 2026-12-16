@@ -14,8 +14,13 @@ breaking is in [Compatibility](docs/compatibility.md).
 - Right-click a paper in Read and choose **Open note** to take notes while you
   read. A paper without a note has **Make note** instead, which writes the
   note and leaves the paper in Read.
-- Right-click a paper in Write claim or Write assessment and choose **Open in
+- Right-click a paper in Write summary or Write assessment and choose **Open in
   Zotero** to have the PDF open while you write.
+- The claim is called the summary now. The section is Write summary, and the
+  setting is **Summary heading**. A vault you already use keeps the heading it
+  has, usually Claim, so the papers you already wrote about are found as
+  before. To use the new name, change the setting and rename the heading in
+  your notes too. The FAQ says how. A new vault starts with Summary.
 
 ## 2.6.0
 
