@@ -371,7 +371,8 @@ The queue lives in the sidebar: click the ribbon icon or use **Open queue**.
 **Insert queue block** puts the stages in a note of your own, such as a
 dashboard. The block only shows what's outstanding, without the toolbar and
 without Deferred and Filed, so your note doesn't fill up with everything you've
-already finished.
+already finished. The block keeps showing your whole queue when you pick a
+collection in the pane's filter.
 
 A block can also show one collection, with the collections inside it, like a
 chapter's. Write the collection's path on a line inside the block:

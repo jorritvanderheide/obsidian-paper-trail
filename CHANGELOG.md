@@ -3,6 +3,15 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- A queue block without a collection keeps showing your whole queue when you
+  pick a collection in the pane's filter. Before, it switched along with the
+  pane.
+- A queue block with a collection no longer starts with an "Only papers in"
+  line, so it fits into your note the way a block for the whole queue does.
+  The pane still shows the line while its filter is on.
+
 ## 2.6.0
 
 - Triage starts folded, in the pane and in a queue block, with its count

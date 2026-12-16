@@ -9,7 +9,6 @@ import { contents, libraryChoices, onLibraryChange, refreshCollections, refreshL
 import { blockCollection, blockOptions } from '../core/block-options';
 import { lastContact } from '../source';
 import { onSettingsChanged, type Context } from '../context';
-import { onShownChanged } from '../filter';
 import { today } from '../today';
 
 /**
@@ -84,7 +83,6 @@ export class WorkflowBlock extends MarkdownRenderChild {
 		// And when a setting changes, since triage and the written passes decide
 		// which sections there are.
 		this.registerEvent(onSettingsChanged(this.context.app, this.redraw));
-		this.registerEvent(onShownChanged(this.context.app, this.redraw));
 		// And when the workspace does, because one thing here depends on it: the
 		// Zotero warning is drawn only when the sidebar is not up to carry it.
 		// Without this, collapsing the sidebar would leave the block still

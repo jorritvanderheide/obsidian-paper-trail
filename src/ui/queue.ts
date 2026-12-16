@@ -40,7 +40,7 @@ import { DEFAULT_ROWS, fit, fitGroups, groupedLines, type Group } from '../core/
 import { act, finish, next, openNote } from '../commands/workflow';
 import { setPriority } from '../commands/papers';
 import { iconOf } from '../core/triage';
-import { collectionQueue, shownQueue, sourcesProblem } from '../outstanding';
+import { collectionQueue, queue, shownQueue, sourcesProblem } from '../outstanding';
 import { collectionChoices, type ShownChoice } from '../core/collection-filter';
 import { onShownChanged, showCollection, shownCollection } from '../filter';
 import { WhileWriting } from './editing';
@@ -65,18 +65,23 @@ export const QUEUE_VIEW = 'paper-trail-queue';
  *
  * A block that names a collection hands it over as `only`, and it is kept on
  * the element, so a fold or a more link that redraws from the element alone
- * still draws that collection. Such a block ignores the pane's filter.
+ * still draws that collection. No block follows the pane's filter: it shows
+ * what its note says, the whole queue or its one collection, so a dashboard
+ * doesn't change under you when you pick a collection in the pane.
  */
 export function renderQueue(root: HTMLElement, context: Context, only?: ShownChoice): void {
 	if (only !== undefined) fixed.set(root, only);
 	const own = fixed.get(root);
-	const { notes, rows: all, waiting: allWaiting, done: allDone, source, shown } = own
-		? { ...collectionQueue(context, own.shown), shown: own.label }
-		: shownQueue(context);
 
 	// Which host this is, for the handful of things that differ. A pane has a
 	// height to fill and controls to carry; a block is a view on somebody's note.
 	const sidebar = inSidebar(root);
+
+	const { notes, rows: all, waiting: allWaiting, done: allDone, source, shown } = own
+		? { ...collectionQueue(context, own.shown), shown: own.label }
+		: sidebar
+			? shownQueue(context)
+			: { ...queue(context), shown: null };
 
 	// The search box outlives the redraw, because typing in it is what asks for
 	// one. Drawing a new box each time would drop the cursor after every word.
@@ -111,7 +116,7 @@ export function renderQueue(root: HTMLElement, context: Context, only?: ShownCho
 	// itself at home: the pane is where it lives, and the palette has Next in it
 	// for anywhere else. The list still acts, because the rows still do.
 	if (sidebar) toolbar(root, context, all, buckets, visible, searching, box, typing);
-	if (shown !== null) shownLine(root, context, shown, own === undefined);
+	if (sidebar && shown !== null) shownLine(root, context, shown);
 
 	// The tree inside the scroller, rather than the scroller itself, and it is
 	// stretched to the pane's full height. That is what lets the record below
@@ -372,14 +377,14 @@ async function pickCollection(context: Context): Promise<void> {
 }
 
 /**
- * The line saying the queue is narrowed, with the way back when there is one.
- * In the block too, so a queue in a note never looks quietly short. A block
- * that names its collection has no way back here: the note says what it shows.
+ * The line saying the pane is narrowed, with the way back. The pane only: a
+ * block that names its collection is narrowed by its own note, which is
+ * where you'd look to see which one.
  */
-function shownLine(root: HTMLElement, context: Context, label: string, undo: boolean): void {
+function shownLine(root: HTMLElement, context: Context, label: string): void {
 	const line = root.createDiv({ cls: 'paper-trail-shown' });
 	line.createDiv({ cls: 'paper-trail-shown-label', text: `Only papers in ${label}` });
-	if (undo) line.createEl('button', { text: 'Show all' }).addEventListener('click', () => showCollection(context.app, null));
+	line.createEl('button', { text: 'Show all' }).addEventListener('click', () => showCollection(context.app, null));
 }
 
 /** The collection each block that names one shows, by the element it draws into. */
