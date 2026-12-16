@@ -162,8 +162,10 @@ If you want to work on the plugin, or build something on top of its notes:
 - **One click to the PDF** - A row in Read opens the paper in Zotero's
   reader.
 - **Nothing is written until you decide** - Reading a paper leaves your vault
-  alone. The one exception is **Add paper from Zotero**, which writes the
-  note of the paper you pick.
+  alone. The exceptions are **Add paper from Zotero** and **Make note**, which
+  write a paper's note without deciding anything about it.
+- **Notes while you read** - Right-click a row in Read for its note, to write
+  down what you think while the PDF is open.
 - **New papers show up by themselves** - When you come back to Obsidian, the
   queue picks up whatever you saved to Zotero in the meantime.
 - **One collection or the whole library** - Limit the queue to the collection
@@ -239,6 +241,11 @@ The first two take you to the paper's note, which is created at that moment if
 it doesn't exist yet. The cursor is under the Claim heading, with your
 annotations right below it.
 
+To take notes while you read, right-click the row and choose **Open note**. A
+paper without a note has **Make note** instead, which writes the note and
+leaves the paper in Read. Whatever you type outside the annotations section
+stays as you wrote it, and it's there when you write the claim.
+
 **Write claim** is the other half of Keshav's second pass. His test is that *you
 should be able to summarize the main thrust of the paper, with supporting
 evidence, to someone else*, and this is where you do that: one or two sentences
@@ -250,6 +257,10 @@ empty, the tick offers to take you there first.
 can summarise the paper, you argue with it. When you tick off the claim of a
 promoted paper, Paper Trail takes you straight to its assessment, while the
 paper is still fresh in your mind.
+
+You'll probably want the paper open while you argue with it. Right-click its
+row and choose **Open in Zotero** to get the PDF next to the note. Rows in
+Write claim have it too.
 
 ### 6.2 Switching stages off
 

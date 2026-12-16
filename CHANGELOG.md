@@ -11,6 +11,11 @@ breaking is in [Compatibility](docs/compatibility.md).
 - A queue block with a collection no longer starts with an "Only papers in"
   line, so it fits into your note the way a block for the whole queue does.
   The pane still shows the line while its filter is on.
+- Right-click a paper in Read and choose **Open note** to take notes while you
+  read. A paper without a note has **Make note** instead, which writes the
+  note and leaves the paper in Read.
+- Right-click a paper in Write claim or Write assessment and choose **Open in
+  Zotero** to have the PDF open while you write.
 
 ## 2.6.0
 

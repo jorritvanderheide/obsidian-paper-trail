@@ -123,6 +123,15 @@ export async function toZotero(url: string | null): Promise<void> {
 	if (contact !== null && !contact.reachable) new Notice(contact.reason);
 }
 
+/**
+ * Open a paper in Zotero by what its note stores under the item key property:
+ * its PDF, or the item itself when it has none.
+ */
+export async function openInZotero(key: string): Promise<void> {
+	const ref = pendingRef({ key });
+	await toZotero(await attachmentUrl(ref, selectUrl(ref)));
+}
+
 export async function act(context: Context, task: Task, row: Row): Promise<void> {
 	const app = context.app;
 
@@ -144,8 +153,7 @@ export async function act(context: Context, task: Task, row: Row): Promise<void>
 		// what writes a note. From a source that triages the deciding has happened
 		// and the note exists; from one that does not, nothing has been decided
 		// until you say what came of the reading, and that is what writes it.
-		const ref = pendingRef(row.item);
-		await toZotero(await attachmentUrl(ref, selectUrl(ref)));
+		await openInZotero(row.item.key);
 		return;
 	}
 

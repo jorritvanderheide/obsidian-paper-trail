@@ -45,6 +45,15 @@ note is made when you decide what came of it. Tick the paper off in the queue
 and choose an answer, and the note is written then, with all your annotations
 in it.
 
+### Can I take notes while I read?
+
+Yes. Right-click the paper in Read and choose **Open note**, or **Make note**
+when it doesn't have one yet. Making the note doesn't decide anything, so the
+paper stays in Read. A sync only rewrites Paper Trail's own properties and the
+annotations section, so everything else you type in the note stays as you
+wrote it. Highlights and comments in Zotero work too, and they come into the
+note's annotations section by themselves.
+
 ### A paper I saved doesn't show up in the queue
 
 A few things to check:

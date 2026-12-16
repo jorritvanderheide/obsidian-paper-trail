@@ -21,6 +21,7 @@ import {
 	returnsTo,
 	rowsByStage,
 	canPrioritise,
+	asideOf,
 	startsShut,
 	rowTask,
 	rowTitle,
@@ -1602,5 +1603,29 @@ describe('canPrioritise', () => {
 
 	it('does not offer it on a note whose reading-priority somebody else wrote', () => {
 		expect(canPrioritise('reading', { kind: 'note', note: paper({ priorityOurs: false }) })).toBe(false);
+	});
+});
+
+describe('asideOf', () => {
+	const note: Row = { kind: 'note', note: paper() };
+	const pending: Row = { kind: 'pending', item: { key: 'P', title: 'P', abstract: null, venue: null, year: null, added: '', triage: false } };
+
+	it('offers a paper in Read its note, and one without a note a new one', () => {
+		expect(asideOf('reading', note)).toBe('open-note');
+		expect(asideOf('reading', pending)).toBe('make-note');
+	});
+
+	it('offers a paper in a written pass its PDF', () => {
+		expect(asideOf('claim', note)).toBe('open-pdf');
+		expect(asideOf('assessment', note)).toBe('open-pdf');
+	});
+
+	it('offers no PDF on a note that names no Zotero item', () => {
+		expect(asideOf('claim', { kind: 'note', note: paper({ key: null }) })).toBeNull();
+	});
+
+	it('offers nothing in Triage, where the row already opens the paper', () => {
+		expect(asideOf('triage', note)).toBeNull();
+		expect(asideOf('triage', pending)).toBeNull();
 	});
 });

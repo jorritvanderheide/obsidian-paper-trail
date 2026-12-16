@@ -27,7 +27,7 @@ import { applyPriority, arrivalReading, landing, type Reading } from '../core/tr
 import type { Row } from '../core/stages';
 import { attachmentAnnotations, changedSince, currentAttachment, itemMetadata, lastContact, SourceError } from '../source';
 import { adoptionSummary, planAdoption } from '../core/adoption';
-import { pendingRef } from '../core/pending';
+import { pendingRef, type Pending } from '../core/pending';
 import { papersInSources, sourcesProblem, vaultNotes } from '../outstanding';
 import { refreshLibrary } from '../library';
 import { confirmed, suggest } from '../ui/prompt';
@@ -172,6 +172,18 @@ export async function addPaper(context: Context): Promise<void> {
 		return;
 	}
 
+	await makeNote(context, paper);
+}
+
+/**
+ * Write the note for a paper that has none, open it, and say where the paper
+ * is. It arrives in the state its source gives a new paper, which is where the
+ * queue already showed it, so nothing is decided.
+ *
+ * Add paper from Zotero ends here, and so does Make note on a row in Read,
+ * which is for the notes you take while you read.
+ */
+export async function makeNote(context: Context, paper: Pick<Pending, 'key' | 'triage'>): Promise<void> {
 	const ref = pendingRef(paper);
 	const arriving = arrivalReading(paper.triage);
 	const file = await createPaperNote(context, await itemMetadata(ref), ref, arriving);

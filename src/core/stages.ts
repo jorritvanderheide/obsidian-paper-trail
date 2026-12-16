@@ -117,6 +117,27 @@ export function canPrioritise(task: Task, row: Row): boolean {
 	return task !== 'triage' && (row.kind === 'pending' || row.note.priorityOurs);
 }
 
+/** The other place a paper's work can happen, which a row's menu offers beside its own. */
+export type Aside = 'make-note' | 'open-note' | 'open-pdf';
+
+/**
+ * What a row's menu offers besides the row's own step: the other half of the
+ * paper, for the pass that happens in one place and is helped by the other.
+ *
+ * A row in Read goes to Zotero, so its menu offers the note, for notes taken
+ * while reading. A paper with no note is offered one, written the way Add
+ * paper from Zotero writes it, so it decides nothing and stays in Read.
+ *
+ * A row in a written pass goes to the note, so its menu offers the PDF, for
+ * going back to the paper while you write. Not on a note that names no Zotero
+ * item, which has no PDF to go to.
+ */
+export function asideOf(task: Task, row: Row): Aside | null {
+	if (task === 'reading') return row.kind === 'pending' ? 'make-note' : 'open-note';
+	if ((task === 'claim' || task === 'assessment') && rowKey(row) !== null) return 'open-pdf';
+	return null;
+}
+
 /**
  * Whether a stage starts folded when the pane opens, until you open it.
  *
