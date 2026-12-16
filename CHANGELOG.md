@@ -3,7 +3,7 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.7.0
 
 - A queue block without a collection keeps showing your whole queue when you
   pick a collection in the pane's filter. Before, it switched along with the
