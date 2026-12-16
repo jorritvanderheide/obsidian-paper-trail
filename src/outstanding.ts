@@ -7,8 +7,8 @@
 // A paper is a note that names a Zotero item, not a note in a particular
 // folder, so keying off the frontmatter rather than the path keeps the rules
 // independent of the vault's layout.
-import { Notice, TFile, type App } from 'obsidian';
-import { inTemplates } from './core/paper-note';
+import { Notice, TFile, type App, type CachedMetadata } from 'obsidian';
+import { inTemplates, isPaper } from './core/paper-note';
 import {
 	isDue,
 	markDue,
@@ -26,7 +26,7 @@ import { pendingOf, pickable, type Pickable } from './core/pending';
 import { unwrittenPaper } from './core/links';
 import { place, sourceIndex, sourceProblem } from './core/sources';
 import { storedKey, type ItemRef } from './core/zotero';
-import { workflowOf } from './core/settings';
+import { workflowOf, type Settings } from './core/settings';
 import { contents, groups, libraryChoices } from './library';
 import { isGone, narrowQueue, shownKeys, shownLabel, type Shown, type ShownChoice } from './core/collection-filter';
 import { shownCollection, showCollection } from './filter';
@@ -36,6 +36,13 @@ import { today } from './today';
 /** Every note in the vault but the templates, which are never papers. */
 export function vaultNotes(app: App, templateFolder: string): TFile[] {
 	return app.vault.getMarkdownFiles().filter((file) => !inTemplates(file.path, templateFolder));
+}
+
+/** What Obsidian has read of each paper's note, for counting the headings they carry. */
+export function paperCaches(app: App, settings: Pick<Settings, 'templateFolder' | 'keyField'>): (CachedMetadata | null)[] {
+	return vaultNotes(app, settings.templateFolder)
+		.map((file) => app.metadataCache.getFileCache(file))
+		.filter((cache) => isPaper(cache?.frontmatter, settings.keyField));
 }
 
 /**

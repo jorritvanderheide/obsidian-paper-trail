@@ -4,7 +4,7 @@ import { MY_LIBRARY, sourceChoices, sourceLabel, withTriage, type Source } from 
 import { loadSettings, retireStatusTag, workflowOf } from '../core/settings';
 import { readTags, retiredTagCount, type Passes } from '../core/triage';
 import { isPaper } from '../core/paper-note';
-import { vaultNotes } from '../outstanding';
+import { paperCaches, vaultNotes } from '../outstanding';
 import { libraryChoices, refreshCollections, refreshGroups, refreshLibrary } from '../library';
 import { suggest } from './prompt';
 import { lastContact, probeBetterBibtex } from '../source';
@@ -215,20 +215,16 @@ export class SettingsTab extends PluginSettingTab {
 	 * papers exist. The old heading is not found any more, so a paper that needs
 	 * the section again gets a second heading, and the note ends up with both.
 	 *
-	 * The summary's heading also says when your notes use Claim, its name before
-	 * 2.7.0, and none use the name set here.
+	 * The summary's heading also says when your notes use Claim, the default
+	 * before 2.7.0, and none use the name set here.
 	 */
 	private headingStatus(setting: string, summary = false): string {
-		const keyField = this.plugin.settings.keyField;
-
-		const papers = vaultNotes(this.app, this.plugin.settings.templateFolder)
-			.map((file) => this.app.metadataCache.getFileCache(file))
-			.filter((cache) => isPaper(cache?.frontmatter, keyField));
+		const papers = paperCaches(this.app, this.plugin.settings);
 
 		const former = summary ? formerHeadingCount(papers, setting) : 0;
 		if (former > 0) {
 			const use = former === 1 ? '1 paper uses' : `${former} papers use`;
-			return ` None of your papers use this heading, but ${use} ${FORMER_SUMMARY_HEADING}, its name before 2.7.0. Change this to ${FORMER_SUMMARY_HEADING} to keep using the headings in those notes.`;
+			return ` None of your papers use this heading, but ${use} ${FORMER_SUMMARY_HEADING}, the default before 2.7.0. Change this to ${FORMER_SUMMARY_HEADING} to keep using the headings in those notes.`;
 		}
 
 		const { found, total } = headingCoverage(papers, setting);
@@ -389,7 +385,7 @@ export class SettingsTab extends PluginSettingTab {
 					},
 					{
 						name: 'Summary prompt',
-						desc: "The question shown faintly under an empty Summary heading. It disappears as soon as you start writing. Leave it empty once you don't need the reminder.",
+						desc: `The question shown faintly under an empty ${this.plugin.settings.claimHeading} heading. It disappears as soon as you start writing. Leave it empty once you don't need the reminder.`,
 						control: { type: 'textarea', key: 'claimPrompt', rows: 3, placeholder: 'Empty: no question is shown.' },
 						visible: () => this.writes('claim'),
 					},

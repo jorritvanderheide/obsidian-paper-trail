@@ -10,8 +10,8 @@ breaking is in [Compatibility](docs/compatibility.md).
   pane.
 - The triage dialog goes through the list you opened it from. Start it from a
   queue block, and after each paper it offers the next one in that block, the
-  whole queue or the block's collection. Started from the pane or with
-  **Next**, it follows the pane's filter as before.
+  whole queue or the block's collection. Started anywhere else, it follows
+  the pane's filter as before.
 - A queue block with a collection no longer starts with an "Only papers in"
   line, so it fits into your note the way a block for the whole queue does.
   The pane still shows the line while its filter is on.
@@ -24,7 +24,9 @@ breaking is in [Compatibility](docs/compatibility.md).
   setting is **Summary heading**. A vault you already use keeps the heading it
   has, usually Claim, so the papers you already wrote about are found as
   before. To use the new name, change the setting and rename the heading in
-  your notes too. The FAQ says how. A new vault starts with Summary.
+  your notes too. The FAQ says how. A new install starts with Summary, unless
+  the vault's notes already use Claim, like on a second computer. The setting also
+  tells you when your notes use Claim and it says something else.
 - The answers after **Finished reading…** say what they do. *Worth a third
   pass* is *Worth summarising and assessing*, and *Worth another hour, but not
   now* is *Worth finishing later…*. *Not worth finishing…* has dots now,

@@ -5,7 +5,9 @@ import { addPaper, adoptNotes, refreshPaper, syncOnOpen } from './commands/paper
 import { writeReport } from './commands/report';
 import { setReading } from './commands/reading';
 import { insertBlock, welcome } from './commands/setup';
-import { loadSettings, type Settings } from './core/settings';
+import { firstLoadHeading, loadSettings, type Settings } from './core/settings';
+import { paperCaches } from './outstanding';
+import { settingsChanged } from './context';
 import { SettingsTab } from './ui/settings-tab';
 import { WORKFLOW_BLOCK, WorkflowBlock } from './ui/workflow-block';
 import { openQueue, QUEUE_VIEW, QueueView } from './ui/queue';
@@ -25,7 +27,10 @@ export default class PaperTrail extends Plugin {
 		// immediately is what makes the welcome show once rather than every time.
 		const saved: unknown = await this.loadData();
 		this.settings = loadSettings(saved);
-		if (saved === null) await this.saveSettings();
+		if (saved === null) {
+			await this.saveSettings();
+			this.keepFormerHeading();
+		}
 
 		this.addSettingTab(new SettingsTab(this.app, this));
 
@@ -106,6 +111,34 @@ export default class PaperTrail extends Plugin {
 
 	async saveSettings() {
 		await this.saveData(this.settings);
+	}
+
+	/**
+	 * On a first load, keep Claim as the summary's heading when the vault's
+	 * notes already use it: a second device, or a reinstall, on a vault set up
+	 * before 2.7.0. Without this the notes would say Claim and the plugin would
+	 * look for Summary, and every paper owing a summary would get a second
+	 * heading.
+	 *
+	 * Asked when the layout is ready, and again the first time Obsidian has
+	 * read the whole vault, since on a new device the notes may not be read
+	 * yet. Only once each, and never over a name somebody typed in between.
+	 */
+	private keepFormerHeading(): void {
+		const keep = (): void => {
+			const heading = firstLoadHeading(paperCaches(this.app, this.settings), this.settings.claimHeading);
+			if (heading === this.settings.claimHeading) return;
+			this.settings.claimHeading = heading;
+			void this.saveSettings().then(() => settingsChanged(this.app));
+		};
+		this.app.workspace.onLayoutReady(() => {
+			keep();
+			const resolved = this.app.metadataCache.on('resolved', () => {
+				this.app.metadataCache.offref(resolved);
+				keep();
+			});
+			this.registerEvent(resolved);
+		});
 	}
 
 	private unloaded = false;

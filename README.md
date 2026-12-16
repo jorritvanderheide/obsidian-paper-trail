@@ -356,8 +356,8 @@ with the collections inside it. You can pick any collection in the libraries
 under **Papers from**, even one that isn't a source itself. While it's on, a
 line under the buttons says which collection you're looking at, and **Show
 all** turns it off. Every section and count shows only that collection.
-**Next** stays inside it too, and so does the triage dialog when you start it
-from the pane. The filter is never saved, so it's off again when you close and
+**Next** stays inside it too, and so does the triage dialog, unless you start
+it from a queue block. The filter is never saved, so it's off again when you close and
 reopen the pane.
 
 The search button opens a box that filters the pane to papers whose title, file
@@ -379,8 +379,8 @@ again, come back to it later, or leave it out. Whatever you pick, everything
 you wrote stays.
 
 A row's menu has a few more items than the file explorer's. There's **Move to
-the top**, **Open note** or **Make note** in Read, and **Open in Zotero** in
-Write summary and Write assessment.
+the top** outside Triage, **Open note** or **Make note** in Read, and **Open in
+Zotero** in Write summary and Write assessment.
 
 Paper Trail never blocks you: there's no fixed order, and no stage stays locked
 until you've finished an earlier one.

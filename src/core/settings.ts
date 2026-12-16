@@ -14,8 +14,10 @@
 // so every rule about what a stage means still holds wherever the stage is
 // worked.
 
+import type { CachedMetadata } from 'obsidian';
 import { PASSES, type Passes, type StatusTags, type Workflow } from './triage';
 import { sameSource, type Source } from './sources';
+import { FORMER_SUMMARY_HEADING, formerHeadingCount } from './stages';
 
 /**
  * Stamped on every save, and bumped when a saved key is renamed or its meaning
@@ -373,4 +375,15 @@ export function retireStatusTag(from: Pick<Settings, 'statusTag' | 'retiredStatu
 	retired.delete(next.trim());
 	retired.delete('');
 	return [...retired].sort();
+}
+
+/**
+ * The summary heading for a vault on the plugin's first load. Claim, the
+ * default before 2.7.0, when the notes already use it and none use the
+ * default: a second device, or a reinstall, on a vault set up before then.
+ * Otherwise the setting as it is, including any name somebody typed.
+ */
+export function firstLoadHeading(papers: (CachedMetadata | null)[], heading: string): string {
+	if (heading !== DEFAULT_SETTINGS.claimHeading) return heading;
+	return formerHeadingCount(papers, heading) > 0 ? FORMER_SUMMARY_HEADING : heading;
 }

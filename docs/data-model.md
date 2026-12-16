@@ -128,10 +128,14 @@ both, and a test writes a region and reads it back to keep them together.
 ## Headings
 
 The Summary and Assessment headings (names from settings, `claimHeading` and
-`assessmentHeading`, with the first defaulting to Claim before 2.7.0) are written in
-above the region when a paper comes to need them, one at a time. They are not
-in the template. The prompts under them are drawn by an editor extension and
-written into no file.
+`assessmentHeading`, with the first defaulting to Claim before 2.7.0) are
+written in above the region when a paper comes to need them, one at a time.
+They are not in the template. The prompts under them are drawn by an editor
+extension and written into no file.
+
+On the plugin's first load in a vault, `firstLoadHeading` keeps Claim when
+the notes already use it and none use Summary, so a second device or a
+reinstall finds the headings a vault from before 2.7.0 has.
 
 ## The template
 

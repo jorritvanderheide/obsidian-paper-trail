@@ -84,7 +84,9 @@ async function readingUrl(context: Context, file: TFile): Promise<string | null>
 	const ref = parseItemRef(frontmatter?.[context.settings.keyField]);
 	if (!ref) return select;
 
-	return attachmentUrl(ref, select);
+	// The select link made from the key when the note has none, which a note
+	// linked from another plugin does not until its first sync.
+	return attachmentUrl(ref, select ?? selectUrl(ref));
 }
 
 /**

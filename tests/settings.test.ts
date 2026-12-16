@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, SETTINGS_VERSION, headingsOf, loadSettings, retireStatusTag, workflowOf } from '../src/core/settings';
+import type { CachedMetadata } from 'obsidian';
+import { DEFAULT_SETTINGS, SETTINGS_VERSION, firstLoadHeading, headingsOf, loadSettings, retireStatusTag, workflowOf } from '../src/core/settings';
 
 describe('loadSettings', () => {
 	it('fills in defaults', () => {
@@ -376,5 +377,24 @@ describe('retireStatusTag, typed a keystroke at a time', () => {
 	// `stat` is a perfectly good namespace for somebody's own tags.
 	it('retires only the old name, never a prefix of the new one', () => {
 		expect(type('literature', 'status')).toEqual(['literature']);
+	});
+});
+
+describe('firstLoadHeading', () => {
+	const withHeadings = (...names: string[]) =>
+		({ headings: names.map((heading) => ({ heading, level: 2, position: { start: { line: 0, col: 0, offset: 0 }, end: { line: 0, col: 0, offset: 0 } } })) }) as unknown as CachedMetadata;
+
+	// A second device, or a reinstall, on a vault set up before 2.7.0.
+	it('keeps Claim when the notes use it and none use Summary', () => {
+		expect(firstLoadHeading([withHeadings('Claim'), null], 'Summary')).toBe('Claim');
+	});
+
+	it('keeps Summary in a new vault, and in one whose notes use it', () => {
+		expect(firstLoadHeading([], 'Summary')).toBe('Summary');
+		expect(firstLoadHeading([withHeadings('Claim'), withHeadings('Summary')], 'Summary')).toBe('Summary');
+	});
+
+	it('never changes a name somebody typed', () => {
+		expect(firstLoadHeading([withHeadings('Claim')], 'Gist')).toBe('Gist');
 	});
 });
