@@ -768,8 +768,10 @@ export interface WrittenPrompt {
 	text: string;
 	/** Whether anything besides the comment is written under the heading. */
 	written: boolean;
-	/** Whether the line under it is blank, so hiding it can take that line along. */
+	/** Whether the line under it is blank: the line live preview draws the question on. */
 	blankAfter: boolean;
+	/** Whether the line above it is blank, so hiding it can take that line along. */
+	blankBefore: boolean;
 }
 
 /**
@@ -787,6 +789,7 @@ export function writtenPrompt(lines: readonly string[], heading: string): Writte
 		...comment,
 		written: writtenUnder(lines, heading),
 		blankAfter: comment.end + 1 < lines.length && lines[comment.end + 1]?.trim() === '',
+		blankBefore: comment.start - 1 > at && lines[comment.start - 1]?.trim() === '',
 	};
 }
 

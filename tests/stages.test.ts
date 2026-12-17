@@ -1283,7 +1283,7 @@ describe('written prompts', () => {
 	it('sees what is written under it', () => {
 		const lines = ['## Claim', '', '<!-- What does it argue? -->', '', 'It argues that x.', '', '<!--paper-trail-->', '<!--/paper-trail-->'];
 		expect(writtenUnder(lines, 'Claim')).toBe(true);
-		expect(writtenPrompt(lines, 'Claim')).toEqual({ start: 2, end: 2, text: 'What does it argue?', written: true, blankAfter: true });
+		expect(writtenPrompt(lines, 'Claim')).toEqual({ start: 2, end: 2, text: 'What does it argue?', written: true, blankAfter: true, blankBefore: true });
 	});
 
 	// The region's markers are comments too, and the one thing never to treat
@@ -1310,7 +1310,7 @@ describe('written prompts', () => {
 
 	it('is the comment as the note has it, words changed or not', () => {
 		const lines = ['## Claim', '<!-- My own', '     question -->', 'It argues that x.'];
-		expect(writtenPrompt(lines, 'Claim')).toEqual({ start: 1, end: 2, text: 'My own question', written: true, blankAfter: false });
+		expect(writtenPrompt(lines, 'Claim')).toEqual({ start: 1, end: 2, text: 'My own question', written: true, blankAfter: false, blankBefore: false });
 	});
 });
 

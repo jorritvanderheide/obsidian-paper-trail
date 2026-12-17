@@ -446,7 +446,8 @@ question is shown faintly, and it disappears as soon as you start typing. It's
 never written to the file, unless you turn on **Write prompts into notes**.
 Then it goes in under the heading as an HTML comment, which you can read and
 edit in source mode, and live preview still shows it faintly until you've
-written there.
+written there. Turn the setting off again and the comments already in your
+notes show as plain comments.
 
 <!-- SCREENSHOT images/note.png: a paper note with Write summary and its trail in the title bar, the faint question under the empty Summary heading, and annotations from Zotero below -->
 ![A paper note with Write summary and its trail in the title bar, the faint question under the empty Summary heading, and annotations from Zotero below](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/note.png)

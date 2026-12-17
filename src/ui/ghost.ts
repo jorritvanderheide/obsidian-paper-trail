@@ -151,60 +151,91 @@ class WrittenQuestion extends WidgetType {
 	}
 }
 
+/** What live preview draws for written prompts, and what the cursor and Backspace treat as one unit. */
+interface Drawn {
+	decorations: DecorationSet;
+	atomic: DecorationSet;
+}
+
 /**
  * Live preview's view of a prompt written into a paper as a comment, with
- * **Write prompts into notes** on. While nothing else is under its heading the
- * comment is drawn as the question; once something is, the comment is hidden,
- * with the blank line under it. Source mode shows it as the text it is. Which
- * comment, and whether anything is written, is `writtenPrompt` in core.
+ * **Write prompts into notes** on. Which comment, and whether anything is
+ * written under its heading, is `writtenPrompt` in core.
  *
- * A state field rather than a view plugin, because hiding a comment hides
- * whole lines, which only a state field may do. The view plugin above
- * dispatches the redraw it listens for.
+ * - **Nothing written yet:** the comment is hidden and the question drawn on
+ *   the blank line under it, the line the pencil puts the cursor on, where it
+ *   is drawn without the setting too. A click on it lands there.
+ * - **Written:** the comment is hidden, with the blank line above it, so the
+ *   heading sits over what you wrote. Backspace at the start of the line after
+ *   it takes the hidden lines and that line break as one unit, so it never
+ *   glues your text onto the comment. Undo brings them back.
+ * - **A comment the cursor or a selection is in** is shown as text, so nothing
+ *   is ever typed into something hidden.
+ *
+ * Source mode shows it as the text it is. A state field rather than a view
+ * plugin, because hiding whole lines can only be done from one. The view
+ * plugin above dispatches the redraw it listens for.
  */
 export function writtenQuestions(context: Context) {
-	const field = StateField.define<DecorationSet>({
+	const field = StateField.define<Drawn>({
 		create: (state) => drawWritten(state, context),
 		update: (value, tr) => {
 			const asked = tr.effects.some((effect) => effect.is(redraw));
 			const switched = tr.startState.field(editorLivePreviewField, false) !== tr.state.field(editorLivePreviewField, false);
 			return tr.docChanged || tr.selection || asked || switched ? drawWritten(tr.state, context) : value;
 		},
-		provide: (self) => [EditorView.decorations.from(self), EditorView.atomicRanges.of((view) => view.state.field(self))],
+		provide: (self) => [
+			EditorView.decorations.from(self, (drawn) => drawn.decorations),
+			EditorView.atomicRanges.of((view) => view.state.field(self).atomic),
+		],
 	});
 	return field;
 }
 
-function drawWritten(state: EditorState, context: Context): DecorationSet {
+const NOTHING: Drawn = { decorations: Decoration.none, atomic: Decoration.none };
+
+function drawWritten(state: EditorState, context: Context): Drawn {
 	const settings = context.settings;
 	const live = state.field(editorLivePreviewField, false) === true;
-	if (!live || !settings.promptsInNotes || !isPaperIn(state, context)) return Decoration.none;
+	if (!live || !settings.promptsInNotes || !isPaperIn(state, context)) return NOTHING;
 
-	const lines = state.doc.toString().split('\n');
+	const doc = state.doc;
+	const lines = doc.toString().split('\n');
 	const prompts = [writtenPrompt(lines, settings.claimHeading), writtenPrompt(lines, settings.assessmentHeading)]
 		.filter((found) => found !== null)
 		// The builder takes ranges in document order, and a note can have its
 		// assessment above its claim.
 		.sort((a, b) => a.start - b.start);
 
-	const builder = new RangeSetBuilder<Decoration>();
+	const touched = (from: number, to: number) => state.selection.ranges.some((range) => range.from <= to && range.to >= from);
+	const decorations = new RangeSetBuilder<Decoration>();
+	const atomic = new RangeSetBuilder<Decoration>();
+	const unit = Decoration.replace({});
 	let after = -1;
+
 	for (const prompt of prompts) {
-		const last = prompt.written && prompt.blankAfter ? prompt.end + 1 : prompt.end;
-		const from = state.doc.line(prompt.start + 1).from;
-		const to = state.doc.line(last + 1).to;
-		// A comment the cursor or a selection is in is shown as text, so what you
-		// type there is never typed into something hidden: after switching from
-		// source mode with the cursor in it, say, or when search selects in it.
-		const touched = state.selection.ranges.some((range) => range.from <= to && range.to >= from);
-		// An unclosed comment can run into the next heading's, and two block
-		// ranges may not overlap; the second is left as text.
-		if (touched || from <= after) continue;
-		after = to;
-		const decoration = prompt.written
-			? Decoration.replace({ block: true })
-			: Decoration.replace({ widget: new WrittenQuestion(prompt.text), block: true });
-		builder.add(from, to, decoration);
+		const from = doc.line((prompt.written && prompt.blankBefore ? prompt.start - 1 : prompt.start) + 1).from;
+		const to = doc.line(prompt.end + 1).to;
+		// An unclosed comment can run into the next heading's, and two hidden
+		// ranges may not overlap: the second is left as text.
+		if (touched(from, to) || from <= after) continue;
+
+		if (prompt.written) {
+			decorations.add(from, to, Decoration.replace({ block: true }));
+			atomic.add(from, Math.min(to + 1, doc.length), unit);
+			after = to;
+		} else if (prompt.blankAfter) {
+			const answer = doc.line(prompt.end + 2).from;
+			decorations.add(from, to, Decoration.replace({ block: true }));
+			decorations.add(answer, answer, Decoration.widget({ widget: new Question(prompt.text), side: 1 }));
+			atomic.add(from, to, unit);
+			after = answer;
+		} else {
+			// No line under it to draw on: drawn in the comment's place.
+			decorations.add(from, to, Decoration.replace({ widget: new WrittenQuestion(prompt.text), block: true }));
+			atomic.add(from, to, unit);
+			after = to;
+		}
 	}
-	return builder.finish();
+	return { decorations: decorations.finish(), atomic: atomic.finish() };
 }
