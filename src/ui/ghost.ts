@@ -12,15 +12,18 @@
 // Drawn rather than written, it has neither fault. It is in no file, so there
 // is nothing to go stale or be left behind; it is there when you look at the
 // empty section and gone on your first keystroke; and an empty setting turns
-// it off for somebody who no longer needs asking.
+// it off for somebody who no longer needs asking. With Write prompts into
+// notes on, it is written after all, as a comment under the heading, for
+// someone who wants to edit it; `writtenQuestions` below draws that comment.
 //
-// Wiring only. Which line, and whether at all, is `questionLine` in core.
-import { editorInfoField, type TFile } from 'obsidian';
-import { RangeSetBuilder, StateEffect } from '@codemirror/state';
-import { Decoration, ViewPlugin, WidgetType, type DecorationSet, type EditorView, type ViewUpdate } from '@codemirror/view';
+// Wiring only. Which line, and whether at all, is `questionLine` and
+// `writtenPrompt` in core.
+import { editorInfoField, editorLivePreviewField, type TFile } from 'obsidian';
+import { RangeSetBuilder, StateEffect, StateField, type EditorState } from '@codemirror/state';
+import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { isPaper } from '../core/paper-note';
-import { questionLine } from '../core/stages';
-import type { Context } from '../context';
+import { questionLine, writtenPrompt } from '../core/stages';
+import { onSettingsChanged, type Context } from '../context';
 
 /** Draw again without the text having changed. */
 const redraw = StateEffect.define<null>();
@@ -59,6 +62,7 @@ export function questions(context: Context) {
 		class {
 			decorations: DecorationSet;
 			private readonly listening: ReturnType<Context['app']['metadataCache']['on']>;
+			private readonly settled: ReturnType<typeof onSettingsChanged>;
 
 			constructor(private readonly view: EditorView) {
 				this.decorations = draw(view, context);
@@ -70,6 +74,10 @@ export function questions(context: Context) {
 				this.listening = context.app.metadataCache.on('changed', (file) => {
 					if (file === fileOf(this.view)) this.view.dispatch({ effects: redraw.of(null) });
 				});
+
+				// A changed prompt or switch is no edit to the note, so nothing else
+				// would draw it again.
+				this.settled = onSettingsChanged(context.app, () => this.view.dispatch({ effects: redraw.of(null) }));
 			}
 
 			update(update: ViewUpdate): void {
@@ -79,6 +87,7 @@ export function questions(context: Context) {
 
 			destroy(): void {
 				context.app.metadataCache.offref(this.listening);
+				context.app.workspace.offref(this.settled);
 			}
 		},
 		{ decorations: (plugin) => plugin.decorations },
@@ -87,6 +96,12 @@ export function questions(context: Context) {
 
 function fileOf(view: EditorView): TFile | null {
 	return view.state.field(editorInfoField, false)?.file ?? null;
+}
+
+/** Whether the editor's note is a paper, which only papers get questions in. */
+function isPaperIn(state: EditorState, context: Context): boolean {
+	const file = state.field(editorInfoField, false)?.file;
+	return !!file && isPaper(context.app.metadataCache.getFileCache(file)?.frontmatter, context.settings.keyField);
 }
 
 function draw(view: EditorView, context: Context): DecorationSet {
@@ -113,6 +128,83 @@ function draw(view: EditorView, context: Context): DecorationSet {
 	for (const { line, text } of asks) {
 		const at = view.state.doc.line(line + 1).from;
 		builder.add(at, at, Decoration.widget({ widget: new Question(text), side: 1 }));
+	}
+	return builder.finish();
+}
+
+/** A prompt written into the paper, drawn in its place in live preview. */
+class WrittenQuestion extends WidgetType {
+	constructor(private readonly text: string) {
+		super();
+	}
+
+	eq(other: WrittenQuestion): boolean {
+		return other.text === this.text;
+	}
+
+	toDOM(): HTMLElement {
+		return createDiv({ cls: 'paper-trail-question paper-trail-question-written', text: this.text, attr: { 'aria-hidden': 'true' } });
+	}
+
+	ignoreEvent(): boolean {
+		return false;
+	}
+}
+
+/**
+ * Live preview's view of a prompt written into a paper as a comment, with
+ * **Write prompts into notes** on. While nothing else is under its heading the
+ * comment is drawn as the question; once something is, the comment is hidden,
+ * with the blank line under it. Source mode shows it as the text it is. Which
+ * comment, and whether anything is written, is `writtenPrompt` in core.
+ *
+ * A state field rather than a view plugin, because hiding a comment hides
+ * whole lines, which only a state field may do. The view plugin above
+ * dispatches the redraw it listens for.
+ */
+export function writtenQuestions(context: Context) {
+	const field = StateField.define<DecorationSet>({
+		create: (state) => drawWritten(state, context),
+		update: (value, tr) => {
+			const asked = tr.effects.some((effect) => effect.is(redraw));
+			const switched = tr.startState.field(editorLivePreviewField, false) !== tr.state.field(editorLivePreviewField, false);
+			return tr.docChanged || tr.selection || asked || switched ? drawWritten(tr.state, context) : value;
+		},
+		provide: (self) => [EditorView.decorations.from(self), EditorView.atomicRanges.of((view) => view.state.field(self))],
+	});
+	return field;
+}
+
+function drawWritten(state: EditorState, context: Context): DecorationSet {
+	const settings = context.settings;
+	const live = state.field(editorLivePreviewField, false) === true;
+	if (!live || !settings.promptsInNotes || !isPaperIn(state, context)) return Decoration.none;
+
+	const lines = state.doc.toString().split('\n');
+	const prompts = [writtenPrompt(lines, settings.claimHeading), writtenPrompt(lines, settings.assessmentHeading)]
+		.filter((found) => found !== null)
+		// The builder takes ranges in document order, and a note can have its
+		// assessment above its claim.
+		.sort((a, b) => a.start - b.start);
+
+	const builder = new RangeSetBuilder<Decoration>();
+	let after = -1;
+	for (const prompt of prompts) {
+		const last = prompt.written && prompt.blankAfter ? prompt.end + 1 : prompt.end;
+		const from = state.doc.line(prompt.start + 1).from;
+		const to = state.doc.line(last + 1).to;
+		// A comment the cursor or a selection is in is shown as text, so what you
+		// type there is never typed into something hidden: after switching from
+		// source mode with the cursor in it, say, or when search selects in it.
+		const touched = state.selection.ranges.some((range) => range.from <= to && range.to >= from);
+		// An unclosed comment can run into the next heading's, and two block
+		// ranges may not overlap; the second is left as text.
+		if (touched || from <= after) continue;
+		after = to;
+		const decoration = prompt.written
+			? Decoration.replace({ block: true })
+			: Decoration.replace({ widget: new WrittenQuestion(prompt.text), block: true });
+		builder.add(from, to, decoration);
 	}
 	return builder.finish();
 }

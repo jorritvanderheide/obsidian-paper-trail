@@ -195,6 +195,12 @@ export interface Settings {
 	claimPrompt: string;
 	/** The same, under the Assessment heading. */
 	assessmentPrompt: string;
+	/**
+	 * Whether the prompt is written into the paper as an HTML comment when its
+	 * heading is added, so it can be read and edited in source mode. Off only
+	 * draws it.
+	 */
+	promptsInNotes: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -228,6 +234,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	claimPrompt:
 		'What does this paper argue, and which other work does it agree or disagree with? One or two sentences, in your own words, linking that work by its citation key.',
 	assessmentPrompt: "Where doesn't it hold up? What does it take for granted? What does the evidence actually show?",
+	promptsInNotes: false,
 };
 
 /**
@@ -311,6 +318,7 @@ export function loadSettings(raw: unknown): Settings {
 		// under the heading by now and would rather not be asked.
 		claimPrompt: prompt(data.claimPrompt, 'claimPrompt'),
 		assessmentPrompt: prompt(data.assessmentPrompt, 'assessmentPrompt'),
+		promptsInNotes: typeof data.promptsInNotes === 'boolean' ? data.promptsInNotes : DEFAULT_SETTINGS.promptsInNotes,
 	};
 }
 
@@ -344,6 +352,15 @@ export function statusTagsOf(settings: Settings): StatusTags {
  * A claim must read above an assessment, so a note that has an Assessment
  * heading and no Claim gets the Claim put in above it.
  */
+/** The prompt to write under a pass's heading when it is added: empty unless prompts go into notes. */
+export function promptToWrite(
+	settings: Pick<Settings, 'promptsInNotes' | 'claimPrompt' | 'assessmentPrompt'>,
+	pass: 'claim' | 'assessment',
+): string {
+	if (!settings.promptsInNotes) return '';
+	return pass === 'claim' ? settings.claimPrompt : settings.assessmentPrompt;
+}
+
 export function headingsOf(
 	settings: Pick<Settings, 'claimHeading' | 'assessmentHeading'>,
 	pass: 'claim' | 'assessment',

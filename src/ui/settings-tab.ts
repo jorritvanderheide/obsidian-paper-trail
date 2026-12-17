@@ -391,9 +391,15 @@ export class SettingsTab extends PluginSettingTab {
 					},
 					{
 						name: 'Assessment prompt',
-						desc: 'The same, under the Assessment heading. The question is never written into the note.',
+						desc: 'The same, under the Assessment heading.',
 						control: { type: 'textarea', key: 'assessmentPrompt', rows: 3, placeholder: 'Empty: no question is shown.' },
 						visible: () => this.writes('assessment'),
+					},
+					{
+						name: 'Write prompts into notes',
+						desc: "When Paper Trail adds the Summary or Assessment heading to a paper, it writes the prompt under it as an HTML comment, so you can read and edit it in source mode. Live preview still shows it faintly while you haven't written there, and hides it once you have. Changing a prompt here doesn't change the ones already in your notes.",
+						control: { type: 'toggle', key: 'promptsInNotes' },
+						visible: () => this.writes('claim'),
 					},
 				],
 			},

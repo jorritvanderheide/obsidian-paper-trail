@@ -44,6 +44,7 @@ import {
 	visibleStages,
 	withHeading,
 	writtenUnder,
+	writtenPrompt,
 	type NoteState,
 	type Row,
 	type Task,
@@ -1243,6 +1244,73 @@ describe('writtenUnder', () => {
 
 	it('matches the heading as loosely as everything else does', () => {
 		expect(writtenUnder(['### claim ', 'It argues that x.'], 'Claim')).toBe(true);
+	});
+});
+
+/**
+ * A prompt written into the paper, with Write prompts into notes on: put in
+ * with its heading, never counted as the work, and found again for live
+ * preview to draw or hide.
+ */
+describe('written prompts', () => {
+	const note = ['# A paper', '', '[Zotero](x)', '', '<!--paper-trail-->', '<!--/paper-trail-->', ''].join('\n');
+
+	it('goes in under its heading, with the cursor below it', () => {
+		const lines = note.split('\n');
+		const { text, cursor } = insertHeading(lines, 'Claim', null, 'What does it argue?');
+		expect(text).toBe('## Claim\n\n<!-- What does it argue? -->\n\n\n\n');
+		expect(text.split('\n')[cursor]).toBe('');
+		expect(text.split('\n')[cursor - 2]).toBe('<!-- What does it argue? -->');
+	});
+
+	it('goes in as before when there is no prompt to write', () => {
+		expect(insertHeading(note.split('\n'), 'Claim', null, '').text).toBe('## Claim\n\n\n\n');
+	});
+
+	// A comment that closed early would leave the rest of the prompt as text.
+	it('cannot be closed early by its own words', () => {
+		expect(insertHeading([], 'Claim', null, 'A --> B').text).toContain('<!-- A -- > B -->');
+	});
+
+	it('is not the work: a section with only the prompt in it is empty', () => {
+		const lines = withHeading(note, 'Claim', null, 'What does it argue?').split('\n');
+		expect(writtenUnder(lines, 'Claim')).toBe(false);
+		expect(writtenPrompt(lines, 'Claim')).toMatchObject({ text: 'What does it argue?', written: false, blankAfter: true });
+		// Drawn from the comment, so the question is not drawn a second time.
+		expect(questionLine(lines, 'Claim')).toBeNull();
+	});
+
+	it('sees what is written under it', () => {
+		const lines = ['## Claim', '', '<!-- What does it argue? -->', '', 'It argues that x.', '', '<!--paper-trail-->', '<!--/paper-trail-->'];
+		expect(writtenUnder(lines, 'Claim')).toBe(true);
+		expect(writtenPrompt(lines, 'Claim')).toEqual({ start: 2, end: 2, text: 'What does it argue?', written: true, blankAfter: true });
+	});
+
+	// The region's markers are comments too, and the one thing never to treat
+	// as a prompt: hiding one would hide where the annotations start.
+	it('is never one of the region markers', () => {
+		expect(writtenPrompt(['## Assessment', '', '<!--paper-trail-->', '## Annotations', '<!--/paper-trail-->'], 'Assessment')).toBeNull();
+		expect(writtenPrompt(['## Assessment', '<!-- a prompt', '<!--paper-trail--> -->'], 'Assessment')).toBeNull();
+	});
+
+	// A prompt typed over several lines in the settings would otherwise put the
+	// cursor inside the comment, and what you type into it.
+	it('goes in on one line, whatever lines the prompt was typed over', () => {
+		const { text, cursor } = insertHeading([], 'Claim', null, 'Line one\n\nLine two');
+		const lines = text.split('\n');
+		expect(lines[2]).toBe('<!-- Line one Line two -->');
+		expect(lines[cursor]).toBe('');
+		expect(cursor).toBeGreaterThan(2);
+	});
+
+	it('is not an indented code line', () => {
+		expect(writtenPrompt(['## Claim', '', '    <!-- code -->', ''], 'Claim')).toBeNull();
+		expect(writtenPrompt(['## Claim', '', '   <!-- a prompt -->', ''], 'Claim')).toMatchObject({ text: 'a prompt' });
+	});
+
+	it('is the comment as the note has it, words changed or not', () => {
+		const lines = ['## Claim', '<!-- My own', '     question -->', 'It argues that x.'];
+		expect(writtenPrompt(lines, 'Claim')).toEqual({ start: 1, end: 2, text: 'My own question', written: true, blankAfter: false });
 	});
 });
 

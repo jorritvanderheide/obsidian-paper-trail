@@ -5,6 +5,18 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **Write prompts into notes.** A new setting, off by default. When it's on,
+  Paper Trail writes the Summary or Assessment prompt under its heading as an
+  HTML comment when it adds the heading, so you can read and edit it in source
+  mode. Live preview still shows it faintly until you've written there, and
+  ticking the pass done still asks when the comment is all there is.
+
+- **An old prompt comment no longer counts as a summary.** A note made from an
+  old template can still have an HTML comment right under its Summary or
+  Assessment heading. That comment used to count as writing, so ticking the
+  pass done didn't ask and Write summary only scrolled to it. Now it counts as
+  empty until you write under it, with or without the new setting.
+
 - **A subheading under Summary or Assessment counts as writing.** When the
   first thing under the heading was a heading of your own, like a `###`
   under `## Summary`, the question was still shown above it, and ticking the

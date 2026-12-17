@@ -131,7 +131,12 @@ The Summary and Assessment headings (names from settings, `claimHeading` and
 `assessmentHeading`, with the first defaulting to Claim before 2.7.0) are
 written in above the region when a paper comes to need them, one at a time.
 They are not in the template. The prompts under them are drawn by an editor
-extension and written into no file.
+extension and written into no file, unless **Write prompts into notes** is
+on. Then `insertHeading` writes the prompt under the heading as a one-line
+HTML comment, and `writtenPrompt` finds it again for live preview to draw or
+hide. A comment that is the first thing under the heading never counts as
+written (`writtenUnder`), with the setting on or off, and is never one of the
+region's markers.
 
 On the plugin's first load in a vault, `firstLoadHeading` keeps Claim when
 the notes already use it and none use Summary, so a second device or a

@@ -180,7 +180,9 @@ If you want to work on the plugin, or build something on top of its notes:
 - **Headings when you need them** - The Summary and Assessment headings are only
   added once a paper needs them.
 - **Prompts that stay out of your note** - The question under an empty heading
-  is drawn in the editor and never written to the file.
+  is drawn in the editor and never written to the file. Turn on **Write
+  prompts into notes** if you'd rather have it in the file as an HTML comment
+  you can edit.
 - **Where it is, in the title bar** - The paper's section in the queue, with
   the trail its row has, or how it ended once it's filed. Hover over it for the
   status itself, and on a paper you dropped or deferred, the reason you gave.
@@ -441,7 +443,10 @@ and the Assessment heading once you've ticked off the summary. That way a paper
 you dropped after reading the abstract stays three lines long, instead of
 carrying an outline of work that never happened. Under each empty heading, a
 question is shown faintly, and it disappears as soon as you start typing. It's
-never written to the file.
+never written to the file, unless you turn on **Write prompts into notes**.
+Then it goes in under the heading as an HTML comment, which you can read and
+edit in source mode, and live preview still shows it faintly until you've
+written there.
 
 <!-- SCREENSHOT images/note.png: a paper note with Write summary and its trail in the title bar, the faint question under the empty Summary heading, and annotations from Zotero below -->
 ![A paper note with Write summary and its trail in the title bar, the faint question under the empty Summary heading, and annotations from Zotero below](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/note.png)
@@ -743,6 +748,7 @@ BibTeX is installed. Click the arrow to check again.
 | **Written passes** | Summary and assessment | What comes after reading: both passes, only the summary, or none, which files a paper as soon as you've read it. |
 | **Summary heading**, **Assessment heading** | `Summary`, `Assessment` | The headings the two written passes go under. Before 2.7.0 the first one was `Claim` by default. Only shown for the passes you use. |
 | **Summary prompt**, **Assessment prompt** | A question | The faint text under each empty heading. Leave it empty to turn it off. |
+| **Write prompts into notes** | Off | When Paper Trail adds the Summary or Assessment heading, it writes the prompt under it as an HTML comment, so you can read and edit it in source mode. Live preview still shows it faintly until you've written there, and hides it once you have. Changing a prompt in the settings doesn't change the ones already in your notes. |
 
 A setting that has to agree with your vault or Zotero says so right under it:
 a source under **Papers from** that Zotero doesn't have anymore is marked "(not
@@ -845,7 +851,8 @@ doesn't send anything anywhere.
   the fields that come from Zotero (`title`, `aliases`, `authors`, `year`,
   `citekey`, `zotero` and the item key property), the status tag if you set one, the
   region between `<!--paper-trail-->` and `<!--/paper-trail-->`, and the Summary
-  and Assessment headings once a paper needs them.
+  and Assessment headings once a paper needs them. With **Write prompts into
+  notes** on, the prompt goes in under its heading as an HTML comment.
 - **Notes from other plugins:** Only when you run **Link existing notes to
   Zotero** and confirm, and only the item key property, on each note it
   matched. From then on they're paper notes, and the item above applies.

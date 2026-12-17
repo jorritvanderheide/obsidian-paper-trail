@@ -15,7 +15,7 @@ import { decorate, undecorate } from './ui/view-actions';
 import { noteStatus } from './ui/note-status';
 import { explorerMenu } from './ui/paper-menu';
 import { annotationEditorMenu, annotationReadingMenu } from './ui/annotation-menu';
-import { questions } from './ui/ghost';
+import { questions, writtenQuestions } from './ui/ghost';
 import { notify } from './ui/notify';
 import { guardLinks } from './ui/link-guard';
 
@@ -75,7 +75,7 @@ export default class PaperTrail extends Plugin {
 		this.registerEvent(this.app.workspace.on('editor-menu', annotationEditorMenu(this)));
 		this.registerMarkdownPostProcessor(annotationReadingMenu(this));
 		// What goes under an empty Claim or Assessment heading, on the line itself.
-		this.registerEditorExtension(questions(this));
+		this.registerEditorExtension([questions(this), writtenQuestions(this)]);
 		// A [[citekey]] link to a paper with no note goes to Zotero, so that
 		// following it doesn't leave an empty note behind.
 		this.register(guardLinks(this));

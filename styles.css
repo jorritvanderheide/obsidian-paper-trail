@@ -625,6 +625,12 @@
 	pointer-events: none;
 }
 
+/* A prompt written into the paper, drawn over its comment in live preview. A
+ * line of its own, indented like the editor's lines. */
+.paper-trail-question-written {
+	padding-inline: var(--size-4-1);
+}
+
 /*
  * An annotation in the colour it has in Zotero.
  *

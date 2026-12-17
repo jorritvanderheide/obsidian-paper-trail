@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { CachedMetadata } from 'obsidian';
-import { DEFAULT_SETTINGS, SETTINGS_VERSION, firstLoadHeading, headingsOf, loadSettings, retireStatusTag, workflowOf } from '../src/core/settings';
+import { DEFAULT_SETTINGS, SETTINGS_VERSION, firstLoadHeading, headingsOf, loadSettings, promptToWrite, retireStatusTag, workflowOf } from '../src/core/settings';
 
 describe('loadSettings', () => {
 	it('fills in defaults', () => {
@@ -333,6 +333,12 @@ describe('the prompts', () => {
 
 	it('falls back to the default when nothing was saved', () => {
 		expect(loadSettings({}).claimPrompt).toBe(DEFAULT_SETTINGS.claimPrompt);
+		expect(loadSettings({}).promptsInNotes).toBe(false);
+		expect(loadSettings({ promptsInNotes: 'yes' }).promptsInNotes).toBe(false);
+		expect(loadSettings({ promptsInNotes: true }).promptsInNotes).toBe(true);
+		// Nothing goes into a note unless prompts are written into notes.
+		expect(promptToWrite({ ...DEFAULT_SETTINGS }, 'claim')).toBe('');
+		expect(promptToWrite({ ...DEFAULT_SETTINGS, promptsInNotes: true }, 'assessment')).toBe(DEFAULT_SETTINGS.assessmentPrompt);
 	});
 
 	it('trims what was typed', () => {

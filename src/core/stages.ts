@@ -6,7 +6,7 @@
 // that pretends otherwise just produces false states.
 
 import type { CachedMetadata } from 'obsidian';
-import { isPaper, isRegionStart, regionRange, regionStart } from './paper-note';
+import { isPaper, isRegionStart, REGION_END, REGION_START, regionRange, regionStart } from './paper-note';
 import { deferralOf, iconOf, priorityIsOurs, priorityOf, label, landing, offList, recordOf, stateOf, type Outcome, type Progress, type State, type Workflow } from './triage';
 import type { Pending } from './pending';
 
@@ -647,17 +647,24 @@ export interface Insertion {
  * So the heading arrives when the paper comes to owe it, and a paper you drop
  * stays three lines long.
  */
-export function insertHeading(lines: readonly string[], heading: string, precedes: string | null): Insertion {
+export function insertHeading(lines: readonly string[], heading: string, precedes: string | null, prompt = ''): Insertion {
 	const at = headingSlot(lines, precedes);
 
 	// A blank line above it, unless whatever it is going under already ends in
 	// one. Three blank lines below: one to separate, one to write on, and one so
-	// what you write is not pressed against what follows.
+	// what you write is not pressed against what follows. With a prompt to
+	// write, it goes first, with its own blank line, and the cursor below it.
+	// One line, as the question is drawn, so the cursor counted below it lands
+	// below it; a prompt typed over several lines in the settings would
+	// otherwise put the cursor inside the comment. A `-->` in the prompt would
+	// end the comment early, so it is broken up.
 	const spaced = at > 0 && lines[at - 1]?.trim() !== '';
+	const words = prompt.replace(/\s+/g, ' ').trim().replace(/-->/g, '-- >');
+	const comment = words === '' ? '' : `<!-- ${words} -->\n\n`;
 	return {
 		at,
-		text: `${spaced ? '\n' : ''}## ${heading.trim()}\n\n\n\n`,
-		cursor: (spaced ? 1 : 0) + 2,
+		text: `${spaced ? '\n' : ''}## ${heading.trim()}\n\n${comment}\n\n`,
+		cursor: (spaced ? 1 : 0) + 2 + (comment === '' ? 0 : 2),
 	};
 }
 
@@ -712,13 +719,75 @@ export function writtenUnder(lines: readonly string[], heading: string): boolean
 	const at = headingLineIn(lines, heading);
 	if (at === null) return false;
 	const level = headingLevel(lines[at] ?? '') ?? 1;
+	// A prompt written into the note is the plugin's question, not your answer.
+	const comment = commentUnder(lines, at);
 
-	for (const line of lines.slice(at + 1)) {
+	for (const [n, line] of lines.entries()) {
+		if (n <= at || (comment !== null && n >= comment.start && n <= comment.end)) continue;
 		const deeper = headingLevel(line);
 		if (isRegionStart(line) || (deeper !== null && deeper <= level)) return false;
 		if (line.trim() !== '') return true;
 	}
 	return false;
+}
+
+/**
+ * The comment directly under the heading on line `at`, which is how a prompt
+ * sits in a paper when **Write prompts into notes** is on, or null.
+ *
+ * Only a comment that is the first thing under the heading, on lines of its
+ * own, with words in it, like a template prompt in Loose Ends. Never one of
+ * the region's markers, which are comments too: a marker anywhere in it means
+ * it isn't a prompt.
+ */
+function commentUnder(lines: readonly string[], at: number): { start: number; end: number; text: string } | null {
+	let start = at + 1;
+	while (start < lines.length && lines[start]?.trim() === '') start++;
+	// Up to three spaces in, like any HTML block: four is an indented code line.
+	if (!/^ {0,3}<!--/.test(lines[start] ?? '')) return null;
+
+	for (let end = start; end < lines.length; end++) {
+		const line = (lines[end] ?? '').replace(/\r$/, '');
+		if (line.includes(REGION_START) || line.includes(REGION_END)) return null;
+		const close = line.indexOf('-->');
+		if (close === -1) continue;
+		if (line.slice(close + 3).trim() !== '') return null;
+		const body = lines.slice(start, end + 1).join('\n');
+		const text = body.slice(body.indexOf('<!--') + 4, body.lastIndexOf('-->')).replace(/\s+/g, ' ').trim();
+		return text === '' ? null : { start, end, text };
+	}
+	return null;
+}
+
+/** A prompt written into a paper, with what live preview should do with it. */
+export interface WrittenPrompt {
+	/** The comment's first and last line, counted from zero. */
+	start: number;
+	end: number;
+	/** Its words, as the note has them. */
+	text: string;
+	/** Whether anything besides the comment is written under the heading. */
+	written: boolean;
+	/** Whether the line under it is blank, so hiding it can take that line along. */
+	blankAfter: boolean;
+}
+
+/**
+ * The prompt a paper has as a comment under a heading, or null.
+ *
+ * Live preview draws it as the question while nothing else is written under
+ * the heading and hides it after; source mode shows it as the text it is.
+ */
+export function writtenPrompt(lines: readonly string[], heading: string): WrittenPrompt | null {
+	const at = headingLineIn(lines, heading);
+	if (at === null) return null;
+	const comment = commentUnder(lines, at);
+	if (comment === null) return null;
+	return {
+		...comment,
+		written: writtenUnder(lines, heading),
+		blankAfter: comment.end + 1 < lines.length && lines[comment.end + 1]?.trim() === '',
+	};
 }
 
 /** How many `#` a heading line starts with, or null when it is no heading. */
@@ -742,7 +811,8 @@ function headingLevel(line: string): number | null {
  */
 export function questionLine(lines: readonly string[], heading: string): number | null {
 	const at = headingLineIn(lines, heading);
-	if (at === null || writtenUnder(lines, heading)) return null;
+	// A prompt written into the note is drawn from there instead (`writtenPrompt`).
+	if (at === null || writtenUnder(lines, heading) || commentUnder(lines, at) !== null) return null;
 
 	const blank = (n: number) => n < lines.length && lines[n]?.trim() === '';
 	if (blank(at + 1) && blank(at + 2)) return at + 2;
@@ -778,11 +848,11 @@ export function headingLineIn(lines: readonly string[], heading: string): number
  * is never waiting on a claim, so it never gets the heading, and an assessment
  * arrives only when the claim is ticked off.
  */
-export function withHeading(content: string, heading: string, precedes: string | null): string {
+export function withHeading(content: string, heading: string, precedes: string | null, prompt = ''): string {
 	const lines = content.split('\n');
 	if (headingLineIn(lines, heading) !== null) return content;
 
-	const { at, text } = insertHeading(lines, heading, precedes);
+	const { at, text } = insertHeading(lines, heading, precedes, prompt);
 	const tail = lines.slice(at).join('\n');
 	return at === 0 ? text + tail : `${lines.slice(0, at).join('\n')}\n${text}${tail}`;
 }
