@@ -530,8 +530,9 @@
  * - The name at 11px, semibold, spaced 0.05em and muted, in a row's line
  *   height. A heading is as tall as a row, which `capacity` counts on.
  * - 12px above every heading but the first, which `capacity` takes off.
- * - No chevron. A folded section is its heading and count with nothing under
- *   it, and clicking the heading still folds it.
+ * - A small arrow after the name of a heading that folds: pointing right and
+ *   always there while the section is folded, pointing down and only under the
+ *   pointer or the keyboard while it's open. The stage's icon stays what it is.
  *
  * The groups inside Triage keep the folder look: they're the tree under a
  * heading, not headings of their own.
@@ -549,6 +550,40 @@
 .paper-trail .paper-trail-heading .paper-trail-stage-icon {
 	position: static;
 	margin-inline: 0 var(--size-4-1);
+}
+
+/*
+ * The arrow, as a mask in the heading's own colour, so it follows the theme
+ * and needs nothing in the markup. It sits in the name's line, so a heading
+ * stays as tall as a row.
+ */
+.paper-trail .paper-trail-heading.mod-collapsible .tree-item-inner::after {
+	content: '';
+	display: inline-block;
+	width: 1.1em;
+	height: 1.1em;
+	margin-inline-start: var(--size-2-2);
+	vertical-align: -0.2em;
+	background-color: currentColor;
+	-webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m9 18 6-6-6-6'/></svg>")
+		center / contain no-repeat;
+	opacity: 0;
+	transform: rotate(90deg);
+}
+
+.paper-trail .paper-trail-heading.mod-collapsible:hover .tree-item-inner::after,
+.paper-trail .paper-trail-heading.mod-collapsible:focus-visible .tree-item-inner::after {
+	opacity: 1;
+}
+
+.paper-trail .nav-folder.is-collapsed > .paper-trail-heading .tree-item-inner::after {
+	opacity: 1;
+	transform: none;
+}
+
+/* Where text runs right to left, a folded heading's arrow points left. */
+.mod-rtl .paper-trail .nav-folder.is-collapsed > .paper-trail-heading .tree-item-inner::after {
+	transform: scaleX(-1);
 }
 
 .paper-trail .nav-folder + .nav-folder > .paper-trail-heading,
