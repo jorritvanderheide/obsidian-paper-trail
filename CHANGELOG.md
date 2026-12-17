@@ -3,6 +3,14 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **Stages are headed by small capital labels.** Read, Write summary, Write
+  assessment, Deferred and Filed keep their icon and count, with the name in
+  small capitals, and the papers under them line up with the name. In the
+  sidebar a heading stays at the top while its papers scroll by. Tag Along
+  heads its top-level folders the same way, so the two look like one set.
+
 ## 2.8.0
 
 - **Write prompts into notes.** A new setting, off by default. When it's on,

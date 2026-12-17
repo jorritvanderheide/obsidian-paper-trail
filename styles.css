@@ -521,6 +521,85 @@
 }
 
 /*
+ * A section at the top of the tree is headed by a label: its icon, its name in
+ * small capitals, and its count. It's the look Paper Trail shares with Tag
+ * Along, so a reading queue beside a tag tree reads as one set:
+ *
+ * - Two edges. Icons sit 8px in from the list's edge, and all text 20px
+ *   further in, so a heading's name and the papers under it line up.
+ * - The name at 11px, semibold, spaced 0.05em and muted, in a row's line
+ *   height. A heading is as tall as a row, which `capacity` counts on.
+ * - 12px above every heading but the first, which `capacity` takes off.
+ * - No chevron. A folded section is its heading and count with nothing under
+ *   it, and clicking the heading still folds it.
+ *
+ * The groups inside Triage keep the folder look: they're the tree under a
+ * heading, not headings of their own.
+ */
+.paper-trail .paper-trail-heading {
+	padding-inline-start: var(--size-4-2);
+	color: var(--text-muted);
+	font-size: calc(var(--font-ui-smaller) - 1px);
+	font-weight: var(--font-semibold);
+	letter-spacing: 0.05em;
+	line-height: calc(var(--nav-item-size) * var(--line-height-tight));
+	text-transform: uppercase;
+}
+
+.paper-trail .paper-trail-heading .paper-trail-stage-icon {
+	position: static;
+	margin-inline: 0 var(--size-4-1);
+}
+
+.paper-trail .nav-folder + .nav-folder > .paper-trail-heading,
+.paper-trail-decided > .nav-folder:first-child > .paper-trail-heading {
+	margin-top: var(--size-4-3);
+}
+
+/*
+ * The papers under a heading, on the text edge, with no guide line: a heading
+ * heads a list, it isn't a folder to look into. The row still runs to the
+ * edge of the pane, as above, and is pushed in by a transparent border.
+ */
+.paper-trail .paper-trail-heading + .nav-folder-children {
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+	border-inline-start: none;
+}
+
+.paper-trail .paper-trail-heading + .nav-folder-children > .tree-item > .tree-item-self {
+	margin-inline-start: 0;
+	border-inline-start: var(--size-4-5) solid transparent;
+	padding-inline-start: var(--size-4-2);
+}
+
+/*
+ * In the sidebar a heading stays at the top while its papers scroll by, the
+ * way the record does when it's opened. It's as opaque as the sidebar so the
+ * rows pass under it, Obsidian's see-through hover colour included. The list
+ * has no padding on top, which a heading would stick below with rows showing
+ * through it; the first heading's margin gives that room instead.
+ */
+.workspace-leaf-content[data-type='paper-trail-queue'] .paper-trail-stages {
+	padding-top: 0;
+}
+
+.workspace-leaf-content[data-type='paper-trail-queue'] .paper-trail-heading {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background-color: var(--background-secondary);
+}
+
+.workspace-leaf-content[data-type='paper-trail-queue'] .paper-trail-heading:hover {
+	background-color: var(--background-secondary);
+}
+
+.workspace-leaf-content[data-type='paper-trail-queue'] .paper-trail-tree > .nav-folder:first-child > .paper-trail-heading {
+	margin-top: var(--size-4-1);
+}
+
+/*
  * Room at the foot of the list for the status bar to sit over.
  *
  * The number is measured in `queue.ts`, because nothing in CSS can see where

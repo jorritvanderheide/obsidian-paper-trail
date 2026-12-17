@@ -465,14 +465,20 @@ function clearance(root: HTMLElement, files: HTMLElement): number {
  * opening; the redraw a moment later measures properly.
  *
  * The row height comes from a section header rather than a constant. They are
- * the same `tree-item-self` markup, so a theme that gives rows more air gives
- * it to both, and nothing here has to know what a row is worth.
+ * the same `tree-item-self` markup, and styles.css gives a heading a row's
+ * line height, so a theme that gives rows more air gives it to both, and
+ * nothing here has to know what a row is worth. The gaps above the headings
+ * are no row's, so they come off the height first.
  */
 function capacity(root: HTMLElement, files: HTMLElement, headers: number): number | null {
 	if (!inSidebar(root)) return null;
 
-	const height = files.clientHeight;
 	const row = files.querySelector<HTMLElement>('.tree-item-self')?.offsetHeight ?? 0;
+	const gaps = Array.from(files.querySelectorAll<HTMLElement>('.paper-trail-heading')).reduce((sum, el) => {
+		const style = getComputedStyle(el);
+		return sum + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
+	}, 0);
+	const height = files.clientHeight - gaps;
 	if (height <= 0 || row <= 0) return null;
 
 	return Math.max(0, Math.floor(height / row) - headers);
@@ -729,6 +735,11 @@ interface Folder {
 	toggle?: () => void;
 	/** What a right-click on its header offers, if anything. */
 	menu?: (event: MouseEvent, header: HTMLElement) => void;
+	/**
+	 * A section at the top of the tree, headed by a label rather than a row:
+	 * the stages and the record. The groups inside Triage are folders in it.
+	 */
+	heading?: boolean;
 }
 
 /**
@@ -741,7 +752,7 @@ interface Folder {
  * Hands back the element to draw rows into, or null when there are none to
  * draw: a section that is empty, or one that is shut.
  */
-function folder(root: HTMLElement, { label, icon, hint, count, open, toggle, menu }: Folder): HTMLElement | null {
+function folder(root: HTMLElement, { label, icon, hint, count, open, toggle, menu, heading }: Folder): HTMLElement | null {
 	// An empty section cannot be folded: there is nothing behind the chevron,
 	// and offering one would be a control that does nothing.
 	const empty = count === 0;
@@ -755,7 +766,7 @@ function folder(root: HTMLElement, { label, icon, hint, count, open, toggle, men
 		cls: `tree-item nav-folder${shut ? ' is-collapsed' : ''}${empty ? ' paper-trail-stage-empty' : ''}`,
 	});
 	const header = el.createDiv({
-		cls: `tree-item-self nav-folder-title${fixed ? '' : ' is-clickable mod-collapsible'}`,
+		cls: `tree-item-self nav-folder-title${fixed ? '' : ' is-clickable mod-collapsible'}${heading ? ' paper-trail-heading' : ''}`,
 		attr: fixed ? { 'aria-label': hint } : { 'aria-label': hint, tabindex: '0' },
 	});
 
@@ -805,6 +816,7 @@ function section(
 	searching: boolean,
 ): HTMLElement | null {
 	return folder(root, {
+		heading: true,
 		label,
 		icon: stageIcon,
 		hint,
@@ -1119,7 +1131,7 @@ function resting(
 	rows: Settled[],
 	spec: Omit<Folder, 'count'>,
 ): void {
-	const children = folder(box, { ...spec, count: rows.length });
+	const children = folder(box, { ...spec, count: rows.length, heading: true });
 	if (!children) return;
 
 	for (const entry of rows) {
