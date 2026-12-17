@@ -9,7 +9,8 @@ breaking is in [Compatibility](docs/compatibility.md).
   Paper Trail writes the Summary or Assessment prompt under its heading as an
   HTML comment when it adds the heading, so you can read and edit it in source
   mode. Live preview still shows it faintly until you've written there, and
-  ticking the pass done still asks when the comment is all there is.
+  hides it once you have. Ticking the pass done still asks when the comment is
+  all there is.
 
 - **An old prompt comment no longer counts as a summary.** A note made from an
   old template can still have an HTML comment right under its Summary or
