@@ -703,18 +703,27 @@ export function roomUnder(following: readonly string[]): Room | null {
  * enough would be judging the work from the prose again, which is what the
  * tick replaced. Reading it to notice there is none is a different question.
  *
- * The section ends at the next heading or at the managed region, so the
- * annotations below an assessment are not mistaken for the assessment.
+ * The section ends at the next heading of its own level or higher, or at the
+ * managed region, so the annotations below an assessment are not mistaken for
+ * the assessment. A deeper heading, like a `###` you put under `## Summary`,
+ * is part of the section and counts as written.
  */
 export function writtenUnder(lines: readonly string[], heading: string): boolean {
 	const at = headingLineIn(lines, heading);
 	if (at === null) return false;
+	const level = headingLevel(lines[at] ?? '') ?? 1;
 
 	for (const line of lines.slice(at + 1)) {
-		if (isRegionStart(line) || /^#{1,6}\s/.test(line)) return false;
+		const deeper = headingLevel(line);
+		if (isRegionStart(line) || (deeper !== null && deeper <= level)) return false;
 		if (line.trim() !== '') return true;
 	}
 	return false;
+}
+
+/** How many `#` a heading line starts with, or null when it is no heading. */
+function headingLevel(line: string): number | null {
+	return /^(#{1,6})\s/.exec(line)?.[1]?.length ?? null;
 }
 
 /**

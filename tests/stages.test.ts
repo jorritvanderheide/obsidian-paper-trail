@@ -1230,6 +1230,17 @@ describe('writtenUnder', () => {
 		expect(writtenUnder(['# A paper', 'Something.'], 'Claim')).toBe(false);
 	});
 
+	// A claim you split into parts is still written, and the question above it
+	// is no longer asked.
+	it('counts a deeper heading as part of the section', () => {
+		expect(writtenUnder(note('', '### In short', '', 'It argues that x.', ''), 'Claim')).toBe(true);
+		expect(questionLine(note('', '### In short', ''), 'Claim')).toBeNull();
+	});
+
+	it('stops at a heading of a higher level, as at one of its own', () => {
+		expect(writtenUnder(['### Claim', '', '## Notes', 'Something else.'], 'Claim')).toBe(false);
+	});
+
 	it('matches the heading as loosely as everything else does', () => {
 		expect(writtenUnder(['### claim ', 'It argues that x.'], 'Claim')).toBe(true);
 	});

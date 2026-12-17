@@ -5,6 +5,13 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **A subheading under Summary or Assessment counts as writing.** When the
+  first thing under the heading was a heading of your own, like a `###`
+  under `## Summary`, the question was still shown above it, and ticking the
+  pass done asked whether you'd forgotten to write it. Now both see what you
+  wrote, as they do for text. A heading at the same level or higher still ends
+  the section.
+
 - The reading status pill in a paper's title bar has room above and below its word
   again, like the buttons beside it.
 
