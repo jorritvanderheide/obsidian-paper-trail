@@ -3,7 +3,7 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.8.0
 
 - **Write prompts into notes.** A new setting, off by default. When it's on,
   Paper Trail writes the Summary or Assessment prompt under its heading as an
