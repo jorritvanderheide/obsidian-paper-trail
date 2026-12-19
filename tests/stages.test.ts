@@ -1283,7 +1283,7 @@ describe('written prompts', () => {
 	it('sees what is written under it', () => {
 		const lines = ['## Claim', '', '<!-- What does it argue? -->', '', 'It argues that x.', '', '<!--paper-trail-->', '<!--/paper-trail-->'];
 		expect(writtenUnder(lines, 'Claim')).toBe(true);
-		expect(writtenPrompt(lines, 'Claim')).toEqual({ start: 2, end: 2, text: 'What does it argue?', written: true, blankAfter: true, blankBefore: true });
+		expect(writtenPrompt(lines, 'Claim')).toEqual({ start: 2, end: 2, text: 'What does it argue?', written: true, blankAfter: true, blankBefore: true , style: 'html' });
 	});
 
 	// The region's markers are comments too, and the one thing never to treat
@@ -1310,7 +1310,7 @@ describe('written prompts', () => {
 
 	it('is the comment as the note has it, words changed or not', () => {
 		const lines = ['## Claim', '<!-- My own', '     question -->', 'It argues that x.'];
-		expect(writtenPrompt(lines, 'Claim')).toEqual({ start: 1, end: 2, text: 'My own question', written: true, blankAfter: false, blankBefore: false });
+		expect(writtenPrompt(lines, 'Claim')).toEqual({ start: 1, end: 2, text: 'My own question', written: true, blankAfter: false, blankBefore: false , style: 'html' });
 	});
 });
 
@@ -1725,5 +1725,41 @@ describe('asideOf', () => {
 	it('offers nothing in Triage, where the row already opens the paper', () => {
 		expect(asideOf('triage', note)).toBeNull();
 		expect(asideOf('triage', pending)).toBeNull();
+	});
+});
+
+describe('prompts as Obsidian comments', () => {
+	const prompt = { words: 'What does it argue?', style: 'obsidian' } as const;
+
+	it('writes the prompt between %% marks, with the cursor below it', () => {
+		const { text, cursor } = insertHeading([], 'Claim', null, prompt);
+		expect(text).toBe('## Claim\n\n%% What does it argue? %%\n\n\n\n');
+		expect(text.split('\n')[cursor]).toBe('');
+		expect(cursor).toBe(4);
+	});
+
+	it('breaks up %% in the words, which would end the comment', () => {
+		expect(insertHeading([], 'Claim', null, { words: 'A %% B', style: 'obsidian' }).text).toContain('%% A % % B %%');
+	});
+
+	it('still writes an HTML comment for a plain string', () => {
+		expect(insertHeading([], 'Claim', null, 'Why?').text).toContain('<!-- Why? -->');
+	});
+
+	it('finds a %% comment under the heading as the prompt, not as an answer', () => {
+		const lines = ['## Claim', '', '%% What does it argue? %%', '', ''];
+		expect(writtenPrompt(lines, 'Claim')).toMatchObject({ start: 2, end: 2, text: 'What does it argue?', style: 'obsidian', written: false });
+		expect(writtenUnder(lines, 'Claim')).toBe(false);
+		// No question is drawn over a prompt already written there.
+		expect(questionLine(lines, 'Claim')).toBeNull();
+	});
+
+	it('finds one over several lines', () => {
+		expect(writtenPrompt(['## Claim', '%% one', 'two %%', ''], 'Claim')).toMatchObject({ start: 1, end: 2, text: 'one two' });
+	});
+
+	it('takes text after the comment as written, and an empty comment as no prompt', () => {
+		expect(writtenPrompt(['## Claim', '%% a %% and more', ''], 'Claim')).toBeNull();
+		expect(writtenPrompt(['## Claim', '%%  %%', ''], 'Claim')).toBeNull();
 	});
 });

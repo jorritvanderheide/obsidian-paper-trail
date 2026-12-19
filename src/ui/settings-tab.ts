@@ -401,6 +401,12 @@ export class SettingsTab extends PluginSettingTab {
 						control: { type: 'toggle', key: 'promptsInNotes' },
 						visible: () => this.writes('claim'),
 					},
+					{
+						name: 'Write prompts as Obsidian comments',
+						desc: "With Write prompts into notes on, the prompt is written between %% marks instead of as an HTML comment. Obsidian shows it faintly while you edit and leaves it out of reading view, and it stays there after you've written under it: Paper Trail doesn't draw it or hide it. For a vault where every bit of guidance is written that way.",
+						control: { type: 'toggle', key: 'promptsAsComments' },
+						visible: () => this.writes('claim'),
+					},
 				],
 			},
 		];

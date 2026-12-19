@@ -24,7 +24,7 @@ import { decideOn, openTriage, targetOf, writeTriage } from './reading';
 import { fileOf, paperNote, shownQueue, type Scope } from '../outstanding';
 import { refreshLibrary } from '../library';
 import { iconOf, landing, PASS_PROGRESS, passTwo, resumed } from '../core/triage';
-import { headingsOf, promptToWrite, workflowOf } from '../core/settings';
+import { headingsOf, promptFor, workflowOf } from '../core/settings';
 import { suggest } from '../ui/prompt';
 import { say } from '../ui/notify';
 import { openAtHeading, openedIn, reveal } from '../ui/reveal';
@@ -203,7 +203,7 @@ export async function act(context: Context, task: Task, row: Row, scope: Scope =
 async function writeUnder(context: Context, file: TFile, task: 'claim' | 'assessment', lead?: string): Promise<void> {
 	const { heading, precedes } = headingsOf(context.settings, task);
 
-	if (!(await openAtHeading(context.app, file, heading, precedes, promptToWrite(context.settings, task)))) {
+	if (!(await openAtHeading(context.app, file, heading, precedes, promptFor(context.settings, task)))) {
 		// The pass can still be ended from the tick beside this button, so this is
 		// not a paper that can never leave. It is still worth saying, because the
 		// press did nothing and nothing else would account for that.

@@ -15,6 +15,7 @@
 // worked.
 
 import type { CachedMetadata } from 'obsidian';
+import type { Prompt } from './stages';
 import { PASSES, type Passes, type StatusTags, type Workflow } from './triage';
 import { sameSource, type Source } from './sources';
 import { FORMER_SUMMARY_HEADING, formerHeadingCount } from './stages';
@@ -201,6 +202,12 @@ export interface Settings {
 	 * draws it.
 	 */
 	promptsInNotes: boolean;
+	/**
+	 * Whether a prompt written into a paper is an Obsidian comment, between
+	 * `%%` marks, rather than an HTML one. Obsidian shows it while you edit and
+	 * hides it in reading view; Paper Trail doesn't draw it.
+	 */
+	promptsAsComments: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -235,6 +242,7 @@ export const DEFAULT_SETTINGS: Settings = {
 		'What does this paper argue, and which other work does it agree or disagree with? One or two sentences, in your own words, linking that work by its citation key.',
 	assessmentPrompt: "Where doesn't it hold up? What does it take for granted? What does the evidence actually show?",
 	promptsInNotes: false,
+	promptsAsComments: false,
 };
 
 /**
@@ -319,6 +327,8 @@ export function loadSettings(raw: unknown): Settings {
 		claimPrompt: prompt(data.claimPrompt, 'claimPrompt'),
 		assessmentPrompt: prompt(data.assessmentPrompt, 'assessmentPrompt'),
 		promptsInNotes: typeof data.promptsInNotes === 'boolean' ? data.promptsInNotes : DEFAULT_SETTINGS.promptsInNotes,
+		promptsAsComments:
+			typeof data.promptsAsComments === 'boolean' ? data.promptsAsComments : DEFAULT_SETTINGS.promptsAsComments,
 	};
 }
 
@@ -359,6 +369,14 @@ export function promptToWrite(
 ): string {
 	if (!settings.promptsInNotes) return '';
 	return pass === 'claim' ? settings.claimPrompt : settings.assessmentPrompt;
+}
+
+/** The prompt to write under a pass's heading, in the kind of comment the settings ask for. */
+export function promptFor(
+	settings: Pick<Settings, 'promptsInNotes' | 'promptsAsComments' | 'claimPrompt' | 'assessmentPrompt'>,
+	pass: 'claim' | 'assessment',
+): Prompt {
+	return { words: promptToWrite(settings, pass), style: settings.promptsAsComments ? 'obsidian' : 'html' };
 }
 
 export function headingsOf(

@@ -647,20 +647,44 @@ export interface Insertion {
  * So the heading arrives when the paper comes to owe it, and a paper you drop
  * stays three lines long.
  */
-export function insertHeading(lines: readonly string[], heading: string, precedes: string | null, prompt = ''): Insertion {
+/**
+ * A prompt to write under a heading: its words, and the kind of comment they
+ * go in. A plain string is an HTML comment, as prompts were before Obsidian
+ * comments were an option.
+ */
+export interface Prompt {
+	words: string;
+	style: 'html' | 'obsidian';
+}
+
+/**
+ * The comment a prompt is written as, with the blank line under it, or nothing
+ * for a prompt with no words. One line, as the question is drawn, so the
+ * cursor counted below it lands below it; a prompt typed over several lines in
+ * the settings would otherwise put the cursor inside the comment. What would
+ * end the comment early (`-->`, or `%%`) is broken up.
+ */
+function promptComment(prompt: string | Prompt): string {
+	const { words: raw, style } = typeof prompt === 'string' ? { words: prompt, style: 'html' as const } : prompt;
+	const words = raw.replace(/\s+/g, ' ').trim();
+	if (words === '') return '';
+	return style === 'obsidian' ? `%% ${words.replace(/%%/g, '% %')} %%\n\n` : `<!-- ${words.replace(/-->/g, '-- >')} -->\n\n`;
+}
+
+export function insertHeading(
+	lines: readonly string[],
+	heading: string,
+	precedes: string | null,
+	prompt: string | Prompt = '',
+): Insertion {
 	const at = headingSlot(lines, precedes);
 
 	// A blank line above it, unless whatever it is going under already ends in
 	// one. Three blank lines below: one to separate, one to write on, and one so
 	// what you write is not pressed against what follows. With a prompt to
 	// write, it goes first, with its own blank line, and the cursor below it.
-	// One line, as the question is drawn, so the cursor counted below it lands
-	// below it; a prompt typed over several lines in the settings would
-	// otherwise put the cursor inside the comment. A `-->` in the prompt would
-	// end the comment early, so it is broken up.
 	const spaced = at > 0 && lines[at - 1]?.trim() !== '';
-	const words = prompt.replace(/\s+/g, ' ').trim().replace(/-->/g, '-- >');
-	const comment = words === '' ? '' : `<!-- ${words} -->\n\n`;
+	const comment = promptComment(prompt);
 	return {
 		at,
 		text: `${spaced ? '\n' : ''}## ${heading.trim()}\n\n${comment}\n\n`,
@@ -738,12 +762,16 @@ export function writtenUnder(lines: readonly string[], heading: string): boolean
  * Only a comment that is the first thing under the heading, on lines of its
  * own, with words in it, like a template prompt in Loose Ends. Never one of
  * the region's markers, which are comments too: a marker anywhere in it means
- * it isn't a prompt.
+ * it isn't a prompt. An HTML comment, or an Obsidian one between `%%` marks.
  */
-function commentUnder(lines: readonly string[], at: number): { start: number; end: number; text: string } | null {
+function commentUnder(
+	lines: readonly string[],
+	at: number,
+): { start: number; end: number; text: string; style: Prompt['style'] } | null {
 	let start = at + 1;
 	while (start < lines.length && lines[start]?.trim() === '') start++;
 	// Up to three spaces in, like any HTML block: four is an indented code line.
+	if (/^ {0,3}%%/.test(lines[start] ?? '')) return obsidianCommentFrom(lines, start);
 	if (!/^ {0,3}<!--/.test(lines[start] ?? '')) return null;
 
 	for (let end = start; end < lines.length; end++) {
@@ -754,7 +782,27 @@ function commentUnder(lines: readonly string[], at: number): { start: number; en
 		if (line.slice(close + 3).trim() !== '') return null;
 		const body = lines.slice(start, end + 1).join('\n');
 		const text = body.slice(body.indexOf('<!--') + 4, body.lastIndexOf('-->')).replace(/\s+/g, ' ').trim();
-		return text === '' ? null : { start, end, text };
+		return text === '' ? null : { start, end, text, style: 'html' };
+	}
+	return null;
+}
+
+/** An Obsidian comment starting on line `start`, up to the `%%` that closes it with nothing after. */
+function obsidianCommentFrom(
+	lines: readonly string[],
+	start: number,
+): { start: number; end: number; text: string; style: 'obsidian' } | null {
+	for (let end = start; end < lines.length; end++) {
+		const line = (lines[end] ?? '').replace(/\r$/, '');
+		if (line.includes(REGION_START) || line.includes(REGION_END)) return null;
+		// On the first line, the close comes after the opening marks.
+		const from = end === start ? line.indexOf('%%') + 2 : 0;
+		const close = line.indexOf('%%', from);
+		if (close === -1) continue;
+		if (line.slice(close + 2).trim() !== '') return null;
+		const body = lines.slice(start, end + 1).join('\n');
+		const text = body.slice(body.indexOf('%%') + 2, body.lastIndexOf('%%')).replace(/\s+/g, ' ').trim();
+		return text === '' ? null : { start, end, text, style: 'obsidian' };
 	}
 	return null;
 }
@@ -766,6 +814,8 @@ export interface WrittenPrompt {
 	end: number;
 	/** Its words, as the note has them. */
 	text: string;
+	/** An HTML comment, which live preview draws, or an Obsidian one, which Obsidian shows as it is. */
+	style: Prompt['style'];
 	/** Whether anything besides the comment is written under the heading. */
 	written: boolean;
 	/** Whether the line under it is blank: the line live preview draws the question on. */
@@ -851,7 +901,7 @@ export function headingLineIn(lines: readonly string[], heading: string): number
  * is never waiting on a claim, so it never gets the heading, and an assessment
  * arrives only when the claim is ticked off.
  */
-export function withHeading(content: string, heading: string, precedes: string | null, prompt = ''): string {
+export function withHeading(content: string, heading: string, precedes: string | null, prompt: string | Prompt = ''): string {
 	const lines = content.split('\n');
 	if (headingLineIn(lines, heading) !== null) return content;
 

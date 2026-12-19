@@ -448,6 +448,9 @@ Then it goes in under the heading as an HTML comment, which you can read and
 edit in source mode, and live preview still shows it faintly until you've
 written there. Turn the setting off again and the comments already in your
 notes show as plain comments.
+With **Write prompts as Obsidian comments** on as well, it goes in between
+`%%` marks instead, which Obsidian shows while you edit and leaves out of
+reading view, and it stays there after you've written under it.
 
 <!-- SCREENSHOT images/note.png: a paper note with Write summary and its trail in the title bar, the faint question under the empty Summary heading, and annotations from Zotero below -->
 ![A paper note with Write summary and its trail in the title bar, the faint question under the empty Summary heading, and annotations from Zotero below](https://raw.githubusercontent.com/jorritvanderheide/obsidian-paper-trail/main/images/note.png)
@@ -750,6 +753,7 @@ BibTeX is installed. Click the arrow to check again.
 | **Summary heading**, **Assessment heading** | `Summary`, `Assessment` | The headings the two written passes go under. Before 2.7.0 the first one was `Claim` by default. Only shown for the passes you use. |
 | **Summary prompt**, **Assessment prompt** | A question | The faint text under each empty heading. Leave it empty to turn it off. |
 | **Write prompts into notes** | Off | When Paper Trail adds the Summary or Assessment heading, it writes the prompt under it as an HTML comment, so you can read and edit it in source mode. Live preview still shows it faintly until you've written there, and hides it once you have. Changing a prompt in the settings doesn't change the ones already in your notes. |
+| **Write prompts as Obsidian comments** | Off | With **Write prompts into notes** on, the prompt is written between %% marks instead of as an HTML comment. Obsidian shows it faintly while you edit and leaves it out of reading view, and it stays there after you've written under it: Paper Trail doesn't draw it or hide it. For a vault where every bit of guidance is written that way. |
 
 A setting that has to agree with your vault or Zotero says so right under it:
 a source under **Papers from** that Zotero doesn't have anymore is marked "(not

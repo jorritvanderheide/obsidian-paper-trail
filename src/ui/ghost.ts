@@ -22,7 +22,7 @@ import { editorInfoField, editorLivePreviewField, type TFile } from 'obsidian';
 import { RangeSetBuilder, StateEffect, StateField, type EditorState } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { isPaper } from '../core/paper-note';
-import { questionLine, writtenPrompt } from '../core/stages';
+import { questionLine, writtenPrompt, type WrittenPrompt } from '../core/stages';
 import { onSettingsChanged, type Context } from '../context';
 
 /** Draw again without the text having changed. */
@@ -216,7 +216,8 @@ function drawWritten(state: EditorState, context: Context): Drawn {
 	const doc = state.doc;
 	const lines = doc.toString().split('\n');
 	const prompts = [writtenPrompt(lines, settings.claimHeading), writtenPrompt(lines, settings.assessmentHeading)]
-		.filter((found) => found !== null)
+		// An Obsidian comment is Obsidian's to show, as it is.
+		.filter((found): found is WrittenPrompt => found !== null && found.style === 'html')
 		// The builder takes ranges in document order, and a note can have its
 		// assessment above its claim.
 		.sort((a, b) => a.start - b.start);

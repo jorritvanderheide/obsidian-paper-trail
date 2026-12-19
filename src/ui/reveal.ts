@@ -4,7 +4,7 @@
 // with two copies of a note you already had open: click a row in the queue,
 // click it again, and there are three.
 import { MarkdownView, type App, type Editor, type TFile, type WorkspaceLeaf } from 'obsidian';
-import { headingLineIn, insertHeading, roomUnder, writtenPrompt, writtenUnder } from '../core/stages';
+import { headingLineIn, insertHeading, roomUnder, writtenPrompt, writtenUnder, type Prompt } from '../core/stages';
 import { caughtUp } from './editing';
 
 /** The pane a file is already open in, if any. */
@@ -125,7 +125,7 @@ export async function openAtHeading(
 	file: TFile,
 	heading: string,
 	precedes: string | null = null,
-	prompt = '',
+	prompt: string | Prompt = '',
 ): Promise<boolean> {
 	await reveal(app, file);
 
@@ -196,7 +196,13 @@ function scrollTo(editor: Editor, line: number): void {
  * makes writing into somebody's note allowable at all: it joins your undo
  * history, so a heading you did not want costs one Ctrl+Z.
  */
-function writeHeading(editor: Editor, lines: readonly string[], heading: string, precedes: string | null, prompt: string): number {
+function writeHeading(
+	editor: Editor,
+	lines: readonly string[],
+	heading: string,
+	precedes: string | null,
+	prompt: string | Prompt,
+): number {
 	const { at, text, cursor } = insertHeading(lines, heading, precedes, prompt);
 
 	editor.replaceRange(text, { line: at, ch: 0 });

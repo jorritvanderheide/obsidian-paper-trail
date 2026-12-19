@@ -5,6 +5,14 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **Prompts can be written as Obsidian comments.** A new setting, **Write
+  prompts as Obsidian comments**, off by default. With **Write prompts into
+  notes** on, the Summary or Assessment prompt then goes under its heading
+  between `%%` marks instead of as an HTML comment. Obsidian shows it while
+  you edit and leaves it out of reading view, and it stays after you've
+  written there. A `%%` comment under the heading counts as the prompt, not
+  as your answer.
+
 - **Stages are headed by small capital labels.** Read, Write summary, Write
   assessment, Deferred and Filed keep their icon and count, with the name in
   small capitals, and the papers under them line up with the name. In the

@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { CachedMetadata } from 'obsidian';
-import { DEFAULT_SETTINGS, SETTINGS_VERSION, firstLoadHeading, headingsOf, loadSettings, promptToWrite, retireStatusTag, workflowOf } from '../src/core/settings';
+import { DEFAULT_SETTINGS, SETTINGS_VERSION, firstLoadHeading, headingsOf, loadSettings, promptFor,
+	promptToWrite, retireStatusTag, workflowOf } from '../src/core/settings';
 
 describe('loadSettings', () => {
 	it('fills in defaults', () => {
@@ -336,6 +337,11 @@ describe('the prompts', () => {
 		expect(loadSettings({}).promptsInNotes).toBe(false);
 		expect(loadSettings({ promptsInNotes: 'yes' }).promptsInNotes).toBe(false);
 		expect(loadSettings({ promptsInNotes: true }).promptsInNotes).toBe(true);
+		// Off is how prompts were written before the setting was there.
+		expect(loadSettings({}).promptsAsComments).toBe(false);
+		expect(loadSettings({ promptsAsComments: 1 }).promptsAsComments).toBe(false);
+		expect(promptFor({ ...DEFAULT_SETTINGS, promptsInNotes: true, promptsAsComments: true }, 'claim')).toEqual({ words: DEFAULT_SETTINGS.claimPrompt, style: 'obsidian' });
+		expect(promptFor(DEFAULT_SETTINGS, 'claim')).toEqual({ words: '', style: 'html' });
 		// Nothing goes into a note unless prompts are written into notes.
 		expect(promptToWrite({ ...DEFAULT_SETTINGS }, 'claim')).toBe('');
 		expect(promptToWrite({ ...DEFAULT_SETTINGS, promptsInNotes: true }, 'assessment')).toBe(DEFAULT_SETTINGS.assessmentPrompt);
