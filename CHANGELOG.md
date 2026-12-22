@@ -3,7 +3,7 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.9.0
 
 - **The queue fits the sidebar.** The stages were given about three papers
   more than the sidebar has room for. That pushed Deferred and Filed under its
