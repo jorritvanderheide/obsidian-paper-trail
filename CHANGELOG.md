@@ -3,6 +3,13 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **A heading keeps its look when you hover over it.** Since 2.9.0, hovering
+  over a stage's heading made its name thinner. A heading that stays at the
+  top of the sidebar also turned see-through while you hovered over it, and
+  the papers scrolling by showed through it. Both are fixed.
+
 ## 2.9.0
 
 - **The queue fits the sidebar.** The stages were given about three papers

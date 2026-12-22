@@ -648,14 +648,26 @@
 	background-color: var(--background-secondary);
 }
 
-.workspace-leaf-content[data-type='paper-trail-queue'] .paper-trail-heading:hover {
+/*
+ * Under the pointer a heading keeps its solid background, and everywhere its
+ * weight, or its name would change width. Obsidian's own hover rule names
+ * more than a pane and a class, so these name the row's classes too, to come
+ * out ahead of it. 2.9.0 named too few: a hovered heading went light, and one
+ * stuck at the top showed the papers passing under it. The name still
+ * brightens, and that is the hover.
+ */
+.workspace-leaf-content[data-type='paper-trail-queue'] .tree-item-self.paper-trail-heading.is-clickable {
 	background-color: var(--background-secondary);
+}
+
+.paper-trail .tree-item-self.nav-folder-title.paper-trail-heading.is-clickable {
+	font-weight: var(--font-semibold);
 }
 
 /* Dragged into the main area, the queue is on that area's colour, and so are
    its headings. */
 .workspace-split.mod-root .workspace-leaf-content[data-type='paper-trail-queue'] .paper-trail-heading,
-.workspace-split.mod-root .workspace-leaf-content[data-type='paper-trail-queue'] .paper-trail-heading:hover {
+.workspace-split.mod-root .workspace-leaf-content[data-type='paper-trail-queue'] .tree-item-self.paper-trail-heading.is-clickable {
 	background-color: var(--background-primary);
 }
 
