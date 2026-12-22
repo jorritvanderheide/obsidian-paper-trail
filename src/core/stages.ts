@@ -153,6 +153,23 @@ export function startsShut(task: Task, rows: ReadonlyMap<Task, readonly Row[]>):
 }
 
 /**
+ * The stage the pane shows alone, at its full height, or null for all of them.
+ *
+ * The one you asked for, by the line that stands in for the papers a stage
+ * has no room for, while it has papers. Finishing its last one gives the pane
+ * back to every stage: one empty stage with a way back would be a dead end,
+ * and the same stage filling up next week would open on a view you left.
+ *
+ * Not while the search is open either, typed in or not. A search is for one
+ * paper wherever it is, and narrowing it to the stage you happened to be in
+ * is a search that fails without saying so.
+ */
+export function stageAlone(asked: Task | null, searching: boolean, rows: ReadonlyMap<Task, readonly Row[]>): Task | null {
+	if (asked === null || searching) return null;
+	return (rows.get(asked) ?? []).length > 0 ? asked : null;
+}
+
+/**
  * Everything one task is: the section it heads in the queue, and the work it
  * is asking for.
  *

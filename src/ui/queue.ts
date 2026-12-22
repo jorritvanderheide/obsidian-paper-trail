@@ -22,6 +22,7 @@ import {
 	rowTitle,
 	canPrioritise,
 	asideOf,
+	stageAlone,
 	startsShut,
 	type NoteState,
 	RESTING,
@@ -90,6 +91,12 @@ export function renderQueue(root: HTMLElement, context: Context, only?: ShownCho
 	const typing = box?.contains(root.doc.activeElement) ?? false;
 	box?.detach();
 
+	// So does how far a stage with the pane to itself was scrolled. Ticking off
+	// a paper halfway down thirty redraws the pane, and a list that jumped back
+	// to its top each time could only be worked from the top.
+	const scrolled = root.querySelector<HTMLElement>('.paper-trail-stages')?.scrollTop ?? 0;
+	const was = root.dataset.alone;
+
 	root.empty();
 	root.addClass('paper-trail');
 	// The day this was drawn, because a deferral comes back on a date and nothing
@@ -112,11 +119,17 @@ export function renderQueue(root: HTMLElement, context: Context, only?: ShownCho
 	const visible = visibleStages(all, workflowOf(context.settings));
 	const empty = [...all.values()].every((list) => list.length === 0);
 
+	// The pane only, which has a height to give one stage. Settled here on
+	// every draw, so a stage that emptied or a search that opened has already
+	// given the pane back by the time anything is drawn.
+	if (sidebar) alone = stageAlone(alone, query !== null, all);
+	const lone = sidebar ? alone : null;
+
 	// The pane only. A block is a view of the queue on a note of your own, and a
 	// row of controls at the top of somebody's writing is the plugin making
 	// itself at home: the pane is where it lives, and the palette has Next in it
 	// for anywhere else. The list still acts, because the rows still do.
-	if (sidebar) toolbar(root, context, all, buckets, visible, searching, box, typing);
+	if (sidebar) toolbar(root, context, all, buckets, visible, searching || lone !== null, box, typing);
 	if (sidebar && shown !== null) shownLine(root, context, shown);
 
 	// The tree inside the scroller, rather than the scroller itself, and it is
@@ -165,16 +178,18 @@ export function renderQueue(root: HTMLElement, context: Context, only?: ShownCho
 
 	const open: { task: Task; rows: Row[]; children: HTMLElement; groups: SourceGroup[] | null }[] = [];
 	for (const definition of visible) {
+		if (lone !== null && definition.task !== lone) continue;
 		const rows = buckets.get(definition.task) ?? [];
-		const children = section(tree, context, definition, rows, all, searching);
+		const children = section(tree, context, definition, rows, all, searching, lone !== null);
 		const groups = definition.task === 'triage' ? bySource(rows, source) : null;
 		if (children) open.push({ task: definition.task, rows, children, groups });
 	}
 
 	// Drawn before the rows are counted, and it has to be: their headers are two
 	// of the rows the list has to share, so measuring without them would promise
-	// room the record is standing in.
-	const pinned = sidebar ? foot(tree, context, waiting, done, searching) : 0;
+	// room the record is standing in. Not under a stage that has the pane to
+	// itself, which is what the whole height means.
+	const pinned = sidebar && lone === null ? foot(tree, context, waiting, done, searching) : 0;
 
 	// Now that every header is in place and no row is, what is left of the
 	// container is exactly what the rows have to share. The record's own rows
@@ -191,12 +206,21 @@ export function renderQueue(root: HTMLElement, context: Context, only?: ShownCho
 		// An opened section ignores the budget. You asked to see all of them, and
 		// the container scrolls; overruling that to keep the pane tidy would be
 		// answering a question nobody asked. So does a search, for the same
-		// reason: a match behind "and 3 more" is a search that failed.
-		const shown =
-			searching || expanded.has(entry.task) ? entry.rows.length : (shares[index] ?? DEFAULT_ROWS);
-		if (entry.groups) groupRows(entry.children, context, entry.groups, budget === null ? null : shown, searching);
+		// reason: a match behind "3 more" is a search that failed.
+		//
+		// Opened means two things. In the pane it is the stage that has the pane
+		// to itself; in a block, which has no height to give, it is a stage whose
+		// papers were all asked for in place.
+		const whole = searching || (sidebar ? lone === entry.task : expanded.has(entry.task));
+		const shown = whole ? entry.rows.length : (shares[index] ?? DEFAULT_ROWS);
+		if (entry.groups) groupRows(entry.children, context, entry.groups, budget === null ? null : shown, searching, whole);
 		else sectionRows(entry.children, context, entry.task, entry.rows, shown);
 	});
+
+	// The same stage as the last draw is still where you were in it. Going in
+	// or coming back starts at the top.
+	root.dataset.alone = lone ?? '';
+	if (lone !== null && was === lone) files.scrollTop = scrolled;
 
 	highlight(root, context.app);
 }
@@ -216,7 +240,8 @@ function toolbar(
 	all: Map<Task, Row[]>,
 	buckets: Map<Task, Row[]>,
 	visible: TaskDefinition[],
-	searching: boolean,
+	/** Whether the sections are drawn without a fold, so there is nothing to fold or open. */
+	fixed: boolean,
 	box: HTMLElement | null,
 	typing: boolean,
 ): void {
@@ -273,9 +298,10 @@ function toolbar(
 	// this is a convenience rather than a necessity, but it is the affordance
 	// every other tree in the app has, and its absence is what you notice.
 	//
-	// Not during a search, which opens every section that has a match.
+	// Not during a search, which opens every section that has a match, or
+	// around a stage that has the pane to itself, which doesn't fold.
 	const foldable = visible.filter(({ task }) => (buckets.get(task) ?? []).length > 0);
-	if (foldable.length > 0 && !searching) {
+	if (foldable.length > 0 && !fixed) {
 		const anyOpen = foldable.some(({ task }) => !isFolded(task, all));
 		iconButton(
 			buttons,
@@ -564,6 +590,25 @@ const collapsed = new Set<Task>();
 const opened = new Set<Task>();
 
 /**
+ * The stage the pane shows alone, at its full height, or null for all of
+ * them. `stageAlone` says when it still stands.
+ *
+ * The pane's answer to a stage with more papers than it has room for, where a
+ * block's is `expanded`. Opening them in place made the pane one long list
+ * with no way back but folding, and pushed the other stages out of sight.
+ * Session-scoped like the folds, and cleared with them when the pane opens.
+ */
+let alone: Task | null = null;
+
+/** Give the pane back to every stage, and the keyboard to the heading it left. */
+function showAll(pane: HTMLElement, context: Context): void {
+	const left = alone;
+	alone = null;
+	renderQueue(pane, context);
+	if (left !== null) pane.querySelector<HTMLElement>(`[data-task='${left}'] > .paper-trail-heading`)?.focus();
+}
+
+/**
  * Whether a stage is folded now: by you, or by starting that way.
  *
  * How a stage starts is settled the first time the queue has papers to show,
@@ -733,6 +778,12 @@ interface Folder {
 	open: boolean;
 	/** How it folds, or nothing to draw it open with no fold at all, which is what a search does. */
 	toggle?: () => void;
+	/**
+	 * The way back from a section that has the pane to itself. Its header is
+	 * what you click, as with a fold, but it never folds and says so by having
+	 * no arrow after its name.
+	 */
+	back?: () => void;
 	/** What a right-click on its header offers, if anything. */
 	menu?: (event: MouseEvent, header: HTMLElement) => void;
 	/**
@@ -752,12 +803,13 @@ interface Folder {
  * Hands back the element to draw rows into, or null when there are none to
  * draw: a section that is empty, or one that is shut.
  */
-function folder(root: HTMLElement, { label, icon, hint, count, open, toggle, menu, heading }: Folder): HTMLElement | null {
+function folder(root: HTMLElement, { label, icon, hint, count, open, toggle, back, menu, heading }: Folder): HTMLElement | null {
 	// An empty section cannot be folded: there is nothing behind the chevron,
 	// and offering one would be a control that does nothing.
 	const empty = count === 0;
-	const fixed = empty || toggle === undefined;
-	const shut = !fixed && !open;
+	const click = back ?? toggle;
+	const fixed = empty || click === undefined;
+	const shut = !fixed && !back && !open;
 
 	// A section is a folder and its papers are the files in it, which is what
 	// the nav classes mean. The count goes in the flair slot, where the file
@@ -766,7 +818,7 @@ function folder(root: HTMLElement, { label, icon, hint, count, open, toggle, men
 		cls: `tree-item nav-folder${shut ? ' is-collapsed' : ''}${empty ? ' paper-trail-stage-empty' : ''}`,
 	});
 	const header = el.createDiv({
-		cls: `tree-item-self nav-folder-title${fixed ? '' : ' is-clickable mod-collapsible'}${heading ? ' paper-trail-heading' : ''}`,
+		cls: `tree-item-self nav-folder-title${fixed ? '' : ' is-clickable'}${fixed || back ? '' : ' mod-collapsible'}${heading ? ' paper-trail-heading' : ''}`,
 		attr: fixed ? { 'aria-label': hint } : { 'aria-label': hint, tabindex: '0' },
 	});
 
@@ -780,16 +832,16 @@ function folder(root: HTMLElement, { label, icon, hint, count, open, toggle, men
 	if (menu) header.addEventListener('contextmenu', (event) => menu(event, header));
 
 	if (empty) return null;
-	if (toggle === undefined) return el.createDiv({ cls: 'tree-item-children nav-folder-children' });
+	if (click === undefined) return el.createDiv({ cls: 'tree-item-children nav-folder-children' });
 
 	// The count stays visible while folded, which is the point of folding one:
 	// a section you are not working today should say how much it is holding
 	// without spending the rows to do it.
-	header.addEventListener('click', toggle);
+	header.addEventListener('click', click);
 	header.addEventListener('keydown', (event) => {
 		if (event.key !== 'Enter' && event.key !== ' ') return;
 		event.preventDefault();
-		toggle();
+		click();
 	});
 
 	// Obsidian styles `is-collapsed` but does not hide anything with it: the
@@ -814,22 +866,39 @@ function section(
 	rows: Row[],
 	all: ReadonlyMap<Task, readonly Row[]>,
 	searching: boolean,
+	lone: boolean,
 ): HTMLElement | null {
-	return folder(root, {
-		heading: true,
-		label,
-		icon: stageIcon,
-		hint,
-		count: rows.length,
-		open: !isFolded(task, all),
-		// A search that finds a paper and leaves it behind a fold has not found it.
-		toggle: searching
-			? undefined
-			: () => {
-					refold(task, all);
-					renderQueue(paneOf(root), context);
-				},
-	});
+	// With the pane to itself, the stage's own mark gives its place to the way
+	// back: there is no other stage to tell it from, and the arrow sits where
+	// the eye already goes to see which stage this is.
+	const children = lone
+		? folder(root, {
+				heading: true,
+				label,
+				icon: 'arrow-left',
+				hint: 'Back to all stages',
+				count: rows.length,
+				open: true,
+				back: () => showAll(paneOf(root), context),
+			})
+		: folder(root, {
+				heading: true,
+				label,
+				icon: stageIcon,
+				hint,
+				count: rows.length,
+				open: !isFolded(task, all),
+				// A search that finds a paper and leaves it behind a fold has not found it.
+				toggle: searching
+					? undefined
+					: () => {
+							refold(task, all);
+							renderQueue(paneOf(root), context);
+						},
+			});
+	// Which stage this is, for whoever has to find its heading again.
+	if (root.lastElementChild instanceof HTMLElement) root.lastElementChild.dataset.task = task;
+	return children;
 }
 
 
@@ -863,10 +932,16 @@ function sizes(groups: SourceGroup[], sources: Source[], searching: boolean): Gr
  * rows `fitGroups` gives each. An opened section shows every row, as it does
  * without groups.
  */
-function groupRows(children: HTMLElement, context: Context, groups: SourceGroup[], shown: number | null, searching: boolean): void {
+function groupRows(
+	children: HTMLElement,
+	context: Context,
+	groups: SourceGroup[],
+	shown: number | null,
+	searching: boolean,
+	all: boolean,
+): void {
 	const sources = context.settings.sources;
 	const libraries = libraryChoices();
-	const all = searching || expanded.has('triage');
 	const shares = all ? groups.map((group) => group.rows.length) : fitGroups(sizes(groups, sources, searching), shown);
 
 	for (const [n, group] of groups.entries()) {
@@ -1025,16 +1100,23 @@ function sectionRows(
 	// opens, for the paper that is outside what fits and reachable otherwise
 	// only by whatever `next` happens to offer.
 	//
-	// It never says "and 1 more". This line is a row's height, so hiding one
+	// It never says "1 more". This line is a row's height, so hiding one
 	// paper behind it costs exactly what showing the paper would and tells you
 	// less; `fit` counts that cost, so the last row is always given away.
+	//
+	// In the pane it gives the stage the whole height, and its heading the way
+	// back. A block has no height to give, so there the rest opens in place.
 	if (rows.length > shown) {
 		treeRow(
 			children,
-			`and ${rows.length - shown} more`,
+			`${rows.length - shown} more`,
 			() => {
-				expanded.add(stage);
-				renderQueue(paneOf(children), context);
+				const pane = paneOf(children);
+				if (inSidebar(pane)) alone = stage;
+				else expanded.add(stage);
+				renderQueue(pane, context);
+				// The keyboard goes to the way back, so Enter or Escape returns.
+				if (alone === stage) pane.querySelector<HTMLElement>('.paper-trail-heading')?.focus();
 			},
 			undefined,
 			[],
@@ -1322,7 +1404,15 @@ export class QueueView extends ItemView {
 		openWaiting = false;
 		openDecided = false;
 		query = null;
+		alone = null;
 		renderQueue(this.contentEl, this.context);
+
+		// Escape is the other way back from a stage that has the pane to itself.
+		this.registerDomEvent(this.contentEl, 'keydown', (event) => {
+			if (event.key !== 'Escape' || event.defaultPrevented || alone === null) return;
+			event.preventDefault();
+			showAll(this.contentEl, this.context);
+		});
 
 		// Draw first from what is already known, then ask Zotero, which redraws if
 		// the answer changed anything. Triage comes entirely from Zotero, so

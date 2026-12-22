@@ -20,7 +20,7 @@ export const DEFAULT_ROWS = 3;
  * That line is the whole reason this counts rather than sums. It is a row's
  * height, so a section hiding one paper takes exactly as much room as a section
  * hiding none and showing it, while telling you less. Counting its cost is what
- * makes "and 1 more" impossible to produce: giving that row away is free, so
+ * makes "1 more" impossible to produce: giving that row away is free, so
  * the loop below always gives it.
  */
 function cost(shown: number, count: number): number {
@@ -45,7 +45,7 @@ export function fit(counts: readonly number[], budget: number | null): number[] 
 	// hides takes a row like any other. A section holding one more than the cap
 	// spends four lines to show three papers, where four lines would show four.
 	// Nothing about that depends on having measured a pane, and leaving it out
-	// of this branch is what left the block still saying "and 1 more".
+	// of this branch is what left the block still saying "1 more".
 	if (budget === null) return counts.map((count) => (count <= DEFAULT_ROWS + 1 ? count : DEFAULT_ROWS));
 
 	const shown = counts.map(() => 0);
@@ -67,7 +67,7 @@ export function fit(counts: readonly number[], budget: number | null): number[] 
 			// exactly the same space and says more. Comparing only against the
 			// budget missed that whenever the budget was already overspent, which
 			// is how a pane too short for its own headers still managed to
-			// produce "and 1 more".
+			// produce "1 more".
 			if (after <= budget || after <= before) gave = true;
 			else shown[i]!--;
 		}
@@ -92,8 +92,8 @@ export function groupedLines(groups: readonly Group[]): number {
  * `fit`, after a line for each group's header. A shut group shows none.
  *
  * Split between the open groups the way `fit` splits the pane between
- * sections, each with its own "and N more". A section cut short was given a
- * line for its own "and N more" on top of its share, which a grouped section
+ * sections, each with its own "N more". A section cut short was given a
+ * line for its own "N more" on top of its share, which a grouped section
  * doesn't draw, so that line goes to the groups. A null share is a queue with
  * nothing to measure, where each group gets the fixed cap a section gets.
  */

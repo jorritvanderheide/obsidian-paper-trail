@@ -23,6 +23,7 @@ import {
 	rowsByStage,
 	canPrioritise,
 	asideOf,
+	stageAlone,
 	startsShut,
 	rowTask,
 	rowTitle,
@@ -700,6 +701,30 @@ describe('a pending paper, from a source that triages and one that does not', ()
 		const note = { kind: 'note' as const, note: paper({ state: { reading: 'queued', progress: null } }) };
 		expect(rowTask(note, wf(true))).toBe('reading');
 		expect(rowTask(note, wf(false))).toBe('reading');
+	});
+});
+
+describe('stageAlone', () => {
+	const rows = (counts: Partial<Record<string, number>>) =>
+		new Map(STAGES.map(({ task }) => [task, Array.from({ length: counts[task] ?? 0 }, () => pendingRow())]));
+
+	it('is no stage until one is asked for', () => {
+		expect(stageAlone(null, false, rows({ reading: 9 }))).toBeNull();
+	});
+
+	it('is the stage asked for, while it has papers', () => {
+		expect(stageAlone('reading', false, rows({ reading: 9, claim: 2 }))).toBe('reading');
+	});
+
+	// The last paper of the stage was just finished: an empty pane with a way
+	// back would be a dead end.
+	it('goes back to every stage when the one asked for empties', () => {
+		expect(stageAlone('reading', false, rows({ claim: 2 }))).toBeNull();
+	});
+
+	// A search is for one paper, wherever it is.
+	it('goes back to every stage while the search is open', () => {
+		expect(stageAlone('reading', true, rows({ reading: 9 }))).toBeNull();
 	});
 });
 

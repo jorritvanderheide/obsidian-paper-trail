@@ -5,6 +5,14 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **A long stage opens on its own.** In the sidebar, a stage with more papers
+  than there's room for ends in a row such as "12 more". Clicking it now gives
+  that stage the whole sidebar, where it used to add its papers to one long
+  list. The heading gets an arrow pointing back, and clicking it or pressing
+  Escape returns you to all stages. Opening the search does the same, because
+  it searches every stage. The row used to read "and 12 more". In a
+  `paper-trail` block it still shows the rest of the papers where they are.
+
 - **Prompts can be written as Obsidian comments.** A new setting, **Write
   prompts as Obsidian comments**, off by default. With **Write prompts into
   notes** on, the Summary or Assessment prompt then goes under its heading

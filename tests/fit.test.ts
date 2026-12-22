@@ -60,7 +60,7 @@ describe('fit, within a budget', () => {
 });
 
 /**
- * The line reading "and 1 more" is a row's height, so it costs exactly what
+ * The line reading "1 more" is a row's height, so it costs exactly what
  * showing the paper would and tells you less. `fit` counts that cost, which is
  * what makes the line impossible to produce rather than merely discouraged.
  */
@@ -115,8 +115,8 @@ describe('fitGroups', () => {
 
 	it('shares what is left after the headers, with no row left empty', () => {
 		// Seven lines given, out of 2 + 4 + 20 wanted, so the section was cut
-		// short and its own "and N more" line came with the share. Two headers
-		// leave six lines: two rows and an "and N more" for each group, shared
+		// short and its own "N more" line came with the share. Two headers
+		// leave six lines: two rows and an "N more" for each group, shared
 		// fairly as `fit` shares the pane.
 		const groups = [{ count: 4, open: true }, { count: 20, open: true }];
 		const shown = fitGroups(groups, 7);
