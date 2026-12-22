@@ -3,7 +3,7 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.9.1
 
 - **A heading keeps its look when you hover over it.** Since 2.9.0, hovering
   over a stage's heading made its name thinner. A heading that stays at the
