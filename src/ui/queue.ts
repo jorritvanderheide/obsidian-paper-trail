@@ -38,7 +38,7 @@ import {
 	type TaskDefinition,
 	type TrailStep,
 } from '../core/stages';
-import { DEFAULT_ROWS, fit, fitGroups, groupedLines, type Group } from '../core/fit';
+import { DEFAULT_ROWS, fit, fitGroups, groupedLines, rowsLeft, type Group } from '../core/fit';
 import { act, finish, next, openInZotero, openNote } from '../commands/workflow';
 import { makeNote, setPriority } from '../commands/papers';
 import { iconOf } from '../core/triage';
@@ -96,6 +96,10 @@ export function renderQueue(root: HTMLElement, context: Context, only?: ShownCho
 	// to its top each time could only be worked from the top.
 	const scrolled = root.querySelector<HTMLElement>('.paper-trail-stages')?.scrollTop ?? 0;
 	const was = root.dataset.alone;
+	// And whether the keyboard was in the pane, on the row or the button about
+	// to be thrown away. Escape is one of the two ways back, and it only
+	// reaches a pane that still has something focused in it.
+	const held = sidebar && !typing && root.contains(root.doc.activeElement);
 
 	root.empty();
 	root.addClass('paper-trail');
@@ -221,6 +225,9 @@ export function renderQueue(root: HTMLElement, context: Context, only?: ShownCho
 	// or coming back starts at the top.
 	root.dataset.alone = lone ?? '';
 	if (lone !== null && was === lone) files.scrollTop = scrolled;
+	// The keyboard goes to the way back, without scrolling to it: the heading
+	// is already in view, stuck to the top.
+	if (lone !== null && held) root.querySelector<HTMLElement>('.paper-trail-heading')?.focus({ preventScroll: true });
 
 	highlight(root, context.app);
 }
@@ -490,13 +497,9 @@ function clearance(root: HTMLElement, files: HTMLElement): number {
  * been laid out yet reports nothing, which is the first draw when the pane is
  * opening; the redraw a moment later measures properly.
  *
- * Everything is measured, and all of it comes off the height before a row is
- * counted: the list's own padding, the room kept for the status bar, and every
- * heading that is drawn with the gaps around it, folded and empty ones too.
- * This used to count headings instead, as rows and only the open ones, and
- * took a row for its height without the margin under it. Each was a few
- * pixels, and together they promised three rows the pane did not have, which
- * pushed the record under its edge.
+ * Everything is measured here and counted in `rowsLeft`: the list's own
+ * padding, the room kept for the status bar, and every heading that is drawn
+ * with the gaps around it, folded and empty ones too.
  *
  * A row's height comes from a heading rather than a constant. They are the
  * same `tree-item-self` markup, and styles.css gives a heading a row's line
@@ -509,20 +512,19 @@ function capacity(root: HTMLElement, files: HTMLElement): number | null {
 	const px = (value: string): number => Number.parseFloat(value) || 0;
 	const headings = Array.from(files.querySelectorAll<HTMLElement>('.paper-trail-heading'));
 	const first = headings[0];
-	if (!first || files.clientHeight <= 0) return null;
+	if (!first) return null;
 
 	const row = first.offsetHeight + px(getComputedStyle(first).marginBottom);
-	if (row <= 0) return null;
 
-	const taken = headings.reduce((sum, el) => {
+	const taken = headings.map((el) => {
 		const style = getComputedStyle(el);
-		return sum + el.offsetHeight + px(style.marginTop) + px(style.marginBottom);
-	}, 0);
+		return el.offsetHeight + px(style.marginTop) + px(style.marginBottom);
+	});
 	const list = getComputedStyle(files);
 	const tree = files.querySelector<HTMLElement>('.paper-trail-tree');
 	const padding = px(list.paddingTop) + px(list.paddingBottom) + (tree ? px(getComputedStyle(tree).paddingBottom) : 0);
 
-	return Math.max(0, Math.floor((files.clientHeight - padding - taken) / row));
+	return rowsLeft(files.clientHeight, padding, taken, row);
 }
 
 /**
@@ -912,7 +914,7 @@ function section(
 						},
 			});
 	// Which stage this is, for whoever has to find its heading again.
-	if (root.lastElementChild instanceof HTMLElement) root.lastElementChild.dataset.task = task;
+	root.lastElementChild?.setAttribute('data-task', task);
 	return children;
 }
 
@@ -1130,8 +1132,6 @@ function sectionRows(
 				if (inSidebar(pane)) alone = stage;
 				else expanded.add(stage);
 				renderQueue(pane, context);
-				// The keyboard goes to the way back, so Enter or Escape returns.
-				if (alone === stage) pane.querySelector<HTMLElement>('.paper-trail-heading')?.focus();
 			},
 			undefined,
 			[],

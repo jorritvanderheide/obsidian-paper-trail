@@ -14,6 +14,26 @@
 export const DEFAULT_ROWS = 3;
 
 /**
+ * How many rows the pane has left for papers, or null when it has not been
+ * laid out yet and there is nothing to divide.
+ *
+ * Everything that isn't a paper comes off the height first: the list's
+ * padding, and every heading that is drawn, each with the gaps around it and
+ * whether or not it is open. What is left is divided by a row with the margin
+ * under it. This used to count headings as rows, and only the open ones, and
+ * a row without its margin. Each was a few pixels, and together they promised
+ * three rows a pane of average height did not have.
+ *
+ * A pane too short for its own headings has no rows, which is not the same as
+ * a pane that could not be measured.
+ */
+export function rowsLeft(height: number, padding: number, headings: readonly number[], row: number): number | null {
+	if (height <= 0 || row <= 0) return null;
+	const taken = headings.reduce((sum, heading) => sum + heading, 0);
+	return Math.max(0, Math.floor((height - padding - taken) / row));
+}
+
+/**
  * What one section occupies: its rows, plus the line saying what it is holding
  * back.
  *

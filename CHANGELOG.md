@@ -13,10 +13,11 @@ breaking is in [Compatibility](docs/compatibility.md).
 - **A long stage opens on its own.** In the sidebar, a stage with more papers
   than there's room for ends in a row such as "12 more". Clicking it now gives
   that stage the whole sidebar, where it used to add its papers to one long
-  list. The heading gets an arrow pointing back, and clicking it or pressing
-  Escape returns you to all stages. Opening the search does the same, because
-  it searches every stage. The row used to read "and 12 more". In a
-  `paper-trail` block it still shows the rest of the papers where they are.
+  list. The heading gets an arrow pointing back, and clicking it returns you
+  to all stages. Escape does too, until you click outside the sidebar. Opening
+  the search also returns you, because it searches every stage. The row used
+  to read "and 12 more". In a `paper-trail` block it still shows the rest of
+  the papers where they are.
 
 - **Prompts can be written as Obsidian comments.** A new setting, **Write
   prompts as Obsidian comments**, off by default. With **Write prompts into
@@ -26,14 +27,12 @@ breaking is in [Compatibility](docs/compatibility.md).
   written there. A `%%` comment under the heading counts as the prompt, not
   as your answer.
 
-- **Stages are headed by small capital labels.** Read, Write summary, Write
-  assessment, Deferred and Filed keep their icon and count, with the name in
-  small capitals, and the papers under them line up with the name. In the
-  sidebar a heading stays at the top while its papers scroll by. A small
-  arrow after the name shows a section folds: it points right while the
-  section is folded, and points down when you hover over an open one. Tag
-  Along heads its top-level folders the same way, so the two look like one
-  set.
+- **Stages are headed by small capital labels.** Triage, Read, Write summary,
+  Write assessment, Deferred and Filed keep their icon and count, with the
+  name in small capitals, and the papers under them line up with the name. In
+  the sidebar a heading stays at the top while its papers scroll by. A small
+  arrow after the name shows that a section folds. It points right while the
+  section is folded, and points down when you hover over an open one.
 
 ## 2.8.0
 

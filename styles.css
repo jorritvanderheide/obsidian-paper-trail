@@ -652,6 +652,13 @@
 	background-color: var(--background-secondary);
 }
 
+/* Dragged into the main area, the queue is on that area's colour, and so are
+   its headings. */
+.workspace-split.mod-root .workspace-leaf-content[data-type='paper-trail-queue'] .paper-trail-heading,
+.workspace-split.mod-root .workspace-leaf-content[data-type='paper-trail-queue'] .paper-trail-heading:hover {
+	background-color: var(--background-primary);
+}
+
 .workspace-leaf-content[data-type='paper-trail-queue'] .paper-trail-tree > .nav-folder:first-child > .paper-trail-heading {
 	margin-top: var(--size-4-1);
 }

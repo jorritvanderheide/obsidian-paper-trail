@@ -335,9 +335,9 @@ heading.
 
 A stage with more papers than the sidebar has room for ends in a row such as
 "12 more". Click it, and that stage gets the whole sidebar to itself. Its
-heading then shows an arrow pointing back, and clicking the heading or pressing
-Escape brings you back to all stages. In a `paper-trail` block the same row
-shows the rest of the papers where they are.
+heading then shows an arrow pointing back, and clicking the heading brings you
+back to all stages. Escape does too, until you click outside the sidebar. In a
+`paper-trail` block the same row shows the rest of the papers where they are.
 
 The short trail before each title shows where the paper is: one bar per pass,
 filled when it's done, outlined where the paper is now, and dim for what's

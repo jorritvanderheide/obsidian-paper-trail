@@ -1,5 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_ROWS, fit, fitGroups, groupedLines } from '../src/core/fit';
+import { DEFAULT_ROWS, fit, fitGroups, groupedLines, rowsLeft } from '../src/core/fit';
+
+describe('rowsLeft', () => {
+	// The pane this was fixed on: 712 pixels with 24 of padding, a first heading
+	// of 25 with 4 above and 2 under it, five more with 12 above, and rows of 25
+	// with 2 under them. Counting headings as rows of 25 gave it 20.
+	const headings = [31, 39, 39, 39, 39, 39];
+
+	it('takes the padding and every heading off before it counts rows', () => {
+		expect(rowsLeft(712, 24, headings, 27)).toBe(17);
+	});
+
+	it('never promises more than fits', () => {
+		// 226 of headings and 24 of padding are there whatever the height.
+		for (let height = 250; height < 1500; height += 7) {
+			const rows = rowsLeft(height, 24, headings, 27) ?? 0;
+			expect(rows * 27 + 226 + 24).toBeLessThanOrEqual(height);
+		}
+	});
+
+	// Too short for its headings is a pane with no rows, and the sections show
+	// only what they hold back. Not the fixed cap, which is for no pane at all.
+	it('is no rows, not no answer, in a pane too short for its headings', () => {
+		expect(rowsLeft(200, 24, headings, 27)).toBe(0);
+	});
+
+	it('is no answer for a pane that has not been laid out', () => {
+		expect(rowsLeft(0, 24, headings, 27)).toBeNull();
+		expect(rowsLeft(712, 24, headings, 0)).toBeNull();
+	});
+});
 
 /** What a section actually occupies: its rows, plus the line hiding the rest. */
 const used = (shown: number[], counts: number[]) =>
