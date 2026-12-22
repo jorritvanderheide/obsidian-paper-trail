@@ -340,6 +340,7 @@ describe('the prompts', () => {
 		// Off is how prompts were written before the setting was there.
 		expect(loadSettings({}).promptsAsComments).toBe(false);
 		expect(loadSettings({ promptsAsComments: 1 }).promptsAsComments).toBe(false);
+		expect(loadSettings({ promptsAsComments: true }).promptsAsComments).toBe(true);
 		expect(promptFor({ ...DEFAULT_SETTINGS, promptsInNotes: true, promptsAsComments: true }, 'claim')).toEqual({ words: DEFAULT_SETTINGS.claimPrompt, style: 'obsidian' });
 		expect(promptFor(DEFAULT_SETTINGS, 'claim')).toEqual({ words: '', style: 'html' });
 		// Nothing goes into a note unless prompts are written into notes.

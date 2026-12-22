@@ -655,16 +655,6 @@ export interface Insertion {
 }
 
 /**
- * The heading, and the blank lines that make it somewhere to write.
- *
- * A paper is made with neither heading in it. In the template, they would put
- * two empty sections in every note ever created, including every paper dropped
- * on its abstract: an outline of work that is never going to happen.
- *
- * So the heading arrives when the paper comes to owe it, and a paper you drop
- * stays three lines long.
- */
-/**
  * A prompt to write under a heading: its words, and the kind of comment they
  * go in. A plain string is an HTML comment, as prompts were before Obsidian
  * comments were an option.
@@ -679,15 +669,28 @@ export interface Prompt {
  * for a prompt with no words. One line, as the question is drawn, so the
  * cursor counted below it lands below it; a prompt typed over several lines in
  * the settings would otherwise put the cursor inside the comment. What would
- * end the comment early (`-->`, or `%%`) is broken up.
+ * end the comment early (`-->`, or `%%`) is broken up. Every `%` with
+ * another after it gets a space, so three in a row leave no pair either: a
+ * pair left standing would end the comment and open one that runs to the end
+ * of the note.
  */
 function promptComment(prompt: string | Prompt): string {
 	const { words: raw, style } = typeof prompt === 'string' ? { words: prompt, style: 'html' as const } : prompt;
 	const words = raw.replace(/\s+/g, ' ').trim();
 	if (words === '') return '';
-	return style === 'obsidian' ? `%% ${words.replace(/%%/g, '% %')} %%\n\n` : `<!-- ${words.replace(/-->/g, '-- >')} -->\n\n`;
+	return style === 'obsidian' ? `%% ${words.replace(/%(?=%)/g, '% ')} %%\n\n` : `<!-- ${words.replace(/-->/g, '-- >')} -->\n\n`;
 }
 
+/**
+ * The heading, and the blank lines that make it somewhere to write.
+ *
+ * A paper is made with neither heading in it. In the template, they would put
+ * two empty sections in every note ever created, including every paper dropped
+ * on its abstract: an outline of work that is never going to happen.
+ *
+ * So the heading arrives when the paper comes to owe it, and a paper you drop
+ * stays three lines long.
+ */
 export function insertHeading(
 	lines: readonly string[],
 	heading: string,

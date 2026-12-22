@@ -1767,6 +1767,16 @@ describe('prompts as Obsidian comments', () => {
 		expect(insertHeading([], 'Claim', null, { words: 'A %% B', style: 'obsidian' }).text).toContain('%% A % % B %%');
 	});
 
+	// Breaking up pairs alone left one standing in three: `5%%%` became
+	// `5% %%`, which ended the comment and opened one to the end of the note.
+	it('leaves no %% standing in a longer run of them', () => {
+		for (const words of ['Is 5%%% ok', 'A %%%% B', '%%%', 'ends in %']) {
+			const line = insertHeading([], 'Claim', null, { words, style: 'obsidian' }).text.split('\n').find((l) => l.startsWith('%%')) ?? '';
+			expect(line.startsWith('%% ') && line.endsWith(' %%')).toBe(true);
+			expect(line.slice(2, -2)).not.toContain('%%');
+		}
+	});
+
 	it('still writes an HTML comment for a plain string', () => {
 		expect(insertHeading([], 'Claim', null, 'Why?').text).toContain('<!-- Why? -->');
 	});
