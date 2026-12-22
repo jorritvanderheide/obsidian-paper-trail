@@ -185,11 +185,11 @@ export function renderQueue(root: HTMLElement, context: Context, only?: ShownCho
 		if (children) open.push({ task: definition.task, rows, children, groups });
 	}
 
-	// Drawn before the rows are counted, and it has to be: their headers are two
-	// of the rows the list has to share, so measuring without them would promise
+	// Drawn before the rows are counted, and it has to be: their headings take
+	// height the list has to share, so measuring without them would promise
 	// room the record is standing in. Not under a stage that has the pane to
 	// itself, which is what the whole height means.
-	const pinned = sidebar && lone === null ? foot(tree, context, waiting, done, searching) : 0;
+	if (sidebar && lone === null) foot(tree, context, waiting, done, searching);
 
 	// Now that every header is in place and no row is, what is left of the
 	// container is exactly what the rows have to share. The record's own rows
@@ -200,7 +200,7 @@ export function renderQueue(root: HTMLElement, context: Context, only?: ShownCho
 	// Grouped Triage asks for a line per group as well, and only for the rows of
 	// the groups that are open.
 	const wanted = open.map((entry) => (entry.groups ? groupedLines(sizes(entry.groups, context.settings.sources, searching)) : entry.rows.length));
-	const budget = capacity(root, files, open.length + pinned);
+	const budget = capacity(root, files);
 	const shares = fit(wanted, budget);
 	open.forEach((entry, index) => {
 		// An opened section ignores the budget. You asked to see all of them, and
@@ -490,24 +490,39 @@ function clearance(root: HTMLElement, files: HTMLElement): number {
  * been laid out yet reports nothing, which is the first draw when the pane is
  * opening; the redraw a moment later measures properly.
  *
- * The row height comes from a section header rather than a constant. They are
- * the same `tree-item-self` markup, and styles.css gives a heading a row's
- * line height, so a theme that gives rows more air gives it to both, and
- * nothing here has to know what a row is worth. The gaps above the headings
- * are no row's, so they come off the height first.
+ * Everything is measured, and all of it comes off the height before a row is
+ * counted: the list's own padding, the room kept for the status bar, and every
+ * heading that is drawn with the gaps around it, folded and empty ones too.
+ * This used to count headings instead, as rows and only the open ones, and
+ * took a row for its height without the margin under it. Each was a few
+ * pixels, and together they promised three rows the pane did not have, which
+ * pushed the record under its edge.
+ *
+ * A row's height comes from a heading rather than a constant. They are the
+ * same `tree-item-self` markup, and styles.css gives a heading a row's line
+ * height, so a theme that gives rows more air gives it to both, and nothing
+ * here has to know what a row is worth. The margin under it is a row's too.
  */
-function capacity(root: HTMLElement, files: HTMLElement, headers: number): number | null {
+function capacity(root: HTMLElement, files: HTMLElement): number | null {
 	if (!inSidebar(root)) return null;
 
-	const row = files.querySelector<HTMLElement>('.tree-item-self')?.offsetHeight ?? 0;
-	const gaps = Array.from(files.querySelectorAll<HTMLElement>('.paper-trail-heading')).reduce((sum, el) => {
-		const style = getComputedStyle(el);
-		return sum + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
-	}, 0);
-	const height = files.clientHeight - gaps;
-	if (height <= 0 || row <= 0) return null;
+	const px = (value: string): number => Number.parseFloat(value) || 0;
+	const headings = Array.from(files.querySelectorAll<HTMLElement>('.paper-trail-heading'));
+	const first = headings[0];
+	if (!first || files.clientHeight <= 0) return null;
 
-	return Math.max(0, Math.floor(height / row) - headers);
+	const row = first.offsetHeight + px(getComputedStyle(first).marginBottom);
+	if (row <= 0) return null;
+
+	const taken = headings.reduce((sum, el) => {
+		const style = getComputedStyle(el);
+		return sum + el.offsetHeight + px(style.marginTop) + px(style.marginBottom);
+	}, 0);
+	const list = getComputedStyle(files);
+	const tree = files.querySelector<HTMLElement>('.paper-trail-tree');
+	const padding = px(list.paddingTop) + px(list.paddingBottom) + (tree ? px(getComputedStyle(tree).paddingBottom) : 0);
+
+	return Math.max(0, Math.floor((files.clientHeight - padding - taken) / row));
 }
 
 /**
@@ -1139,7 +1154,7 @@ let openWaiting = false;
 let openDecided = false;
 
 /**
- * The two sections under the stages, and how many headers they cost.
+ * The two sections under the stages.
  *
  * In the pane only. A block is a guest on somebody's note and carries what is
  * outstanding, which these two are not by definition. Filed is also uncapped
@@ -1165,7 +1180,7 @@ let openDecided = false;
  * than under it: two scrolling boxes in one pane means a wheel that stops
  * working halfway down for no reason you can see.
  */
-function foot(root: HTMLElement, context: Context, waiting: Settled[], done: Settled[], searching: boolean): number {
+function foot(root: HTMLElement, context: Context, waiting: Settled[], done: Settled[], searching: boolean): void {
 	const box = root.createDiv({ cls: 'paper-trail-decided' });
 
 	// Shut by default is for a list you are glancing at. A search is looking for
@@ -1192,8 +1207,6 @@ function foot(root: HTMLElement, context: Context, waiting: Settled[], done: Set
 					renderQueue(paneOf(root), context);
 				},
 	});
-
-	return 2;
 }
 
 /**

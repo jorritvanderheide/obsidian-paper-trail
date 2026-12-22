@@ -5,6 +5,11 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **The queue fits the sidebar.** The stages were given about three papers
+  more than the sidebar has room for. That pushed Deferred and Filed under its
+  lower edge until you scrolled. The count now measures every heading and the
+  space around it, and they fit.
+
 - **A long stage opens on its own.** In the sidebar, a stage with more papers
   than there's room for ends in a row such as "12 more". Clicking it now gives
   that stage the whole sidebar, where it used to add its papers to one long
