@@ -3,6 +3,13 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **A paper's menu items have a place of their own.** Right-click a paper's
+  note in the file explorer, and **Finished reading…**, **Open in Zotero** and
+  the reading statuses now sit together right under Make a copy and Move file.
+  They used to be near the bottom, among other plugins' items.
+
 ## 2.9.1
 
 - **A heading keeps its look when you hover over it.** Since 2.9.0, hovering

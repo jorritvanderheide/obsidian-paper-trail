@@ -19,6 +19,7 @@ import { workflowOf } from '../core/settings';
 import type { Context } from '../context';
 import { attempt } from './notify';
 import { label } from '../core/triage';
+import { useGroup } from '../core/menu-groups';
 
 /**
  * Put a paper's items in a menu. False when there is no paper to act on,
@@ -34,31 +35,35 @@ import { label } from '../core/triage';
  * paper lands after it, in grey: the whole sentence the chooser has under each
  * line doesn't fit in a menu, and the state it lands in does.
  *
- * One group, fenced by a separator at each end. In the explorer the items
- * share Obsidian's unsectioned group with every other plugin's, and without
- * the fences they ran on into their neighbours'. A section would fence them
- * too, but Obsidian puts a section it does not know after its last one, below
- * Delete. The fences cost nothing where they are not needed: Obsidian hides a
- * separator at either end of a menu and one directly after another.
+ * One group. In the explorer it is a group of the menu's own, placed after
+ * Obsidian's Make a copy and Move file (`core/menu-groups.ts`). Where a menu
+ * can't take that, which is the queue's own row menu and an Obsidian without
+ * the means, the items go in unsectioned and are fenced by a separator at each
+ * end, or they'd run on into their neighbours'. The fences cost nothing where
+ * they are not needed: Obsidian hides a separator at either end of a menu and
+ * one directly after another.
  */
 export function paperMenu(menu: Menu, context: Context, row: Row, scope: Scope = 'pane'): boolean {
 	const target = targetOf(context.app, row);
 	if (!target) return false;
 
-	menu.addSeparator();
+	const group = useGroup(menu, 'reading');
+	const section = group ?? '';
+	if (!group) menu.addSeparator();
 
 	const task = rowTask(row, workflowOf(context.settings));
 	if (task) {
 		const { action, icon, done, doneIcon } = TASKS[task];
 		if (done && doneIcon) {
-			menu.addItem((item) => item.setTitle(done).setIcon(doneIcon).onClick(() => attempt(finish(context, task, row), task)));
+			menu.addItem((item) => item.setSection(section).setTitle(done).setIcon(doneIcon).onClick(() => attempt(finish(context, task, row), task)));
 		}
-		menu.addItem((item) => item.setTitle(action).setIcon(icon).onClick(() => attempt(act(context, task, row, scope), task)));
+		menu.addItem((item) => item.setSection(section).setTitle(action).setIcon(icon).onClick(() => attempt(act(context, task, row, scope), task)));
 	}
 
 	for (const offer of offersFor(context, target).offers) {
 		menu.addItem((item) =>
 			item
+				.setSection(section)
 				.setTitle(
 					createFragment((title) => {
 						title.appendText(offer.choice.label);
@@ -74,7 +79,7 @@ export function paperMenu(menu: Menu, context: Context, row: Row, scope: Scope =
 		);
 	}
 
-	menu.addSeparator();
+	if (!group) menu.addSeparator();
 	return true;
 }
 
@@ -83,8 +88,7 @@ export function paperMenu(menu: Menu, context: Context, row: Row, scope: Scope =
  *
  * The explorer's menu and no other. Obsidian builds a file menu for a tab's
  * header and a note's own title bar too, and those already carry the pill and
- * the buttons. Unsectioned, so the items land together near the foot of the
- * explorer's menu, above Delete, where plugins' items go.
+ * the buttons.
  */
 export function explorerMenu(context: Context): (menu: Menu, file: TAbstractFile, source: string) => void {
 	return (menu, file, source) => {
