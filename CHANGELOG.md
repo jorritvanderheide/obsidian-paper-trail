@@ -3,7 +3,7 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.10.1
 
 - **The queue no longer says "No papers yet." while Obsidian starts.** It showed
   that line for a moment at every start and then drew your papers. Now the
