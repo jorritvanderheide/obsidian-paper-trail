@@ -18,7 +18,7 @@
 // Nothing here is written to disk. This caches Zotero's state, never the
 // vault's, and the worst a stale copy costs is a paper missing from the queue
 // until the next look.
-import { allCollections, allGroups, changedSince, libraryState } from './source';
+import { allCollections, allGroups, changedSince, libraryState, REFUSED } from './source';
 import { shownCollection } from './filter';
 import type { ApiCollection } from './core/collections';
 import { MY_LIBRARY, type ApiGroup, type Contents, type LibraryChoice, type Source } from './core/sources';
@@ -207,7 +207,7 @@ export function refreshLibrary(sources: Source[]): Promise<boolean> {
 }
 
 /** How long the first look of a session keeps asking a Zotero that doesn't answer, and how often. */
-const STARTING = 5000;
+const STARTING = 3000;
 const AGAIN = 250;
 
 /**
@@ -219,6 +219,8 @@ const AGAIN = 250;
  * So a look that fails is repeated for a while, and only then is Zotero not
  * there. Counted in time and not in tries, so that a Zotero that hangs, where
  * each try takes seconds, is not waited for ten times over.
+ *
+ * A Zotero that says no is there and has answered, so it is not asked again.
  */
 async function firstLook(wanted: Map<number | null, boolean>): Promise<boolean> {
 	const started = Date.now();
@@ -226,7 +228,8 @@ async function firstLook(wanted: Map<number | null, boolean>): Promise<boolean> 
 		try {
 			return await lookAll(wanted);
 		} catch (error) {
-			if (Date.now() - started >= STARTING) throw error;
+			const refused = error instanceof Error && error.message === REFUSED;
+			if (refused || Date.now() - started >= STARTING) throw error;
 			await new Promise((again) => window.setTimeout(again, AGAIN));
 		}
 	}

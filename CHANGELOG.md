@@ -16,11 +16,12 @@ breaking is in [Compatibility](docs/compatibility.md).
   back when Zotero answered. Now Obsidian keeps the picture until Zotero has
   answered, for up to a second and a half.
 
-- **Zotero gets five seconds to start.** When you start Zotero and Obsidian
+- **Zotero gets three seconds to start.** When you start Zotero and Obsidian
   together, Zotero answers a second or two later. The queue used to say
   "Zotero is not answering. Is it running?" until you clicked Obsidian again.
-  Now it keeps asking for five seconds at the start of a session. If Zotero
-  still doesn't answer after that, the queue says so as before.
+  Now it keeps asking for three seconds at the start of a session, and the
+  queue stays empty meanwhile. If Zotero still doesn't answer after that, the
+  queue says so as before.
 
 ## 2.10.0
 

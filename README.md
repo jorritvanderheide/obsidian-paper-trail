@@ -828,7 +828,8 @@ doesn't send anything anywhere.
   Zotero. It reads your own library, and only the group libraries you add under
   **Papers from**. It reads a whole library even when **Papers from** names a
   collection, and picks out the collection's papers itself.
-- **When:** When Obsidian starts, when the queue opens, when Obsidian comes back
+- **When:** When Obsidian starts (repeated four times a second for up to three
+  seconds while Zotero doesn't answer), when the queue opens, when Obsidian comes back
   into focus (a single request asking what changed since last time), when you
   open a paper note or Paper Trail's settings, when you follow a link to a note
   that doesn't exist before your library could be read, when you open the

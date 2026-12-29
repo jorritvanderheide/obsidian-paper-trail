@@ -5,7 +5,7 @@
 // commands/workflow.ts, so the two surfaces cannot drift apart.
 import { MarkdownRenderChild, debounce } from 'obsidian';
 import { renderBlockMessage, renderQueue } from './queue';
-import { contents, libraryChoices, onLibraryChange, refreshCollections, refreshLibrary } from '../library';
+import { contents, heard, libraryChoices, onLibraryChange, refreshCollections, refreshLibrary } from '../library';
 import { blockCollection, blockOptions } from '../core/block-options';
 import { lastContact } from '../source';
 import { onSettingsChanged, type Context } from '../context';
@@ -52,7 +52,9 @@ export class WorkflowBlock extends MarkdownRenderChild {
 		const found = blockCollection(options.collection, libraryChoices(), contents(), this.libraries());
 		if (found === null) {
 			const contact = lastContact();
-			if (contact !== null && !contact.reachable) return renderBlockMessage(el, contact.reason, true);
+			// Not during the first look of a session, which keeps asking a Zotero
+			// that is still starting and hasn't given up on it yet.
+			if (heard() && contact !== null && !contact.reachable) return renderBlockMessage(el, contact.reason, true);
 			return renderBlockMessage(el, `Asking Zotero for ${options.collection}…`, false);
 		}
 		if ('problem' in found) return renderBlockMessage(el, found.problem, true);
@@ -96,12 +98,14 @@ export class WorkflowBlock extends MarkdownRenderChild {
 		// screen cost one request.
 		this.register(onLibraryChange(this.redraw));
 		const ask = () => {
-			void refreshLibrary(this.context.settings.sources);
+			const looked = refreshLibrary(this.context.settings.sources);
 			// A block that names a collection needs the collection lists, which a
 			// library read as a whole hasn't asked for, and asks again each time
-			// in case one was made or renamed.
+			// in case one was made or renamed. After the look, which at the start
+			// of a session waits for a Zotero that is still starting: asked at the
+			// same moment, the lists would be refused and not asked for again.
 			if (this.named()) {
-				void Promise.all(this.libraries().map((group) => refreshCollections(group))).then(() => this.redraw());
+				void looked.then(() => Promise.all(this.libraries().map((group) => refreshCollections(group)))).then(() => this.redraw());
 			}
 			// And on another day than it was drawn on, a deferral may be due.
 			if (this.containerEl.dataset.day !== today()) this.redraw();

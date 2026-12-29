@@ -38,7 +38,7 @@ export class SourceError extends Error {}
  * names in Zotero's words. The exact label is in the README and the FAQ.
  */
 export const UNREACHABLE = 'Zotero is not answering. Is it running?';
-const REFUSED = 'Zotero said no. Allow other applications in its Settings → Advanced.';
+export const REFUSED = 'Zotero said no. Allow other applications in its Settings → Advanced.';
 
 let contact: Contact = null;
 

@@ -6,6 +6,7 @@ const libraryState = vi.fn<(group: number | null) => Promise<unknown>>();
 const allCollections = vi.fn<(group: number | null) => Promise<unknown>>();
 const allGroups = vi.fn<() => Promise<unknown>>();
 vi.mock('../src/source', () => ({
+	REFUSED: 'Zotero said no.',
 	allGroups: () => allGroups(),
 	changedSince: (since: number, group: number | null) => changedSince(since, group),
 	libraryState: (group: number | null) => libraryState(group),
@@ -230,15 +231,22 @@ describe('the first look of a session', () => {
 		expect(told).toHaveBeenCalledTimes(1);
 	});
 
-	it('gives up after five seconds, so a Zotero that is not running is said to be', async () => {
+	it('gives up after three seconds, so a Zotero that is not running is said to be', async () => {
 		libraryState.mockRejectedValue(new Error('ECONNREFUSED'));
 		const look = refreshLibrary(MINE);
 
-		await vi.advanceTimersByTimeAsync(4000);
+		await vi.advanceTimersByTimeAsync(2700);
 		expect(heard()).toBe(false);
-		await vi.advanceTimersByTimeAsync(2000);
+		await vi.advanceTimersByTimeAsync(600);
 		expect(await look).toBe(false);
 		expect(heard()).toBe(true);
+	});
+
+	it('does not ask again a Zotero that says no, which is an answer', async () => {
+		libraryState.mockRejectedValue(new Error('Zotero said no.'));
+		expect(await refreshLibrary(MINE)).toBe(false);
+		expect(heard()).toBe(true);
+		expect(libraryState).toHaveBeenCalledTimes(1);
 	});
 
 	it('is the only one that waits: a later look that fails says so at once', async () => {
