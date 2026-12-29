@@ -10,6 +10,12 @@ breaking is in [Compatibility](docs/compatibility.md).
   queue stays empty until Zotero has answered, and draws once. A queue block in
   a note does the same.
 
+- **The queue no longer disappears for a moment while Obsidian starts.** From
+  version 1.16 on, Obsidian shows the window as you left it while it starts.
+  The queue was in that picture, went away when Obsidian was ready, and came
+  back when Zotero answered. Now Obsidian keeps the picture until Zotero has
+  answered, for up to a second and a half.
+
 - **Zotero gets five seconds to start.** When you start Zotero and Obsidian
   together, Zotero answers a second or two later. The queue used to say
   "Zotero is not answering. Is it running?" until you clicked Obsidian again.

@@ -208,7 +208,7 @@ export function refreshLibrary(sources: Source[]): Promise<boolean> {
 
 /** How long the first look of a session keeps asking a Zotero that doesn't answer, and how often. */
 const STARTING = 5000;
-const AGAIN = 500;
+const AGAIN = 250;
 
 /**
  * The first look of a session, which gives Zotero a few seconds to turn up.

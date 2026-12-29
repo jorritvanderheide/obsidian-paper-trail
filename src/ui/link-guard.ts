@@ -51,7 +51,14 @@ export function guardLinks(context: Context): () => void {
 
 	// Read once Obsidian is ready, so a link is checked against what was read
 	// and doesn't have to wait for Zotero.
-	workspace.onLayoutReady(() => void refreshLibrary(context.settings.sources));
+	//
+	// The look is handed back to Obsidian and not left to run on its own. From
+	// 1.16 on, Obsidian shows a saved copy of the last session's window while
+	// it starts and keeps it until this work is done, for a second and a half
+	// at most. The queue in that copy has its rows, and the real one has none
+	// before Zotero answers, so without the wait the list showed, went and came
+	// back. An older Obsidian ignores what is handed back.
+	workspace.onLayoutReady(() => refreshLibrary(context.settings.sources));
 
 	let active = true;
 	const guarded = async function (this: Workspace, ...args: Parameters<OpenLinkText>): Promise<void> {
