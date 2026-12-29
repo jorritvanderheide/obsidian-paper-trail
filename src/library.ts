@@ -108,6 +108,15 @@ export async function refreshGroups(): Promise<ApiGroup[]> {
 	return known ?? [];
 }
 
+/**
+ * Whether Zotero has been asked and has answered this session, with a library
+ * or with a failure. Before that nothing is known: a queue drawn then would
+ * say there are no papers, a moment before it drew them.
+ */
+export function heard(): boolean {
+	return reached !== null;
+}
+
 /** Forget everything, so the next look reads every library afresh. */
 export function forgetLibrary(): void {
 	held.clear();
@@ -166,7 +175,7 @@ export function refreshLibrary(sources: Source[]): Promise<boolean> {
 	if (pending?.asked === asked) return pending.answer;
 
 	const was = reached;
-	const answer = lookAll(wanted)
+	const answer = (reached === null ? firstLook(wanted) : lookAll(wanted))
 		.then(
 			(moved) => {
 				reached = true;
@@ -195,6 +204,32 @@ export function refreshLibrary(sources: Source[]): Promise<boolean> {
 
 	pending = { asked, answer };
 	return answer;
+}
+
+/** How long the first look of a session keeps asking a Zotero that doesn't answer, and how often. */
+const STARTING = 5000;
+const AGAIN = 500;
+
+/**
+ * The first look of a session, which gives Zotero a few seconds to turn up.
+ *
+ * Zotero is often started together with Obsidian and takes a second or two
+ * longer to answer. Taking the first refusal for an answer drew "Zotero is not
+ * answering" over an empty queue at every start, until something asked again.
+ * So a look that fails is repeated for a while, and only then is Zotero not
+ * there. Counted in time and not in tries, so that a Zotero that hangs, where
+ * each try takes seconds, is not waited for ten times over.
+ */
+async function firstLook(wanted: Map<number | null, boolean>): Promise<boolean> {
+	const started = Date.now();
+	for (;;) {
+		try {
+			return await lookAll(wanted);
+		} catch (error) {
+			if (Date.now() - started >= STARTING) throw error;
+			await new Promise((again) => window.setTimeout(again, AGAIN));
+		}
+	}
 }
 
 /**

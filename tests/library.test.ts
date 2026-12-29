@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ApiItem } from '../src/core/zotero';
 
 const changedSince = vi.fn<(since: number, group: number | null) => Promise<unknown>>();
@@ -12,7 +12,7 @@ vi.mock('../src/source', () => ({
 	allCollections: (group: number | null) => allCollections(group),
 }));
 
-const { collections, contents, forgetLibrary, groups, library, onLibraryChange, refreshLibrary } = await import('../src/library');
+const { collections, contents, forgetLibrary, groups, heard, library, onLibraryChange, refreshLibrary } = await import('../src/library');
 
 /** The default: your whole library, and nothing else. */
 const MINE = [{ group: null, collection: '', triage: false }];
@@ -30,6 +30,15 @@ const changes = (items: ApiItem[], version: number) => ({ items, version });
  */
 const state = (version: number, total: number) => ({ version, total });
 
+/**
+ * A look, with the clock run forward past the seconds a first look keeps
+ * trying a Zotero that doesn't answer.
+ */
+async function patiently(look: Promise<boolean>): Promise<boolean> {
+	await vi.advanceTimersByTimeAsync(10_000);
+	return look;
+}
+
 beforeEach(() => {
 	changedSince.mockReset();
 	libraryState.mockReset();
@@ -38,6 +47,14 @@ beforeEach(() => {
 	allGroups.mockReset();
 	allGroups.mockResolvedValue([{ id: 5, data: { name: 'Lab' } }]);
 	forgetLibrary();
+	// The first look waits on a timer of the window's, which a test has none of.
+	vi.useFakeTimers();
+	vi.stubGlobal('window', { setTimeout });
+});
+
+afterEach(() => {
+	vi.useRealTimers();
+	vi.unstubAllGlobals();
 });
 
 describe('refreshLibrary', () => {
@@ -157,12 +174,81 @@ describe('refreshLibrary', () => {
 
 	it('reads afresh after a failed first attempt rather than treating it as read', async () => {
 		libraryState.mockRejectedValue(new Error('ECONNREFUSED'));
-		await refreshLibrary(MINE);
+		await patiently(refreshLibrary(MINE));
 
 		libraryState.mockResolvedValue(state(10, 1));
 		changedSince.mockResolvedValue(changes([item('A')], 10));
 		await refreshLibrary(MINE);
 		expect(changedSince).toHaveBeenLastCalledWith(0, null);
+	});
+});
+
+describe('heard', () => {
+	it('is false until Zotero has been asked, so nothing is drawn from no answer', () => {
+		expect(heard()).toBe(false);
+	});
+
+	it('is true once Zotero has answered', async () => {
+		libraryState.mockResolvedValue(state(10, 0));
+		changedSince.mockResolvedValue(changes([], 10));
+		await refreshLibrary(MINE);
+		expect(heard()).toBe(true);
+	});
+
+	it('is true when Zotero could not be reached, which is an answer too', async () => {
+		libraryState.mockRejectedValue(new Error('ECONNREFUSED'));
+		await patiently(refreshLibrary(MINE));
+		expect(heard()).toBe(true);
+	});
+
+	it('tells whoever is waiting when the first answer is a failure', async () => {
+		const told = vi.fn();
+		const stop = onLibraryChange(told);
+		libraryState.mockRejectedValue(new Error('ECONNREFUSED'));
+		await patiently(refreshLibrary(MINE));
+		stop();
+		expect(told).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('the first look of a session', () => {
+	it('keeps asking a Zotero that is still starting, and says nothing until it answers', async () => {
+		const told = vi.fn();
+		const stop = onLibraryChange(told);
+		libraryState.mockRejectedValue(new Error('ECONNREFUSED'));
+		const look = refreshLibrary(MINE);
+
+		await vi.advanceTimersByTimeAsync(2000);
+		expect(heard()).toBe(false);
+		expect(told).not.toHaveBeenCalled();
+
+		libraryState.mockResolvedValue(state(10, 1));
+		changedSince.mockResolvedValue(changes([item('A')], 10));
+		expect(await patiently(look)).toBe(true);
+		stop();
+		expect(library().map((entry) => entry.key)).toEqual(['A']);
+		expect(told).toHaveBeenCalledTimes(1);
+	});
+
+	it('gives up after five seconds, so a Zotero that is not running is said to be', async () => {
+		libraryState.mockRejectedValue(new Error('ECONNREFUSED'));
+		const look = refreshLibrary(MINE);
+
+		await vi.advanceTimersByTimeAsync(4000);
+		expect(heard()).toBe(false);
+		await vi.advanceTimersByTimeAsync(2000);
+		expect(await look).toBe(false);
+		expect(heard()).toBe(true);
+	});
+
+	it('is the only one that waits: a later look that fails says so at once', async () => {
+		libraryState.mockResolvedValue(state(10, 0));
+		changedSince.mockResolvedValue(changes([], 10));
+		await refreshLibrary(MINE);
+
+		libraryState.mockRejectedValue(new Error('ECONNREFUSED'));
+		expect(await refreshLibrary(MINE)).toBe(false);
+		expect(libraryState).toHaveBeenCalledTimes(2);
 	});
 });
 

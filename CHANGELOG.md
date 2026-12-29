@@ -3,6 +3,19 @@
 What changed in each release of Paper Trail, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **The queue no longer says "No papers yet." while Obsidian starts.** It showed
+  that line for a moment at every start and then drew your papers. Now the
+  queue stays empty until Zotero has answered, and draws once. A queue block in
+  a note does the same.
+
+- **Zotero gets five seconds to start.** When you start Zotero and Obsidian
+  together, Zotero answers a second or two later. The queue used to say
+  "Zotero is not answering. Is it running?" until you clicked Obsidian again.
+  Now it keeps asking for five seconds at the start of a session. If Zotero
+  still doesn't answer after that, the queue says so as before.
+
 ## 2.10.0
 
 - **A paper's menu items have a place of their own.** Right-click a paper's

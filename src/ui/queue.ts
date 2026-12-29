@@ -50,7 +50,7 @@ import { attempt, say } from './notify';
 import { paperMenu } from './paper-menu';
 import { suggest } from './prompt';
 import { lastContact } from '../source';
-import { contents, libraryChoices, onLibraryChange, refreshCollections, refreshLibrary } from '../library';
+import { contents, heard, libraryChoices, onLibraryChange, refreshCollections, refreshLibrary } from '../library';
 import { canRemove, sameSource, sourceName, withTriage, type Source } from '../core/sources';
 import { workflowOf } from '../core/settings';
 import { onSettingsChanged, settingsChanged, type Context } from '../context';
@@ -73,6 +73,12 @@ export const QUEUE_VIEW = 'paper-trail-queue';
  */
 export function renderQueue(root: HTMLElement, context: Context, only?: ShownChoice): void {
 	if (only !== undefined) fixed.set(root, only);
+	// Nothing before Zotero's first answer of the session. A queue that comes
+	// back with the workspace is opened before anything has been asked, and
+	// drawn then it said "No papers yet." for a moment at every start. Whoever
+	// draws a queue has asked Zotero and redraws on the answer, which comes
+	// when Zotero is not there too.
+	if (!heard()) return;
 	const own = fixed.get(root);
 
 	// Which host this is, for the handful of things that differ. A pane has a
@@ -1430,8 +1436,15 @@ export class QueueView extends ItemView {
 		// Draw first from what is already known, then ask Zotero, which redraws if
 		// the answer changed anything. Triage comes entirely from Zotero, so
 		// waiting for the request before showing anything would mean an empty pane
-		// every time this opens.
-		this.register(onLibraryChange(() => this.redraw()));
+		// every time this opens. The first open of a session is the exception:
+		// nothing is known yet, `renderQueue` has drawn nothing, and the answer
+		// is drawn the moment it comes.
+		this.register(
+			onLibraryChange(() => {
+				if (this.contentEl.hasChildNodes()) this.redraw();
+				else renderQueue(this.contentEl, this.context);
+			}),
+		);
 		void refreshLibrary(this.context.settings.sources);
 
 		// A note's own change waits while you are the one writing it. Everything
